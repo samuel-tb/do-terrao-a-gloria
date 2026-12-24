@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Do Terrão à Glória — PES 2012">
+  <defs>
+    <linearGradient id="steelOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2f7ff"/>
+      <stop offset="32%" stop-color="#a8bdd6"/>
+      <stop offset="68%" stop-color="#435c80"/>
+      <stop offset="100%" stop-color="#dce7f5"/>
+    </linearGradient>
+    <linearGradient id="steelInner" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#274066"/>
+      <stop offset="50%" stop-color="#0d1d38"/>
+      <stop offset="100%" stop-color="#1c355c"/>
+    </linearGradient>
+    <linearGradient id="navyField" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#143d82"/>
+      <stop offset="48%" stop-color="#081a3d"/>
+      <stop offset="100%" stop-color="#040b1a"/>
+    </linearGradient>
+    <linearGradient id="cyanStripe" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0077cc"/>
+      <stop offset="52%" stop-color="#00c8ff"/>
+      <stop offset="100%" stop-color="#8ceeff"/>
+    </linearGradient>
+    <linearGradient id="goldRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b87800"/>
+      <stop offset="45%" stop-color="#f5c93d"/>
+      <stop offset="75%" stop-color="#fff0a6"/>
+      <stop offset="100%" stop-color="#c98908"/>
+    </linearGradient>
+    <radialGradient id="ballShade" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#dbe6f4"/>
+      <stop offset="100%" stop-color="#879eb8"/>
+    </radialGradient>
+    <clipPath id="shieldClip">
+      <polygon points="10,7 54,7 58,12 56,37 32,57 8,37 6,12"/>
+    </clipPath>
+  </defs>
+
+  <!-- Chamfered metallic outer shield -->
+  <polygon points="9,4 55,4 61,11 58,39 32,61 6,39 3,11" fill="url(#steelOuter)" stroke="#060e1f" stroke-width="1.5"/>
+
+  <!-- Beveled inner frame -->
+  <polygon points="10,7 54,7 58,12 56,37 32,57 8,37 6,12" fill="url(#navyField)" stroke="url(#steelInner)" stroke-width="1.6"/>
+
+  <!-- Dynamic PES 2012 broadcast stripes clipped inside shield -->
+  <g clip-path="url(#shieldClip)">
+    <!-- Subtle top metallic gloss -->
+    <polygon points="6,7 58,7 58,20 6,29" fill="#ffffff" opacity="0.08"/>
+    <!-- Dynamic cyan slash -->
+    <polygon points="4,40 59,13 60,21 6,48" fill="url(#cyanStripe)"/>
+    <!-- Crisp championship gold slash -->
+    <polygon points="10,49 60,24 60,29 14,53" fill="url(#goldRibbon)"/>
+    <!-- Dark navy lower shadow contrast -->
+    <polygon points="6,39 58,39 32,59" fill="#030916" opacity="0.34"/>
+  </g>
+
+  <!-- Metallic top crown bar -->
+  <polygon points="14,7 50,7 47,12 17,12" fill="url(#goldRibbon)"/>
+
+  <!-- High-contrast stylized football (readable at 16x16 & 32x32) -->
+  <g transform="translate(32,31)">
+    <circle cx="0" cy="1.2" r="14.2" fill="#020814" opacity="0.65"/>
+    <circle cx="0" cy="0" r="13.5" fill="url(#ballShade)" stroke="#0a1b3b" stroke-width="2"/>
+    <!-- Central pentagon -->
+    <polygon points="0,-5.4 5.1,-1.7 3.2,4.4 -3.2,4.4 -5.1,-1.7" fill="#0b1f44"/>
+    <!-- Seam spokes -->
+    <g stroke="#0b1f44" stroke-width="1.8" stroke-linecap="round">
+      <line x1="0" y1="-5.2" x2="0" y2="-11.6"/>
+      <line x1="4.8" y1="-1.6" x2="10.8" y2="-4.2"/>
+      <line x1="3.1" y1="4.1" x2="7.4" y2="9.8"/>
+      <line x1="-3.1" y1="4.1" x2="-7.4" y2="9.8"/>
+      <line x1="-4.8" y1="-1.6" x2="-10.8" y2="-4.2"/>
+    </g>
+    <!-- Edge panels for crisp soccer-ball recognition -->
+    <polygon points="-3.6,-12.8 3.6,-12.8 0,-10.2" fill="#0b1f44"/>
+    <polygon points="12.6,-5.8 13.2,1.2 9.4,-2.6" fill="#0b1f44"/>
+    <polygon points="-12.6,-5.8 -13.2,1.2 -9.4,-2.6" fill="#0b1f44"/>
+    <polygon points="9.8,8.8 4.4,12.7 6.5,8.4" fill="#0b1f44"/>
+    <polygon points="-9.8,8.8 -4.4,12.7 -6.5,8.4" fill="#0b1f44"/>
+    <!-- Specular shine -->
+    <ellipse cx="-4.2" cy="-5.2" rx="3.4" ry="1.8" transform="rotate(-28 -4.2 -5.2)" fill="#ffffff" opacity="0.55"/>
+  </g>
+
+  <!-- Crisp metallic edge highlight -->
+  <polyline points="10,7 54,7 58,12" fill="none" stroke="#ffffff" stroke-width="1.1" opacity="0.7"/>
+  <polygon points="10,7 54,7 58,12 56,37 32,57 8,37 6,12" fill="none" stroke="#00c8ff" stroke-width="0.8" opacity="0.55"/>
+</svg>

@@ -1,0 +1,430 @@
+/* ========================================================
+   TELA 1: CRIAÇÃO DO JOGADOR — RUMO AO ESTRELATO (PES 2012)
+======================================================== */
+.palco-inicio { max-width: 1260px; margin: 0 auto; padding: clamp(1.1rem, 2.6vw, 2rem) var(--lado) 3.4rem; }
+.topo-inicio {
+  position: relative;
+  background:
+    linear-gradient(120deg, rgba(0, 200, 255, .14) 0%, transparent 44%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 10px),
+    var(--grad-cab-hud);
+  color: #f0f6ff;
+  border: 1px solid #355482;
+  border-top: 3px solid var(--pes-ciano);
+  border-radius: var(--r);
+  padding: 1.05rem 1.35rem 1.3rem;
+  margin-bottom: 1.45rem;
+  box-shadow: var(--sombra-hud-forte);
+}
+.topo-inicio::before {
+  content: '';
+  position: absolute;
+  inset: -3px -1px auto -1px;
+  height: 3px;
+  background: var(--filete-pes);
+  border-radius: var(--r) var(--r) 0 0;
+}
+.marca-kicker {
+  display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap;
+  font: 700 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: #54d4ff;
+  padding-bottom: .55rem; margin-bottom: .75rem; border-bottom: 1px solid rgba(120, 170, 235, .28);
+}
+.topo-inicio h1 {
+  font-size: clamp(2.7rem, 5.8vw, 4.55rem); line-height: .88; letter-spacing: .025em;
+  text-transform: uppercase; color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+}
+.topo-inicio p { color: #c7d9f2; max-width: 64ch; font-size: .98rem; margin-top: .55rem; }
+
+.desk-criar { display: grid; grid-template-columns: minmax(260px, 324px) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.coluna-previa { position: sticky; top: 1.15rem; }
+.ficha-card {
+  position: relative;
+  border-radius: var(--r); overflow: hidden;
+  background: var(--grad-painel);
+  border: 1px solid var(--borda-metal);
+  padding: 0 0 1rem;
+  box-shadow: var(--sombra-hud-forte);
+}
+.ficha-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--filete-pes);
+  z-index: 2;
+}
+.ficha-topo {
+  display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+  padding: .82rem 1rem .68rem;
+  background: var(--grad-cab-hud);
+  color: #edf4ff;
+  border-bottom: 2px solid var(--pes-ciano);
+}
+.ficha-meta { display: flex; align-items: center; gap: .45rem; }
+.badge-pos {
+  background: linear-gradient(180deg, #f7d24f 0%, #cf950a 100%);
+  color: #0b1426;
+  font: 800 .8rem/1 var(--mono);
+  padding: .26rem .52rem; border-radius: var(--r-sm); letter-spacing: .06em;
+  border: 1px solid #ffe792;
+}
+.ficha-idade { font: 600 .8rem/1 var(--mono); color: #c4d7f2; }
+.ficha-nac { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 600; color: #e2eeff; }
+.ficha-camisa {
+  margin: .9rem 1rem 0;
+  padding: .55rem 1.2rem;
+  background:
+    radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--pes-ciano) 18%, transparent), transparent 68%),
+    repeating-linear-gradient(135deg, rgba(16, 42, 84, .05) 0 1px, transparent 1px 8px),
+    var(--card-2);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--r-sm);
+}
+.ficha-rodape { border-top: 1px solid var(--borda-forte); padding: .8rem 1rem 0; margin-top: .85rem; text-align: center; }
+.ficha-rodape h3 { font-size: 1.72rem; margin-bottom: .15rem; text-transform: uppercase; letter-spacing: .03em; }
+.ficha-rodape p { font-size: .84rem; color: var(--muted); font-weight: 500; }
+
+.coluna-config { display: grid; gap: 1.1rem; }
+.painel {
+  position: relative;
+  background: var(--grad-painel);
+  border: 1px solid var(--borda-metal);
+  border-radius: var(--r);
+  padding: 0 1.3rem 1.25rem;
+  box-shadow: var(--sombra-hud);
+  overflow: hidden;
+}
+.painel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--filete-pes);
+  z-index: 2;
+}
+.painel-cab {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  margin: 0 -1.3rem 1.05rem;
+  padding: .68rem 1.3rem;
+  background: var(--grad-cab-hud);
+  color: #f0f6ff;
+  border-bottom: 2px solid var(--pes-ciano);
+}
+.painel-cab h2 { font-size: 1.34rem; margin: 0; text-transform: uppercase; letter-spacing: .05em; color: #ffffff; }
+.painel-nota { font: 600 .71rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #9fc0e8; }
+.pos-atual {
+  font: 700 .78rem/1 var(--mono); color: #0a1529; background: linear-gradient(180deg, #f8d454 0%, #d49a0c 100%);
+  border: 1px solid #ffe999; padding: .24rem .58rem; border-radius: var(--r-sm);
+  text-transform: uppercase;
+}
+
+.campos-duplos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.painel label { display: block; font-size: .83rem; font-weight: 700; color: var(--txt-2); text-transform: uppercase; letter-spacing: .04em; }
+.painel label input,
+.painel label select { text-transform: none; letter-spacing: 0; }
+.campo-range .range-topo { display: flex; justify-content: space-between; align-items: baseline; }
+.campo-range output { font: 700 1.02rem/1 var(--mono); color: var(--pes-azul); }
+:root[data-tema="escuro"] .campo-range output { color: var(--pes-ciano); }
+.campo-range small { display: block; margin-top: .18rem; text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+/* CAMPO NACIONALIDADE COM BANDEIRA INTEGRADA (NOVA UI) */
+.campo-nacionalidade {
+  display: flex;
+  flex-direction: column;
+}
+.nacionalidade-preview {
+  display: flex;
+  align-items: center;
+  gap: .52rem;
+  margin-top: .3rem;
+  padding: .24rem .5rem;
+  min-height: 40px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--borda-metal);
+  background: var(--card);
+  box-shadow: inset 0 2px 4px rgba(8, 18, 36, .1);
+}
+:root[data-tema="escuro"] .nacionalidade-preview {
+  background: #091224;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .45);
+}
+.nacionalidade-preview:focus-within {
+  border-color: var(--pes-ciano);
+  box-shadow: 0 0 0 2px var(--pes-brilho);
+}
+.nacionalidade-preview select {
+  margin-top: 0;
+  min-height: 30px;
+  padding: .2rem .35rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.nacionalidade-preview select:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+.bandeira-nacionalidade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.05rem;
+  height: 1.45rem;
+  flex: none;
+  padding: 1px;
+  border-radius: var(--r-sm);
+  background: var(--card-2);
+  border: 1px solid var(--borda-forte);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(6, 14, 30, .2);
+}
+.bandeira-nacionalidade .bandeira,
+.bandeira-nacionalidade img,
+.bandeira-nacionalidade svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: 0;
+  border-radius: 1px;
+}
+
+/* CAMPINHO TÁTICO PES 2012 (BECOME A LEGEND) */
+.campinho-wrap { display: flex; justify-content: center; }
+.campinho {
+  position: relative; width: 100%; max-width: 296px; aspect-ratio: 4 / 5;
+  border-radius: var(--r-sm); overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, .12), transparent 68%),
+    linear-gradient(transparent calc(50% - 1px), var(--campo-linha) 0 calc(50% + 1px), transparent 0),
+    repeating-linear-gradient(180deg, var(--campo-1) 0 10%, var(--campo-2) 10% 20%);
+  border: 2px solid var(--borda-metal);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .28), 0 8px 18px rgba(4, 12, 28, .32);
+}
+.campinho .area-topo, .campinho .area-base {
+  position: absolute; left: 20%; width: 60%; height: 16%; border: 1.5px solid var(--campo-linha); pointer-events: none;
+}
+.campinho .area-topo { top: -2px; border-top: 0; }
+.campinho .area-base { bottom: -2px; border-bottom: 0; }
+.campinho .circulo-centro {
+  position: absolute; left: 50%; top: 50%; width: 28%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border: 1.5px solid var(--campo-linha); border-radius: 50%; pointer-events: none;
+}
+.pos {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #214585, var(--pos-bg) 72%);
+  color: var(--pos-txt); border: 2px solid var(--pos-borda);
+  font: 700 .82rem/1 var(--mono);
+  box-shadow: 0 3px 8px rgba(3, 8, 20, .55);
+}
+.pos:hover:not(:disabled) {
+  background: radial-gradient(circle at 32% 28%, #26b8ff, var(--pos-hover) 72%);
+  border-color: #ffffff; color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(0, 200, 255, .4), 0 4px 10px rgba(3, 8, 20, .55);
+}
+.pos.on, .pos.on:hover:not(:disabled) {
+  background: radial-gradient(circle at 32% 28%, #fff3b0, var(--pos-on-bg) 64%, #b87e00 100%);
+  color: var(--pos-on-txt); border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(240, 190, 46, .52), 0 4px 12px rgba(3, 8, 20, .6);
+}
+
+.paises { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .48rem; }
+.pais {
+  display: flex; align-items: center; gap: .6rem; text-align: left; padding: .5rem .66rem;
+  background: var(--grad-btn); border: 1px solid var(--borda-forte); border-radius: var(--r-sm);
+}
+.pais .bandeira { width: 1.75rem; height: 1.28rem; }
+.pais-info { display: flex; flex-direction: column; min-width: 0; }
+.pais-info b { font-size: .89rem; line-height: 1.15; }
+.pais-info small { font-size: .72rem; }
+.pais.on, .pais.on:hover:not(:disabled) {
+  background: linear-gradient(180deg, #215ac2 0%, #103782 58%, #0b265c 100%);
+  border-color: var(--pes-ciano); color: #ffffff;
+  box-shadow: 0 0 12px var(--pes-ciano-glow), inset 0 1px 0 rgba(190, 232, 255, .36);
+}
+.pais.on small { color: rgba(226, 240, 255, .86); }
+.barra-cta .btn-xl { width: 100%; padding: 1rem; font-size: 1.48rem; }
+
+/* ========================================================
+   TELA 2: SORTEIO & CARDS DE PROPOSTAS
+======================================================== */
+.palco-sorteio { min-height: 100dvh; }
+.cab-sorteio {
+  position: relative;
+  background:
+    linear-gradient(125deg, rgba(0, 200, 255, .14) 0%, transparent 46%),
+    var(--grad-cab-hud);
+  color: #edf4ff;
+  border-bottom: 3px solid var(--pes-ouro);
+  padding: clamp(1.15rem, 2.6vw, 1.9rem) var(--lado);
+  box-shadow: var(--sombra-hud-forte);
+}
+.cab-sorteio::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--filete-pes);
+}
+.cab-sorteio-inner { max-width: 1260px; margin: 0 auto; display: flex; align-items: center; gap: 1.3rem; }
+.etiqueta-liga {
+  display: inline-block; padding: .2rem .58rem; border-radius: var(--r-sm);
+  background: rgba(0, 200, 255, .16); border: 1px solid rgba(0, 200, 255, .45);
+  color: #7ee3ff; font: 700 .71rem/1 var(--mono); text-transform: uppercase; letter-spacing: .09em;
+}
+.cab-sorteio h1 { font-size: clamp(2rem, 3.8vw, 3.05rem); margin: .35rem 0 .25rem; text-transform: uppercase; color: #ffffff; }
+.cab-sorteio p { color: #c7daf5; max-width: 60ch; }
+
+.cards-propostas { display: grid; grid-template-columns: repeat(auto-fit, minmax(285px, 1fr)); gap: 1rem; margin-top: 1.1rem; }
+.cards-propostas.unica { grid-template-columns: minmax(285px, 460px); }
+
+.oferta-card {
+  position: relative; display: flex; flex-direction: column; gap: .78rem;
+  background: var(--grad-painel);
+  border: 1px solid var(--borda-metal);
+  border-inline-start: 5px solid var(--time);
+  border-radius: var(--r);
+  padding: 1.05rem 1.12rem;
+  box-shadow: var(--sombra-hud);
+  transition: border-color .14s ease, box-shadow .14s ease, transform .12s ease;
+}
+.oferta-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--time-borda), var(--pes-ciano) 60%, transparent 92%);
+  opacity: .85;
+  pointer-events: none;
+}
+.oferta-card:hover {
+  border-color: var(--pes-ciano);
+  border-inline-start-color: var(--time);
+  box-shadow: var(--sombra-hud-forte);
+  transform: translateY(-1px);
+}
+
+/* DESTAQUE PROPOSTA MILIONÁRIA ÁRABE NO AUGE */
+.oferta-card.oferta-arabe {
+  background:
+    radial-gradient(320px 140px at 100% 0%, rgba(201, 143, 6, .2), transparent 65%),
+    radial-gradient(280px 160px at 0% 100%, rgba(12, 114, 78, .15), transparent 65%),
+    var(--grad-painel);
+  border-color: var(--arabe-borda);
+  border-inline-start: 5px solid #c98f06;
+  box-shadow: 0 6px 18px rgba(201, 143, 6, .22), 0 0 0 1px rgba(12, 114, 78, .28), inset 0 1px 0 rgba(255, 244, 200, .72);
+}
+:root[data-tema="escuro"] .oferta-card.oferta-arabe {
+  background:
+    radial-gradient(340px 160px at 100% 0%, rgba(240, 190, 46, .22), transparent 65%),
+    radial-gradient(300px 180px at 0% 100%, rgba(20, 148, 106, .24), transparent 65%),
+    linear-gradient(180deg, #102424 0%, #09171d 100%);
+  border-color: #f0be2e;
+  border-inline-start-color: #16a374;
+  box-shadow: 0 10px 26px rgba(1, 10, 10, .6), 0 0 0 1px rgba(240, 190, 46, .35), inset 0 1px 0 rgba(255, 232, 155, .28);
+}
+.oferta-card.oferta-arabe::before {
+  height: 3px;
+  background: linear-gradient(90deg, #0c724e 0%, #f0be2e 55%, #0c724e 100%);
+  opacity: 1;
+}
+.oferta-card.oferta-arabe:hover {
+  border-color: #f0be2e;
+  box-shadow: 0 10px 24px rgba(201, 143, 6, .3), 0 0 0 1px rgba(12, 114, 78, .42);
+}
+.oferta-card.oferta-arabe .oferta-grid > div {
+  border-color: color-mix(in srgb, var(--arabe-borda) 45%, var(--borda-forte));
+}
+
+.oferta-topo { display: flex; align-items: center; gap: .82rem; }
+.oferta-escudo {
+  width: 3.8rem; height: 3.8rem; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--grad-painel-2); border: 1px solid var(--borda-forte); border-radius: var(--r-sm); padding: .28rem;
+}
+.oferta-escudo .escudo { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+.oferta-clube { min-width: 0; flex: 1; }
+.oferta-clube h3 { font-size: 1.48rem; line-height: 1; margin-bottom: .26rem; text-transform: uppercase; }
+.oferta-liga { display: flex; align-items: center; gap: .4rem; font-size: .84rem; color: var(--txt-2); }
+.tag-conti {
+  display: inline-flex; align-items: center; gap: .32rem; margin-top: .32rem; padding: .16rem .48rem;
+  border-radius: var(--r-sm); background: var(--ouro-dim); border: 1px solid var(--ouro-borda);
+  color: var(--ouro); font-size: .74rem; font-weight: 700;
+}
+.tag-conti .trofeu-inline { width: 1rem; height: 1rem; max-width: 1rem; max-height: 1rem; }
+
+/* REPUTAÇÃO & TÍTULOS DOS ÚLTIMOS 3 ANOS NA PROPOSTA */
+.oferta-rep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem .6rem;
+  padding: .34rem .58rem;
+  border-radius: var(--r-sm);
+  background: var(--card-2);
+  border: 1px solid var(--borda-forte);
+  font: 600 .74rem/1.2 var(--mono);
+  color: var(--txt-2);
+}
+.oferta-rep .estrelas,
+.oferta-rep strong,
+.oferta-rep b { color: var(--ouro); letter-spacing: .04em; }
+
+.oferta-titulos3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem;
+}
+.oferta-titulo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  padding: .15rem .45rem;
+  border-radius: var(--r-sm);
+  background: var(--ouro-dim);
+  border: 1px solid var(--ouro-borda);
+  color: var(--ouro);
+  font: 600 .7rem/1.15 var(--mono);
+  letter-spacing: .02em;
+}
+.oferta-titulo-chip .trofeu-inline { width: .92rem; height: .92rem; max-width: .92rem; max-height: .92rem; }
+
+.oferta-papel {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  padding: .44rem .62rem; border-radius: var(--r-sm); background: var(--grad-painel-2); border: 1px solid var(--borda-forte);
+}
+.oferta-comp { font: 600 .76rem/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+.oferta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .48rem .65rem; }
+.oferta-grid > div {
+  background: var(--grad-painel-2); border-radius: var(--r-sm); padding: .44rem .6rem; border: 1px solid var(--borda-forte);
+}
+.oferta-grid dt { font: 700 .68rem/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.oferta-grid dd { font: 600 .93rem/1.25 var(--mono); margin-top: .16rem; font-variant-numeric: tabular-nums; }
+.oferta-grid dd small { font-family: var(--corpo); font-size: .73rem; font-weight: 500; }
+
+.oferta-acoes { display: grid; grid-template-columns: 1fr; gap: .45rem; margin-top: auto; padding-top: .2rem; }
+.oferta-acoes:has(> :nth-child(2)) { grid-template-columns: 1.35fr 1fr; }
+
+.girando .oferta-grid, .girando .oferta-acoes, .girando .oferta-escudo, .girando .oferta-papel, .girando .oferta-liga, .girando .tag-conti, .girando .oferta-rep, .girando .oferta-titulos3 {
+  opacity: .15; pointer-events: none; transition: opacity .2s;
+}
+
+/* Seleção de tom de pele */
+.campo-pele { grid-column: 1 / -1; display: flex; flex-direction: column; gap: .4rem; }
+.campo-pele > span { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.pele-opcoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pele-opc { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border: 2px solid var(--borda, #8a97ad); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.pele-opc:hover { border-color: var(--destaque, #2bb8e6); }
+.pele-opc.on { border-color: var(--destaque, #2bb8e6); background: rgba(43, 184, 230, .16); box-shadow: 0 0 0 2px rgba(43, 184, 230, .25); }
+.pele-amostra { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .35); flex: none; }
+.pele-nd { background: repeating-linear-gradient(45deg, #9aa4b5 0 3px, #d3d9e3 3px 6px); }
+.pele-claro { background: #f1c9a5; }
+.pele-pardo { background: #b07a4f; }
+.pele-negro { background: #5a3a24; }
+.ficha-pele { display: flex; align-items: center; gap: .4rem; }

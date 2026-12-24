@@ -1,0 +1,789 @@
+/* ========================================================
+   BARRA SUPERIOR CONSOLE PES 2012 (VOLTAR + MOEDA + IDIOMA + TEMA)
+======================================================== */
+.barra-tema {
+  color-scheme: dark;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem .65rem;
+  padding: .42rem max(var(--lado), calc((100% - 1320px) / 2 + var(--lado)));
+  background: var(--grad-barra);
+  color: #e6f0ff;
+  border-bottom: 2px solid #040b18;
+  box-shadow: 0 3px 12px rgba(4, 10, 24, .34), inset 0 1px 0 rgba(160, 210, 255, .18);
+}
+.barra-tema::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--filete-pes);
+  pointer-events: none;
+}
+.barra-tema::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--pes-ciano) 24%, var(--pes-ouro) 76%, transparent 100%);
+  opacity: .75;
+  pointer-events: none;
+}
+body.inicio .barra-tema,
+body.sorteio .barra-tema {
+  padding-inline: max(var(--lado), calc((100% - 1260px) / 2 + var(--lado)));
+}
+.barra-util-grupo {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .42rem;
+  margin-inline-start: auto;
+}
+
+/* Controles biselados de console (sem pílulas arredondadas) */
+.btn-voltar-inicio,
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  min-height: 30px;
+  padding: .28rem .72rem;
+  border-radius: var(--r-sm);
+  border: 1px solid #355482;
+  background: linear-gradient(180deg, #1d355e 0%, #112240 54%, #0b172e 100%);
+  color: #dce9fc;
+  font: 600 .72rem/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  box-shadow: inset 0 1px 0 rgba(180, 218, 255, .24), 0 1px 3px rgba(0, 0, 0, .4);
+}
+.btn-voltar-inicio[hidden] { display: none !important; }
+.btn-voltar-inicio:hover:not(:disabled) {
+  border-color: #ff6b72;
+  color: #ffffff;
+  background: linear-gradient(180deg, #611d26 0%, #3d1118 100%);
+  box-shadow: 0 0 10px rgba(255, 107, 114, .28), inset 0 1px 0 rgba(255, 185, 190, .28);
+}
+.btn-voltar-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: .9rem;
+  height: .9rem;
+  flex: none;
+  color: #ff7c82;
+}
+.btn-voltar-ico svg { width: 100%; height: 100%; display: block; }
+.btn-voltar-txt { white-space: nowrap; }
+
+.btn-tema:hover:not(:disabled) {
+  border-color: var(--pes-ciano);
+  color: #ffffff;
+  background: linear-gradient(180deg, #25457a 0%, #152b52 100%);
+  box-shadow: 0 0 10px var(--pes-ciano-glow), inset 0 1px 0 rgba(190, 232, 255, .34);
+}
+.btn-tema-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: .94rem;
+  height: .94rem;
+  flex: none;
+  color: #00c8ff;
+}
+:root[data-tema="escuro"] .btn-tema-ico { color: #f0be2e; }
+.btn-tema-ico svg { width: 100%; height: 100%; display: block; }
+.btn-tema-txt { white-space: nowrap; }
+
+/* SELETOR DE IDIOMA & CONTROLE DE MOEDA (MÓDULOS CONSOLE PES 2012) */
+select.seletor-idioma,
+select#select-idioma,
+select#select-moeda,
+select.controle-moeda,
+select.seletor-moeda {
+  color-scheme: dark;
+  display: inline-block;
+  width: auto;
+  margin-top: 0;
+  min-height: 30px;
+  padding: .22rem 1.6rem .22rem .62rem;
+  border-radius: var(--r-sm);
+  border: 1px solid #355482;
+  background-color: #10213f;
+  background-image: linear-gradient(180deg, #1d355e 0%, #112240 54%, #0b172e 100%);
+  color: #f2f7ff;
+  font: 600 .72rem/1.15 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(180, 218, 255, .24), 0 1px 3px rgba(0, 0, 0, .4);
+}
+select.seletor-idioma:hover,
+select#select-idioma:hover,
+select#select-moeda:hover,
+select.controle-moeda:hover,
+select.seletor-moeda:hover {
+  border-color: var(--pes-ciano);
+  color: #ffffff;
+  box-shadow: 0 0 10px var(--pes-ciano-glow), inset 0 1px 0 rgba(190, 232, 255, .32);
+}
+
+div.seletor-idioma,
+label.seletor-idioma,
+span.seletor-idioma,
+div.controle-moeda,
+label.controle-moeda,
+span.controle-moeda,
+div.seletor-moeda,
+label.seletor-moeda,
+span.seletor-moeda {
+  color-scheme: dark;
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+  min-height: 30px;
+  padding: .14rem .52rem;
+  border-radius: var(--r-sm);
+  border: 1px solid #355482;
+  background-color: #112240;
+  background-image: linear-gradient(180deg, #1d355e 0%, #112240 54%, #0b172e 100%);
+  color: #edf4ff;
+  font: 600 .72rem/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  box-shadow: inset 0 1px 0 rgba(180, 218, 255, .24), 0 1px 3px rgba(0, 0, 0, .4);
+}
+.seletor-idioma-ico,
+.controle-moeda-ico,
+.seletor-moeda-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: .9rem;
+  height: .9rem;
+  flex: none;
+  color: #00c8ff;
+}
+.controle-moeda-ico,
+.seletor-moeda-ico { color: #f0be2e; }
+.seletor-idioma-ico svg,
+.controle-moeda-ico svg,
+.seletor-moeda-ico svg { width: 100%; height: 100%; display: block; }
+.seletor-idioma-rotulo,
+.controle-moeda-rotulo,
+.seletor-moeda-rotulo {
+  white-space: nowrap;
+  color: #bfd4f2;
+  font-size: .68rem;
+  letter-spacing: .07em;
+}
+label.seletor-idioma:hover,
+label.seletor-idioma:focus-within,
+div.seletor-idioma:hover,
+div.seletor-idioma:focus-within,
+label.controle-moeda:hover,
+label.controle-moeda:focus-within,
+div.controle-moeda:hover,
+div.controle-moeda:focus-within,
+label.seletor-moeda:hover,
+label.seletor-moeda:focus-within,
+div.seletor-moeda:hover,
+div.seletor-moeda:focus-within {
+  border-color: var(--pes-ciano);
+  box-shadow: 0 0 10px var(--pes-ciano-glow), inset 0 1px 0 rgba(190, 232, 255, .32);
+}
+
+.seletor-idioma button {
+  min-height: 24px;
+  padding: .14rem .44rem;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: #c2d6f2;
+  font: 600 .7rem/1 var(--mono);
+  box-shadow: none;
+}
+.seletor-idioma button.on,
+.seletor-idioma button[aria-pressed="true"] {
+  background: var(--pes-azul);
+  color: #ffffff;
+  border-color: var(--pes-ciano);
+}
+
+/* ========================================================
+   MODAL DE CONFIRMAÇÃO (VOLTAR AO INÍCIO / RESET)
+======================================================== */
+.modal-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3vw, 28px);
+  background: rgba(3, 8, 18, .78);
+  backdrop-filter: blur(2px);
+}
+.modal-confirm {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+  padding: 1.15rem 1.25rem 1.25rem;
+  background: var(--grad-painel);
+  color: var(--txt);
+  border: 1px solid var(--borda-metal);
+  border-top: 3px solid var(--desce);
+  border-radius: var(--r);
+  box-shadow: var(--sombra-hud-forte);
+}
+.modal-confirm-cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-bottom: .65rem;
+  border-bottom: 1px solid var(--borda);
+}
+.modal-confirm-titulo-wrap {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+}
+.modal-confirm-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  flex: none;
+  border-radius: var(--r-sm);
+  background: var(--desce-dim);
+  color: var(--desce);
+  border: 1px solid var(--desce-borda);
+}
+.modal-confirm-ico svg { width: 1.2rem; height: 1.2rem; display: block; }
+.modal-confirm h2 {
+  font-size: 1.38rem;
+  line-height: 1.05;
+  color: var(--txt);
+  text-transform: uppercase;
+}
+.modal-confirm-fechar {
+  min-height: 30px;
+  min-width: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--borda-forte);
+  background: var(--grad-btn);
+  color: var(--txt-2);
+  font-size: 1.2rem;
+  line-height: 1;
+  flex: none;
+}
+.modal-confirm-fechar:hover:not(:disabled) {
+  color: var(--desce);
+  border-color: var(--desce);
+}
+.modal-confirm-msg {
+  color: var(--txt-2);
+  font-size: .92rem;
+  line-height: 1.5;
+}
+.modal-confirm-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .55rem;
+  padding-top: .25rem;
+}
+
+/* ========================================================
+   BOTÕES & INPUTS — BISEL ESPORTIVO PES 2012
+======================================================== */
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 38px;
+  padding: .48rem 1rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--borda-metal);
+  background: var(--grad-btn);
+  color: var(--txt);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -1px 0 rgba(10, 27, 56, .16), 0 2px 4px rgba(8, 18, 36, .14);
+  transition: background .12s ease, border-color .12s ease, color .12s ease, box-shadow .12s ease, transform .08s ease;
+}
+:root[data-tema="escuro"] button {
+  box-shadow: inset 0 1px 0 rgba(180, 218, 255, .2), inset 0 -1px 0 rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .48);
+}
+button:hover:not(:disabled) {
+  border-color: var(--pes-ciano);
+  box-shadow: 0 0 0 1px var(--pes-brilho), inset 0 1px 0 rgba(255, 255, 255, .75);
+}
+:root[data-tema="escuro"] button:hover:not(:disabled) {
+  border-color: var(--pes-ciano);
+  box-shadow: 0 0 12px var(--pes-ciano-glow), inset 0 1px 0 rgba(180, 226, 255, .32);
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--pes-ciano); outline-offset: 2px; }
+
+.btn-primario {
+  position: relative;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--time) 78%, #ffffff) 0%, var(--time) 46%, color-mix(in srgb, var(--time) 70%, #000000) 100%);
+  color: var(--time-txt);
+  border: 1px solid color-mix(in srgb, var(--time) 55%, var(--time-borda));
+  border-bottom-width: 2px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 3px 10px rgba(6, 14, 30, .28);
+}
+.btn-primario:hover:not(:disabled) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--time) 68%, #ffffff) 0%, color-mix(in srgb, var(--time) 88%, var(--hover-mix)) 52%, color-mix(in srgb, var(--time) 64%, #000000) 100%);
+  border-color: var(--time-borda);
+  color: var(--time-txt);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .48), 0 0 14px color-mix(in srgb, var(--time) 40%, transparent);
+}
+.btn-clube {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--time) 80%, #ffffff) 0%, var(--time) 48%, color-mix(in srgb, var(--time) 72%, #000000) 100%);
+  color: var(--time-txt);
+  border: 1px solid color-mix(in srgb, var(--time) 60%, var(--time-borda));
+  border-bottom-width: 2px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 2px 8px rgba(6, 14, 30, .24);
+}
+.btn-clube:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--time) 84%, var(--hover-mix));
+  border-color: var(--time-borda);
+  color: var(--time-txt);
+}
+.btn-sec { background: var(--grad-btn); border-color: var(--borda-metal); color: var(--txt); }
+.btn-sec:hover:not(:disabled) { border-color: var(--pes-ciano); }
+.btn-sm { min-height: 33px; padding: .32rem .75rem; font-size: .85rem; }
+.btn-link {
+  background: transparent; border-color: transparent; box-shadow: none;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
+}
+.btn-link:hover:not(:disabled) { background: transparent; border-color: transparent; box-shadow: none; color: var(--txt); }
+.btn-perigo {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--perigo-bg) 82%, #ffffff) 0%, var(--perigo-bg) 52%, color-mix(in srgb, var(--perigo-bg) 72%, #000000) 100%);
+  color: var(--perigo-txt);
+  border-color: #7c1319;
+  border-bottom-width: 2px;
+}
+.btn-perigo:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--perigo-bg) 84%, var(--hover-mix));
+  color: var(--perigo-txt);
+  border-color: #ff9c9f;
+}
+.btn-xl {
+  font: 800 1.28rem/1 var(--topo);
+  letter-spacing: .06em;
+  padding: .82rem 1.7rem;
+  text-transform: uppercase;
+  border-radius: var(--r-sm);
+  clip-path: var(--chanfro-sm);
+}
+
+.acoes { display: flex; flex-wrap: wrap; gap: .68rem; align-items: center; margin-top: 1.35rem; }
+.acoes-centro { justify-content: center; margin-top: 1.75rem; }
+.barra-fim-bloco { margin-top: 1.2rem; display: flex; justify-content: flex-end; }
+
+input:not([type=range]), select, textarea {
+  display: block; width: 100%; margin-top: .3rem; padding: .54rem .74rem; min-height: 40px;
+  border-radius: var(--r-sm); border: 1px solid var(--borda-metal); background-color: var(--card); color: var(--txt); font-weight: 600;
+  box-shadow: inset 0 2px 4px rgba(8, 18, 36, .1);
+}
+select { color-scheme: light; }
+select option {
+  background-color: var(--card);
+  color: var(--txt);
+}
+select optgroup {
+  background-color: var(--card-2);
+  color: var(--txt-2);
+  font-weight: 700;
+}
+select option:hover,
+select option:focus,
+select option:checked {
+  background-color: var(--pes-azul);
+  color: #ffffff;
+}
+:root[data-tema="escuro"] input:not([type=range]),
+:root[data-tema="escuro"] select,
+:root[data-tema="escuro"] textarea {
+  background-color: #091224;
+  color: #edf4ff;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .45);
+}
+:root[data-tema="escuro"] select {
+  color-scheme: dark;
+}
+:root[data-tema="escuro"] select:hover,
+:root[data-tema="escuro"] select:focus {
+  background-color: #0e1c36;
+  color: #ffffff;
+}
+:root[data-tema="escuro"] select option {
+  background-color: #0d1a33;
+  color: #edf4ff;
+}
+:root[data-tema="escuro"] select optgroup {
+  background-color: #081226;
+  color: #bfd4f2;
+  font-weight: 700;
+}
+:root[data-tema="escuro"] select option:hover,
+:root[data-tema="escuro"] select option:focus,
+:root[data-tema="escuro"] select option:checked {
+  background-color: #1a56c4;
+  color: #ffffff;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .82; font-weight: 400; }
+input:not([type=range]):focus, select:focus, textarea:focus {
+  border-color: var(--pes-ciano); outline: none; box-shadow: 0 0 0 2px var(--pes-brilho);
+}
+
+/* Seletores da barra superior (sempre escuros nos modos claro e escuro; acima na cascata) */
+.barra-tema .seletor-idioma select,
+.barra-tema .controle-moeda select,
+.barra-tema .seletor-moeda select,
+.seletor-idioma #select-idioma,
+.controle-moeda #select-moeda,
+.seletor-moeda #select-moeda,
+:root[data-tema="escuro"] .barra-tema .seletor-idioma select,
+:root[data-tema="escuro"] .barra-tema .controle-moeda select,
+:root[data-tema="escuro"] .barra-tema .seletor-moeda select,
+:root[data-tema="escuro"] .seletor-idioma #select-idioma,
+:root[data-tema="escuro"] .controle-moeda #select-moeda,
+:root[data-tema="escuro"] .seletor-moeda #select-moeda {
+  color-scheme: dark;
+  width: auto;
+  min-height: 24px;
+  margin-top: 0;
+  padding: .1rem .36rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background-color: #10213f;
+  background-image: none;
+  color: #f2f7ff;
+  -webkit-text-fill-color: #f2f7ff;
+  font: 600 .74rem/1.15 var(--corpo);
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.barra-tema .controle-moeda select,
+.barra-tema .seletor-moeda select,
+.controle-moeda #select-moeda,
+.seletor-moeda #select-moeda,
+:root[data-tema="escuro"] .barra-tema .controle-moeda select,
+:root[data-tema="escuro"] .controle-moeda #select-moeda {
+  font-family: var(--mono);
+  font-size: .73rem;
+}
+.barra-tema .seletor-idioma select:hover,
+.barra-tema .seletor-idioma select:focus,
+.barra-tema .controle-moeda select:hover,
+.barra-tema .controle-moeda select:focus,
+.barra-tema .seletor-moeda select:hover,
+.barra-tema .seletor-moeda select:focus,
+.seletor-idioma #select-idioma:hover,
+.seletor-idioma #select-idioma:focus,
+.controle-moeda #select-moeda:hover,
+.controle-moeda #select-moeda:focus,
+:root[data-tema="escuro"] .seletor-idioma #select-idioma:hover,
+:root[data-tema="escuro"] .seletor-idioma #select-idioma:focus,
+:root[data-tema="escuro"] .controle-moeda #select-moeda:hover,
+:root[data-tema="escuro"] .controle-moeda #select-moeda:focus {
+  background-color: #162e57;
+  color: #ffffff;
+  box-shadow: none;
+  outline: none;
+}
+.barra-tema select option,
+#select-idioma option,
+#select-moeda option,
+.seletor-idioma select option,
+.controle-moeda select option,
+.seletor-moeda select option,
+:root[data-tema="escuro"] #select-idioma option,
+:root[data-tema="escuro"] #select-moeda option {
+  background-color: #0d1a33;
+  color: #f2f7ff;
+}
+.barra-tema select optgroup,
+#select-idioma optgroup,
+#select-moeda optgroup,
+.seletor-idioma select optgroup,
+.controle-moeda select optgroup,
+.seletor-moeda select optgroup,
+:root[data-tema="escuro"] #select-idioma optgroup,
+:root[data-tema="escuro"] #select-moeda optgroup {
+  background-color: #081226;
+  color: #bfd4f2;
+  font-weight: 700;
+}
+.barra-tema select option:hover,
+.barra-tema select option:focus,
+.barra-tema select option:checked,
+#select-idioma option:hover,
+#select-idioma option:focus,
+#select-idioma option:checked,
+#select-moeda option:hover,
+#select-moeda option:focus,
+#select-moeda option:checked,
+:root[data-tema="escuro"] #select-idioma option:hover,
+:root[data-tema="escuro"] #select-idioma option:focus,
+:root[data-tema="escuro"] #select-idioma option:checked,
+:root[data-tema="escuro"] #select-moeda option:hover,
+:root[data-tema="escuro"] #select-moeda option:focus,
+:root[data-tema="escuro"] #select-moeda option:checked {
+  background-color: #1a56c4;
+  color: #ffffff;
+}
+input[type=range] { width: 100%; accent-color: var(--pes-azul); height: 26px; cursor: pointer; margin-top: .25rem; }
+:root[data-tema="escuro"] input[type=range] { accent-color: var(--pes-ciano); }
+
+/* ===== ESCUDOS, BANDEIRAS, CAMISAS E TROFÉUS INLINE ===== */
+.bandeira { width: 1.48em; height: 1.08em; object-fit: cover; display: inline-block; vertical-align: -.15em; border-radius: 1px; border: 1px solid var(--bandeira-borda); flex: none; }
+.camisa { display: block; width: 100%; height: auto; }
+.escudo { width: 3.2rem; height: 3.4rem; object-fit: contain; flex: none; display: block; }
+.escudo.medio { width: 2.9rem; height: 3rem; }
+.escudo.mini { width: 2.05rem; height: 2.05rem; }
+.escudo-inline, .escudo.escudo-inline { width: 1.35em; height: 1.35em; object-fit: contain; flex: none; display: inline-block; }
+.escudo-inline.grande-inline, .escudo.escudo-inline.grande-inline { width: 2.9rem; height: 2.9rem; }
+.trofeu-inline { width: 1.4rem; height: 1.4rem; max-width: 1.4rem; max-height: 1.4rem; object-fit: contain; flex: none; display: block; }
+.clube-linha { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; }
+:root[data-tema="escuro"] .escudo,
+:root[data-tema="escuro"] .trofeu-inline {
+  filter: drop-shadow(0 0 1px rgba(230, 242, 255, .48));
+}
+:root[data-tema="escuro"] .camisa {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .55));
+}
+
+/* ===== SELOS & TAGS ESPORTIVAS (PLACAS CHANFRADAS) ===== */
+.selo {
+  display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .54rem; border-radius: var(--r-sm);
+  font: 700 .71rem/1.1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+  border: 1px solid var(--borda-forte); background: var(--card-2); color: var(--txt-2);
+}
+.selo-heroi {
+  background: rgba(6, 14, 30, .42);
+  border-color: color-mix(in srgb, var(--time-txt) 40%, transparent);
+  color: var(--time-txt);
+}
+.papel-craque { background: var(--ouro-dim); color: var(--ouro); border-color: var(--ouro-borda); }
+.papel-titular { background: var(--sobe-dim); color: var(--sobe); border-color: var(--sobe-borda); }
+.papel-rotacao { background: var(--info-dim); color: var(--info); border-color: var(--info-borda); }
+.papel-reserva { background: var(--aviso-dim); color: var(--aviso); border-color: var(--aviso-borda); }
+.papel-fora { background: var(--desce-dim); color: var(--desce); border-color: var(--desce-borda); }
+.pill-sobe { background: var(--sobe-dim); color: var(--sobe); border-color: var(--sobe-borda); }
+.pill-cai { background: var(--desce-dim); color: var(--desce); border-color: var(--desce-borda); }
+
+.badge-ouro {
+  display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .58rem; border-radius: var(--r-sm);
+  background: linear-gradient(180deg, var(--ouro-dim) 0%, color-mix(in srgb, var(--ouro-borda) 24%, var(--ouro-dim)) 100%);
+  color: var(--ouro); border: 1px solid var(--ouro-borda);
+  font: 700 .72rem/1.1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-arabe {
+  display: inline-flex; align-items: center; gap: .34rem;
+  padding: .24rem .64rem; border-radius: var(--r-sm);
+  clip-path: var(--chanfro-sm);
+  background: linear-gradient(135deg, #0b5d41 0%, #11805a 55%, #b88005 100%);
+  color: #fffdf5;
+  border: 1px solid #f0be2e;
+  font: 700 .7rem/1.1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  box-shadow: 0 2px 8px rgba(12, 114, 78, .34), inset 0 1px 0 rgba(255, 245, 200, .42);
+}
+:root[data-tema="escuro"] .badge-arabe {
+  background: linear-gradient(135deg, #0c4d37 0%, #147855 52%, #b07d0a 100%);
+  color: #fff9e6;
+  border-color: #f0be2e;
+  box-shadow: 0 2px 10px rgba(240, 190, 46, .28), inset 0 1px 0 rgba(255, 240, 180, .35);
+}
+
+.badge-semestre {
+  display: inline-flex; align-items: center; padding: .2rem .54rem; border-radius: var(--r-sm);
+  font: 700 .69rem/1 var(--mono); text-transform: uppercase; letter-spacing: .07em;
+  border: 1px solid var(--borda-metal); background: var(--card-2); color: var(--txt-2);
+}
+.badge-semestre.sem-1 { background: var(--info-dim); color: var(--info); border-color: var(--info-borda); }
+.badge-semestre.sem-2 { background: var(--ouro-dim); color: var(--ouro); border-color: var(--ouro-borda); }
+
+/* ========================================================
+   PLACA DE OVR — HEXÁGONO/ESCUDO CHANFRADO PES 2012
+   (Sem overflow: hidden no container para manter .ovr-delta visível)
+======================================================== */
+.ovr-escudo {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 5rem; height: 5.75rem; flex: none;
+  color: var(--tier-base-txt);
+  line-height: 1;
+  isolation: isolate;
+  filter: drop-shadow(0 4px 8px rgba(4, 10, 24, .38));
+}
+.ovr-escudo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: polygon(16% 0%, 84% 0%, 100% 16%, 100% 80%, 50% 100%, 0% 80%, 0% 16%);
+  background: linear-gradient(180deg, #ffffff 0%, var(--tier-base-borda) 45%, #071226 100%);
+}
+.ovr-escudo::after {
+  content: '';
+  position: absolute;
+  inset: 2.5px;
+  z-index: -1;
+  clip-path: polygon(16% 0%, 84% 0%, 100% 16%, 100% 80%, 50% 100%, 0% 80%, 0% 16%);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .44) 0%, rgba(255, 255, 255, .08) 46%, transparent 47%, rgba(0, 0, 0, .18) 100%),
+    var(--tier-base-bg);
+}
+.ovr-escudo.grande { width: 5.85rem; height: 6.75rem; }
+.ovr-escudo strong {
+  position: relative; z-index: 1;
+  font-size: 3rem; line-height: .82; color: inherit; font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, .28);
+  margin-top: -.15rem;
+}
+.ovr-escudo.grande strong { font-size: 3.7rem; }
+.ovr-escudo span {
+  position: relative; z-index: 1;
+  font: 700 .78rem/1 var(--mono); letter-spacing: .09em; margin-top: .26rem;
+  padding: .12rem .38rem;
+  border-radius: 1px;
+  background: rgba(6, 14, 28, .26);
+  color: inherit;
+  text-transform: uppercase;
+}
+
+/* Faixas clássicas de rating PES 2012 */
+.ovr-escudo.tier-base,
+.ovr-escudo.ovr-pes-base,
+.ovr-escudo[data-ovr-faixa="base"] {
+  color: var(--tier-base-txt);
+}
+.ovr-escudo.tier-base::before,
+.ovr-escudo.ovr-pes-base::before,
+.ovr-escudo[data-ovr-faixa="base"]::before {
+  background: linear-gradient(180deg, #ffffff 0%, var(--tier-base-borda) 50%, #091326 100%);
+}
+.ovr-escudo.tier-base::after,
+.ovr-escudo.ovr-pes-base::after,
+.ovr-escudo[data-ovr-faixa="base"]::after {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, .08) 46%, transparent 47%, rgba(0, 0, 0, .14) 100%),
+    var(--tier-base-bg);
+}
+
+.ovr-escudo.tier-prata,
+.ovr-escudo.ovr-pes-verde,
+.ovr-escudo[data-ovr-faixa="verde"] {
+  color: var(--tier-prata-txt);
+}
+.ovr-escudo.tier-prata::before,
+.ovr-escudo.ovr-pes-verde::before,
+.ovr-escudo[data-ovr-faixa="verde"]::before {
+  background: linear-gradient(180deg, #b8ffd2 0%, var(--tier-prata-borda) 55%, #062b14 100%);
+}
+.ovr-escudo.tier-prata::after,
+.ovr-escudo.ovr-pes-verde::after,
+.ovr-escudo[data-ovr-faixa="verde"]::after {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, .06) 46%, transparent 47%, rgba(0, 0, 0, .24) 100%),
+    var(--tier-prata-bg);
+}
+
+.ovr-escudo.tier-ouro,
+.ovr-escudo.ovr-pes-amarelo,
+.ovr-escudo[data-ovr-faixa="amarelo"] {
+  color: var(--tier-ouro-txt);
+}
+.ovr-escudo.tier-ouro::before,
+.ovr-escudo.ovr-pes-amarelo::before,
+.ovr-escudo[data-ovr-faixa="amarelo"]::before {
+  background: linear-gradient(180deg, #fff8cc 0%, var(--tier-ouro-borda) 55%, #3d2800 100%);
+}
+.ovr-escudo.tier-ouro::after,
+.ovr-escudo.ovr-pes-amarelo::after,
+.ovr-escudo[data-ovr-faixa="amarelo"]::after {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .48) 0%, rgba(255, 255, 255, .1) 46%, transparent 47%, rgba(0, 0, 0, .16) 100%),
+    var(--tier-ouro-bg);
+}
+.ovr-escudo.tier-ouro strong,
+.ovr-escudo.ovr-pes-amarelo strong { text-shadow: 0 1px 0 rgba(255, 255, 255, .45); }
+.ovr-escudo.tier-ouro span,
+.ovr-escudo.ovr-pes-amarelo span { background: rgba(30, 20, 0, .16); }
+
+.ovr-escudo.tier-elite,
+.ovr-escudo.ovr-pes-laranja,
+.ovr-escudo[data-ovr-faixa="laranja"] {
+  color: var(--tier-elite-txt);
+}
+.ovr-escudo.tier-elite::before,
+.ovr-escudo.ovr-pes-laranja::before,
+.ovr-escudo[data-ovr-faixa="laranja"]::before {
+  background: linear-gradient(180deg, #ffe0ba 0%, var(--tier-elite-borda) 55%, #3b0d02 100%);
+}
+.ovr-escudo.tier-elite::after,
+.ovr-escudo.ovr-pes-laranja::after,
+.ovr-escudo[data-ovr-faixa="laranja"]::after {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, .08) 46%, transparent 47%, rgba(0, 0, 0, .24) 100%),
+    var(--tier-elite-bg);
+}
+
+.ovr-escudo.tier-lenda,
+.ovr-escudo.ovr-pes-vermelho,
+.ovr-escudo[data-ovr-faixa="vermelho"] {
+  color: var(--tier-lenda-txt);
+}
+.ovr-escudo.tier-lenda::before,
+.ovr-escudo.ovr-pes-vermelho::before,
+.ovr-escudo[data-ovr-faixa="vermelho"]::before {
+  background: linear-gradient(180deg, #ffc4c4 0%, var(--tier-lenda-borda) 55%, #330306 100%);
+}
+.ovr-escudo.tier-lenda::after,
+.ovr-escudo.ovr-pes-vermelho::after,
+.ovr-escudo[data-ovr-faixa="vermelho"]::after {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, .08) 46%, transparent 47%, rgba(0, 0, 0, .28) 100%),
+    var(--tier-lenda-bg);
+}
+
+.ovr-delta {
+  position: absolute; top: -8px; right: -8px; z-index: 4; font-style: normal;
+  font: 700 .75rem/1 var(--mono); padding: .22rem .38rem; border-radius: var(--r-sm);
+  background: #0a1529; color: #ffffff; border: 1.5px solid currentColor;
+  box-shadow: 0 2px 6px rgba(2, 6, 18, .5);
+}
+.ovr-delta.sobe { color: #4be895; }
+.ovr-delta.desce { color: #ff757b; }
+
+/* Força o texto claro dos seletores da barra no modo escuro (evita cor do tema do sistema) */
+:root[data-tema="escuro"] .barra-tema select,
+:root[data-tema="escuro"] #select-idioma,
+:root[data-tema="escuro"] #select-moeda {
+  color: #f2f7ff !important;
+  -webkit-text-fill-color: #f2f7ff !important;
+}

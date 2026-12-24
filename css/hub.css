@@ -1,0 +1,403 @@
+/* ========================================================
+   TELA 3: HUB DA CARREIRA — HUD CONSOLE PES 2012
+======================================================== */
+.heroi {
+  position: relative;
+  background-color: var(--time);
+  background-image:
+    linear-gradient(115deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .04) 34%, transparent 35%, rgba(0, 0, 0, .34) 100%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .045) 0 1px, transparent 1px 10px);
+  color: var(--time-txt);
+  border-bottom: 4px solid var(--time-borda);
+  box-shadow: 0 6px 20px rgba(4, 10, 24, .34), inset 0 1px 0 rgba(255, 255, 255, .26);
+}
+.heroi::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -4px 0;
+  height: 1px;
+  background: rgba(255, 255, 255, .4);
+  pointer-events: none;
+}
+.heroi-inner {
+  max-width: 1320px; margin: 0 auto; padding: 1.08rem var(--lado);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) 136px; gap: clamp(.9rem, 2.2vw, 1.8rem); align-items: center;
+}
+.heroi-info { min-width: 0; }
+.heroi-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .42rem; margin-bottom: .42rem; }
+.tag-temporada {
+  font: 700 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em;
+  color: var(--time-txt); background: rgba(4, 10, 24, .4);
+  border: 1px solid color-mix(in srgb, var(--time-txt) 32%, transparent);
+  padding: .24rem .56rem; border-radius: var(--r-sm);
+}
+.heroi-fin-strip {
+  font: 600 .74rem/1 var(--mono); color: var(--time-txt); opacity: .98;
+  padding: .24rem .56rem; border-radius: var(--r-sm);
+  background: rgba(4, 10, 24, .32); border: 1px solid color-mix(in srgb, var(--time-txt) 26%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.heroi-info h1 {
+  font-size: clamp(2.15rem, 4.2vw, 3.55rem); line-height: .88; color: var(--time-txt);
+  text-transform: uppercase; letter-spacing: .025em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+}
+.heroi-clube { display: flex; flex-wrap: wrap; align-items: center; gap: .62rem .95rem; margin-top: .6rem; }
+.heroi-escudo-wrap {
+  width: 3.1rem; height: 3.1rem; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--escudo-palco); border: 1.5px solid var(--escudo-palco-borda); border-radius: var(--r-sm); padding: .22rem;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .28);
+}
+.heroi-escudo-wrap .escudo { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+:root[data-tema="escuro"] .heroi-escudo-wrap .escudo { filter: none; }
+.heroi-clube-txt { display: flex; flex-direction: column; min-width: 0; }
+.heroi-clube-txt strong { font-size: 1.05rem; line-height: 1.15; color: var(--time-txt); text-transform: uppercase; letter-spacing: .02em; }
+.heroi-clube-txt span { font-size: .83rem; color: var(--time-txt); opacity: .9; }
+.heroi-nac {
+  display: inline-flex; align-items: center; gap: .42rem; padding: .24rem .56rem;
+  border-radius: var(--r-sm); background: rgba(4, 10, 24, .36);
+  border: 1px solid color-mix(in srgb, var(--time-txt) 28%, transparent);
+  font: 700 .8rem/1 var(--mono); color: var(--time-txt);
+}
+.heroi-camisa { width: 136px; align-self: end; margin-bottom: -1.08rem; }
+.final-sub { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; color: var(--time-txt); opacity: .95; margin-top: .55rem; font-size: .95rem; }
+
+/* BARRA DE ABAS — MENU PRINCIPAL CONSOLE PES 2012 */
+.abas-bar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--grad-barra);
+  border-bottom: 2px solid #040b18;
+  box-shadow: 0 4px 16px rgba(4, 10, 24, .28);
+}
+.abas-inner { max-width: 1320px; margin: 0 auto; padding: 0 var(--lado); display: flex; gap: 0; overflow-x: auto; }
+.aba-btn {
+  position: relative; display: inline-flex; align-items: center; gap: .48rem; flex: none;
+  background: transparent; border: 0; border-inline-end: 1px solid rgba(110, 152, 212, .22);
+  border-radius: 0; box-shadow: none;
+  padding: .82rem 1.15rem;
+  color: #a6bee0; font: 800 1.06rem/1 var(--topo); letter-spacing: .06em; text-transform: uppercase;
+}
+.aba-btn:last-child { border-inline-end: 0; }
+.aba-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(0, 200, 255, .1) 0%, rgba(0, 200, 255, .2) 100%);
+  color: #ffffff;
+  box-shadow: none;
+  border-color: rgba(110, 152, 212, .22);
+}
+.aba-btn.on {
+  color: #ffffff;
+  background: linear-gradient(180deg, #1d4282 0%, #102a59 58%, #0a1d42 100%);
+  box-shadow: inset 0 1px 0 rgba(160, 220, 255, .36);
+}
+.aba-btn.on::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(90deg, var(--pes-ciano) 0%, #7ae6ff 50%, var(--pes-ouro) 100%);
+  box-shadow: 0 0 12px var(--pes-ciano-glow);
+}
+.aba-badge {
+  font-style: normal; font: 700 .7rem/1 var(--mono); text-transform: none; letter-spacing: 0;
+  padding: .17rem .42rem; border-radius: var(--r-sm);
+  background: rgba(5, 13, 28, .65); color: #cde0fa;
+  border: 1px solid rgba(115, 158, 218, .35); font-variant-numeric: tabular-nums;
+}
+.aba-btn.on .aba-badge {
+  background: #f0be2e; color: #091326; border-color: #ffe694;
+}
+
+/* WORKSPACE 2 COLUNAS */
+.miolo { max-width: 1320px; margin: 0 auto; padding: 1.35rem var(--lado) 3.8rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 1.3rem; align-items: start; }
+.principal { min-width: 0; }
+.final-miolo { display: grid; gap: 1.3rem; }
+
+.aviso {
+  background: var(--grad-painel);
+  border: 1px solid var(--borda-metal);
+  border-inline-start: 4px solid var(--pes-ciano);
+  color: var(--txt); padding: .78rem 1.02rem; border-radius: var(--r-sm); font-weight: 600; margin-bottom: 1.05rem;
+  box-shadow: var(--sombra-hud);
+}
+
+.painel-jogo {
+  position: relative;
+  background: var(--grad-painel);
+  border: 1px solid var(--borda-metal);
+  border-radius: var(--r);
+  padding: clamp(1rem, 1.9vw, 1.5rem);
+  box-shadow: var(--sombra-hud);
+}
+.painel-jogo::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--filete-pes);
+  border-radius: var(--r) var(--r) 0 0;
+  pointer-events: none;
+}
+.secao-topo {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+  padding-bottom: .75rem; margin-bottom: .82rem;
+  border-bottom: 2px solid var(--borda-metal);
+}
+.secao-topo h2 { text-transform: uppercase; letter-spacing: .03em; }
+.clube-badge-duplo {
+  display: inline-flex; align-items: center; gap: .55rem; padding: .36rem .68rem;
+  border-radius: var(--r-sm); background: var(--grad-painel-2); border: 1px solid var(--borda-metal); flex: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+.clube-badge-duplo small { display: block; font: 700 .66rem/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; }
+.clube-badge-duplo b { font: 700 .9rem/1.1 var(--mono); }
+
+.bloco-sub { margin-top: 1.4rem; }
+.bloco-sub h3 {
+  display: flex; align-items: center; gap: .5rem;
+  margin-bottom: .72rem; padding: .38rem .72rem;
+  background: var(--grad-cab-hud); color: #f0f6ff;
+  border-inline-start: 3px solid var(--pes-ciano);
+  border-radius: var(--r-sm);
+  clip-path: var(--chanfro-sm);
+  font-size: 1.08rem; text-transform: uppercase; letter-spacing: .06em;
+}
+.alerta-box {
+  margin-top: .85rem; padding: .8rem .95rem; border-radius: var(--r-sm);
+  background: var(--desce-dim); border: 1px solid var(--desce-borda); border-inline-start: 4px solid var(--desce);
+  color: var(--desce); font-size: .9rem;
+}
+
+/* DOSSIÊ LATERAL HUD */
+.dossie { position: sticky; top: 4.1rem; display: grid; gap: 1rem; }
+.card-dossie {
+  position: relative;
+  background: var(--grad-painel);
+  border: 1px solid var(--borda-metal);
+  border-radius: var(--r);
+  padding: 0 1.08rem 1.02rem;
+  box-shadow: var(--sombra-hud);
+  overflow: hidden;
+}
+.card-dossie::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--filete-pes);
+  pointer-events: none;
+  z-index: 2;
+}
+.card-dossie-cab {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .6rem;
+  margin: 0 -1.08rem .85rem;
+  padding: .6rem 1.08rem;
+  background: var(--grad-cab-hud);
+  color: #f0f6ff;
+  border-bottom: 2px solid var(--pes-ciano);
+}
+.card-dossie-cab h2 { font-size: 1.15rem; text-transform: uppercase; letter-spacing: .06em; color: #ffffff; }
+.card-dossie-cab small { color: #9fc0e8; font: 600 .7rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+
+/* BARRAS DE ATRIBUTO PES 2012 (MOLDURA METÁLICA + SEGMENTOS + BRILHO HORIZONTAL) */
+.reps { display: grid; gap: .8rem; }
+.rep-linha { display: flex; justify-content: space-between; align-items: baseline; font-size: .85rem; margin-bottom: .3rem; }
+.rep-linha span { color: var(--muted); font-size: .79rem; }
+.rep-linha em { font-style: normal; font: 700 .84rem/1 var(--mono); color: var(--txt); margin-left: .25rem; font-variant-numeric: tabular-nums; }
+.rep-barra {
+  height: 11px;
+  border-radius: 1px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(4, 10, 24, .34) 9px 11px),
+    linear-gradient(180deg, rgba(4, 10, 24, .28) 0%, var(--bg-2) 100%);
+  border: 1px solid var(--borda-metal);
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(4, 10, 24, .36);
+}
+.rep-barra span {
+  display: block; height: 100%;
+  background-color: var(--pes-ciano);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(0, 0, 0, .28) 9px 11px),
+    linear-gradient(180deg, rgba(255, 255, 255, .52) 0%, rgba(255, 255, 255, .14) 38%, transparent 42%, rgba(0, 0, 0, .22) 100%);
+  transition: width .35s ease;
+}
+.rep-item.baixa .rep-linha span, .rep-item.baixa .rep-linha em { color: var(--desce); }
+.rep-item.baixa .rep-barra span { background-color: var(--desce); }
+.rep-item.alta .rep-barra span { background-color: var(--sobe); }
+
+.dados-lista { display: grid; gap: .04rem; }
+.dados-lista > div {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .75rem;
+  padding: .44rem 0; border-bottom: 1px solid var(--borda); font-size: .87rem;
+}
+.dados-lista > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.dados-lista dt { color: var(--muted); font-weight: 500; }
+.dados-lista dd { font: 600 .87rem/1.2 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.dados-lista dd small { font-family: var(--corpo); font-weight: 400; }
+.moral-tag { display: inline-flex; align-items: center; gap: .38rem; font-family: var(--corpo); font-weight: 700; }
+.dot { width: 8px; height: 8px; border-radius: 1px; transform: rotate(45deg); display: inline-block; }
+.dot-elite { background: var(--ouro); box-shadow: 0 0 6px var(--ouro); }
+.dot-ok { background: var(--sobe); }
+.dot-neutro { background: var(--muted); }
+.dot-baixa { background: var(--desce); }
+
+/* PRÉ-TEMPORADA: COMPETIÇÕES & FOCOS */
+.comps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.8rem, 1fr)); gap: .52rem; }
+.comp-chip {
+  display: flex; align-items: center; gap: .66rem; padding: .58rem .72rem;
+  border-radius: var(--r-sm); background: var(--grad-painel-2); border: 1px solid var(--borda-forte);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.comp-taca {
+  width: 2.35rem; height: 2.35rem; flex: none;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--card); border: 1px solid var(--borda-forte); border-radius: var(--r-sm); padding: .24rem; color: var(--ouro);
+}
+.comp-taca .trofeu-inline { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+.comp-taca svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.comp-chip small { display: block; font: 700 .67rem/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; }
+.comp-chip b { font-size: .88rem; line-height: 1.2; display: block; margin-top: .14rem; }
+
+.focos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .68rem; }
+.foco-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; text-align: left;
+  padding: .92rem; border-radius: var(--r-sm); background: var(--grad-painel-2); border: 1px solid var(--borda-metal);
+}
+.foco-card .foco-ico {
+  width: 2.4rem; height: 2.4rem; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--r-sm); border: 1px solid var(--borda-metal);
+  background: var(--card); color: var(--txt);
+}
+.foco-card .foco-ico svg { width: 1.32rem; height: 1.32rem; display: block; }
+.foco-card .foco-ico.ico-tecnica { color: var(--info); border-color: var(--info-borda); background: var(--info-dim); }
+.foco-card .foco-ico.ico-fisico { color: var(--sobe); border-color: var(--sobe-borda); background: var(--sobe-dim); }
+.foco-card .foco-ico.ico-decisao { color: var(--ouro); border-color: var(--ouro-borda); background: var(--ouro-dim); }
+.foco-card b { display: block; font: 800 1.2rem/1 var(--topo); margin-bottom: .24rem; color: var(--txt); text-transform: uppercase; letter-spacing: .03em; }
+.foco-card .foco-desc { display: block; font-size: .82rem; color: var(--txt-2); font-weight: 400; line-height: 1.36; }
+.foco-card.on, .foco-card.on:hover:not(:disabled) {
+  background: var(--grad-painel);
+  border-color: var(--pes-ciano);
+  box-shadow: inset 0 0 0 1px var(--pes-ciano), 0 0 14px var(--pes-ciano-glow);
+}
+.foco-card.on .foco-ico {
+  background: var(--time); border-color: var(--time-borda); color: var(--time-txt);
+}
+
+.acoes-pre { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-top: 1.5rem; }
+
+.sem-topo-linha { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .32rem; }
+.sem-topo-linha .sub-etiqueta { margin-bottom: 0; }
+
+.banner-transfer-meio {
+  margin-top: .7rem; padding: .75rem .95rem; border-radius: var(--r-sm);
+  background: var(--info-dim); border: 1px solid var(--info-borda); border-inline-start: 4px solid var(--info);
+  color: var(--txt); font-size: .9rem;
+}
+.banner-transfer-meio b { color: var(--info); }
+
+/* MEIO DE TEMPORADA */
+.meio-resumo-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: .7rem; margin: .85rem 0 1.2rem;
+}
+.meio-status-card {
+  padding: .85rem .98rem; border-radius: var(--r-sm);
+  background: var(--grad-painel-2); border: 1px solid var(--borda-metal);
+}
+.meio-status-card h3 { font-size: 1.42rem; margin: .15rem 0 .25rem; color: var(--txt); text-transform: uppercase; }
+.meio-status-card h3 small { font-family: var(--corpo); font-weight: 500; font-size: .85rem; text-transform: none; }
+.meio-status-det { font-size: .86rem; color: var(--txt-2); }
+.meio-status-ouro { background: var(--ouro-dim); border-color: var(--ouro-borda); }
+
+.meio-bloco-janela {
+  margin-top: 1.45rem; padding-top: .95rem; border-top: 2px solid var(--borda-metal);
+}
+.meio-janela-cab h3 { margin-bottom: .35rem; }
+.meio-janela-cab .dica { margin-top: 0; margin-bottom: .88rem; }
+.meio-saida-msg {
+  margin-bottom: .9rem; padding: .74rem .95rem; border-radius: var(--r-sm);
+  background: var(--aviso-dim); border: 1px solid var(--aviso-borda); border-inline-start: 4px solid var(--aviso);
+  color: var(--txt); font-size: .9rem; font-weight: 500;
+}
+.meio-vazio {
+  padding: .88rem 1rem; border-radius: var(--r-sm);
+  background: var(--card-2); border: 1px dashed var(--borda-metal);
+  color: var(--txt-2); font-size: .9rem;
+}
+
+/* ========================================================
+   DECISÕES / CENÁRIOS — CONSOLE BRIEFING PES 2012
+======================================================== */
+.decisao-card { border-top: 3px solid var(--pes-ciano); }
+.dec-topo {
+  display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap;
+  margin-bottom: 1rem; padding-bottom: .68rem; border-bottom: 2px solid var(--borda-forte);
+}
+.dec-meta { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.dec-quem { font: 600 .84rem/1.2 var(--mono); color: var(--txt-2); text-transform: uppercase; letter-spacing: .04em; }
+
+.cat-badge {
+  display: inline-block; padding: .22rem .58rem; border-radius: var(--r-sm);
+  font: 700 .71rem/1 var(--mono); text-transform: uppercase; letter-spacing: .07em;
+  border: 1px solid var(--borda-metal); background: var(--card-2); color: var(--txt);
+}
+.cat-perigo { background: var(--desce-dim); color: var(--desce); border-color: var(--desce-borda); }
+.cat-jovem { background: var(--sobe-dim); color: var(--sobe); border-color: var(--sobe-borda); }
+.cat-classico { background: var(--aviso-dim); color: var(--aviso); border-color: var(--aviso-borda); }
+.cat-vestiario { background: var(--info-dim); color: var(--info); border-color: var(--info-borda); }
+.cat-tecnico { background: var(--tecnico-dim); color: var(--tecnico); border-color: var(--tecnico-borda); }
+.cat-midia { background: var(--midia-dim); color: var(--midia); border-color: var(--midia-borda); }
+.cat-torcida, .cat-selecao, .cat-veterano { background: var(--ouro-dim); color: var(--ouro); border-color: var(--ouro-borda); }
+.cat-mercado { background: var(--sobe-dim); color: var(--sobe); border-color: var(--sobe-borda); }
+.cat-vida { background: var(--vida-dim); color: var(--vida); border-color: var(--vida-borda); }
+.cat-goleiro { background: var(--goleiro-dim); color: var(--goleiro); border-color: var(--goleiro-borda); }
+.cat-carreira, .cat-neutro { background: var(--bg-2); color: var(--txt-2); border-color: var(--borda-forte); }
+
+.passos { display: flex; gap: .3rem; align-items: center; }
+.passos span { width: 20px; height: 6px; border-radius: 1px; background: var(--bg-2); border: 1px solid var(--borda-forte); transform: skewX(-16deg); }
+.passos span.feito { background: var(--sobe); border-color: var(--sobe); }
+.passos span.atual { background: var(--pes-ciano); border-color: var(--pes-azul); width: 28px; box-shadow: 0 0 8px var(--pes-ciano-glow); }
+
+.decisao-card h2 { font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.48rem); line-height: .96; margin-bottom: .65rem; text-transform: uppercase; }
+.dec-desc { font-size: 1.01rem; line-height: 1.54; color: var(--txt-2); max-width: 60ch; margin-bottom: 1.25rem; }
+.dec-escolhido { font-size: .88rem; color: var(--muted); margin-bottom: .45rem; }
+.dec-narrativa { font-size: clamp(1.38rem, 1.12rem + .85vw, 1.85rem); line-height: 1.15; font-weight: 700; color: var(--txt); margin-bottom: 1.12rem; max-width: 48ch; }
+
+.escolhas { display: grid; gap: .58rem; }
+.escolha-btn {
+  display: flex; align-items: flex-start; gap: .82rem; text-align: left;
+  padding: .86rem 1rem; border-radius: var(--r-sm);
+  background: var(--grad-painel-2); border: 1px solid var(--borda-metal);
+}
+.escolha-btn:hover:not(:disabled) {
+  background: var(--grad-painel);
+  border-color: var(--pes-ciano);
+}
+.escolha-num {
+  width: 1.9rem; height: 1.9rem; flex: none; display: grid; place-items: center; border-radius: var(--r-sm);
+  background: var(--grad-cab-hud); border: 1px solid var(--pes-ciano);
+  color: #ffffff; font: 700 .86rem/1 var(--mono); margin-top: .08rem;
+}
+.escolha-btn:hover .escolha-num { background: var(--pes-ciano); color: #061024; }
+.escolha-corpo { display: flex; flex-direction: column; gap: .38rem; min-width: 0; }
+.escolha-corpo b { font-size: .98rem; line-height: 1.25; color: var(--txt); }
+.imp-tags { display: flex; flex-wrap: wrap; gap: .28rem; }
+.imp-tag {
+  font: 600 .7rem/1.1 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+  padding: .14rem .42rem; border-radius: var(--r-sm);
+  background: var(--bg-2); color: var(--txt-2); border: 1px solid var(--borda-forte);
+}
+.imp-dinheiro { background: var(--ouro-dim); color: var(--ouro); border-color: var(--ouro-borda); }
+.imp-futebol { background: var(--sobe-dim); color: var(--sobe); border-color: var(--sobe-borda); }
+.imp-risco { background: var(--aviso-dim); color: var(--aviso); border-color: var(--aviso-borda); }
+.imp-mercado { background: var(--info-dim); color: var(--info); border-color: var(--info-borda); }
+.imp-perigo { background: var(--desce-dim); color: var(--desce); border-color: var(--desce-borda); }
+.imp-neutro { color: var(--muted); }
+
+.deltas { display: flex; flex-wrap: wrap; gap: .48rem; margin-bottom: .35rem; }
+.delta-pill {
+  padding: .32rem .66rem; border-radius: var(--r-sm); font: 600 .85rem/1.1 var(--mono);
+  background: var(--card-2); border: 1px solid var(--borda-forte); font-variant-numeric: tabular-nums;
+}
+.delta-pill.sobe { background: var(--sobe-dim); border-color: var(--sobe-borda); color: var(--sobe); }
+.delta-pill.desce { background: var(--desce-dim); border-color: var(--desce-borda); color: var(--desce); }

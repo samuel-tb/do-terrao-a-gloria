@@ -1,0 +1,420 @@
+@font-face { font-family: Texto; src: url(../fontes/texto.woff2) format('woff2'); font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: Titulo; src: url(../fontes/titulo.woff2) format('woff2'); font-weight: 100 1000; font-display: swap; }
+
+/* ========================================================
+   BASE & TOKENS — PRO EVOLUTION SOCCER 2012 (BECOME A LEGEND)
+   Modo Claro: Menu Broadcast Esportivo (Prata Metálico + Marinho PES)
+   Modo Escuro: HUD Console PS3/X360 (Azul-Petróleo + Aço + Ciano/Ouro)
+======================================================== */
+:root {
+  color-scheme: light;
+  --bg: #cbd5e3;
+  --bg-2: #bac7d9;
+  --card: #edf2f8;
+  --card-2: #dde5f0;
+  --borda: #9eb0c9;
+  --borda-forte: #6f86a6;
+  --borda-metal: #4d6485;
+  --regra: #0b1b36;
+  --regra-txt: #f5f9ff;
+  --regra-sub: #b4c8e4;
+  --txt: #0c1729;
+  --txt-2: #243652;
+  --muted: #4b5f7c;
+
+  /* Identidade PES 2012 — Aço, Marinho, Ciano Broadcast & Ouro Troféu */
+  --pes-azul: #103c8c;
+  --pes-azul-2: #1c56b8;
+  --pes-marinho: #0a1b38;
+  --pes-marinho-2: #132c57;
+  --pes-ciano: #009fe3;
+  --pes-ciano-glow: rgba(0, 159, 227, .24);
+  --pes-ouro: #c98f06;
+  --pes-prata: #d2dce9;
+  --pes-brilho: rgba(0, 159, 227, .22);
+  --filete-pes: linear-gradient(90deg, #0b2d6e 0%, #00a8eb 54%, #f0be2e 100%);
+  --grad-cab-hud: linear-gradient(180deg, #163363 0%, #0b1c3a 100%);
+  --grad-painel: linear-gradient(180deg, #f4f7fb 0%, #e4ebf4 100%);
+  --grad-painel-2: linear-gradient(180deg, #e7eef6 0%, #d4dfec 100%);
+  --grad-barra: linear-gradient(180deg, #16315e 0%, #0b1a36 52%, #081328 100%);
+  --grad-btn: linear-gradient(180deg, #f8fbff 0%, #dde6f2 52%, #cad6e8 100%);
+  --sombra-hud: 0 2px 0 rgba(10, 27, 56, .14), 0 6px 14px rgba(10, 27, 56, .12), inset 0 1px 0 rgba(255, 255, 255, .88);
+  --sombra-hud-forte: 0 3px 0 rgba(10, 27, 56, .18), 0 10px 20px rgba(10, 27, 56, .18), inset 0 1px 0 rgba(255, 255, 255, .94);
+
+  /* Semântica esportiva */
+  --ouro: #946300;
+  --ouro-dim: #f7ecc8;
+  --ouro-borda: #c99416;
+  --sobe: #0e7040;
+  --sobe-dim: #d9f0e4;
+  --sobe-borda: #5aa97f;
+  --desce: #b41f28;
+  --desce-dim: #f7dfe0;
+  --desce-borda: #d6747a;
+  --perigo-bg: #b41f28;
+  --perigo-txt: #ffffff;
+  --info: #0f4699;
+  --info-dim: #dbe9fb;
+  --info-borda: #669be0;
+  --aviso: #9a4700;
+  --aviso-dim: #fae8d4;
+  --aviso-borda: #d89249;
+  --tecnico: #2a3c96;
+  --tecnico-dim: #e1e6f9;
+  --tecnico-borda: #7f8fd8;
+  --midia: #921b54;
+  --midia-dim: #f5dfeb;
+  --midia-borda: #d17ba4;
+  --vida: #562c8f;
+  --vida-dim: #eae1f7;
+  --vida-borda: #a482d6;
+  --goleiro: #0a685e;
+  --goleiro-dim: #d8f1ee;
+  --goleiro-borda: #60b8ae;
+  --arabe: #0c724e;
+  --arabe-dim: #daf1e8;
+  --arabe-borda: #c98f06;
+  --zona-camp: #c98f06;
+  --zona-contiC: #486f91;
+  --fin-possuido: #e3f2ea;
+  --bandeira-borda: rgba(11, 27, 54, .28);
+  --escudo-palco: #f8fbff;
+  --escudo-palco-borda: rgba(11, 27, 54, .32);
+  --hover-mix: #000000;
+
+  /* Faixas clássicas de Rating PES 2012 (<75 cinza/prata, 75-79 verde, 80-89 amarelo, 90-94 laranja, 95-99 vermelho) */
+  --pes-ovr-base: #cbd5e1;
+  --pes-ovr-base-txt: #1e293b;
+  --pes-ovr-verde: #22c55e;
+  --pes-ovr-verde-txt: #06381b;
+  --pes-ovr-amarelo: #facc15;
+  --pes-ovr-amarelo-txt: #3b2a00;
+  --pes-ovr-laranja: #f97316;
+  --pes-ovr-laranja-txt: #ffffff;
+  --pes-ovr-vermelho: #dc2626;
+  --pes-ovr-vermelho-txt: #ffffff;
+
+  /* Tiers existentes mapeados para a escala autêntica PES 2012 */
+  --tier-base-bg: linear-gradient(160deg, #f3f6fa 0%, #d4dde9 55%, #b5c3d6 100%);
+  --tier-base-borda: #5d708c;
+  --tier-base-txt: #162338;
+  --tier-prata-bg: linear-gradient(160deg, #43d97c 0%, #1ba854 55%, #0f763a 100%);
+  --tier-prata-borda: #0d5c2e;
+  --tier-prata-txt: #ffffff;
+  --tier-ouro-bg: linear-gradient(160deg, #ffe259 0%, #f0be1c 56%, #c78b00 100%);
+  --tier-ouro-borda: #8a5b00;
+  --tier-ouro-txt: #1a1400;
+  --tier-elite-bg: linear-gradient(160deg, #ff9933 0%, #ef5b14 55%, #c22e08 100%);
+  --tier-elite-borda: #8c1e04;
+  --tier-elite-txt: #ffffff;
+  --tier-lenda-bg: linear-gradient(160deg, #ff4b4b 0%, #d91c24 55%, #940b14 100%);
+  --tier-lenda-borda: #69070d;
+  --tier-lenda-txt: #ffffff;
+
+  --campo-1: #1b6f36;
+  --campo-2: #228241;
+  --campo-linha: rgba(255, 255, 255, .86);
+  --pos-bg: #0a1b38;
+  --pos-txt: #ffffff;
+  --pos-borda: #d6e4f7;
+  --pos-hover: #008cd1;
+  --pos-on-bg: #f0be2e;
+  --pos-on-txt: #0a1426;
+
+  --lado: clamp(14px, 3vw, 44px);
+  --topo: 'Barlow Condensed', Titulo, 'Arial Narrow', Impact, sans-serif;
+  --corpo: 'IBM Plex Sans', Texto, system-ui, -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --r: 3px;
+  --r-sm: 2px;
+  --chanfro-sm: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  --chanfro-md: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #050a14;
+  --bg-2: #0a1324;
+  --card: #0e192e;
+  --card-2: #13223e;
+  --borda: #233859;
+  --borda-forte: #3a5985;
+  --borda-metal: #5a7fae;
+  --regra: #dce7f7;
+  --regra-txt: #060e1c;
+  --regra-sub: #2d4261;
+  --txt: #edf4ff;
+  --txt-2: #bfd1e8;
+  --muted: #829bbe;
+
+  /* HUD Console Noturno PES 2012 */
+  --pes-azul: #1a56c4;
+  --pes-azul-2: #2870eb;
+  --pes-marinho: #071226;
+  --pes-marinho-2: #0f2347;
+  --pes-ciano: #00c8ff;
+  --pes-ciano-glow: rgba(0, 200, 255, .28);
+  --pes-ouro: #f0be2e;
+  --pes-prata: #98b1cf;
+  --pes-brilho: rgba(0, 200, 255, .26);
+  --filete-pes: linear-gradient(90deg, #1648a8 0%, #00c8ff 54%, #f0be2e 100%);
+  --grad-cab-hud: linear-gradient(180deg, #162e57 0%, #0b1933 100%);
+  --grad-painel: linear-gradient(180deg, #13223d 0%, #0a1428 100%);
+  --grad-painel-2: linear-gradient(180deg, #17294a 0%, #0e1c36 100%);
+  --grad-barra: linear-gradient(180deg, #132444 0%, #091326 52%, #060d1b 100%);
+  --grad-btn: linear-gradient(180deg, #1e355c 0%, #132340 52%, #0c182e 100%);
+  --sombra-hud: 0 2px 0 rgba(0, 0, 0, .55), 0 8px 18px rgba(1, 5, 14, .58), inset 0 1px 0 rgba(160, 210, 255, .16);
+  --sombra-hud-forte: 0 3px 0 rgba(0, 0, 0, .65), 0 12px 26px rgba(1, 5, 14, .72), inset 0 1px 0 rgba(160, 210, 255, .22);
+
+  --ouro: #f0be2e;
+  --ouro-dim: #261e0c;
+  --ouro-borda: #8a6919;
+  --sobe: #3dd685;
+  --sobe-dim: #0d241c;
+  --sobe-borda: #216648;
+  --desce: #ff6b72;
+  --desce-dim: #2a1219;
+  --desce-borda: #7d2d37;
+  --perigo-bg: #b8232b;
+  --perigo-txt: #ffffff;
+  --info: #4cc2ff;
+  --info-dim: #0d213b;
+  --info-borda: #265f96;
+  --aviso: #f59f45;
+  --aviso-dim: #2a1c0e;
+  --aviso-borda: #7e4d1e;
+  --tecnico: #93a4f7;
+  --tecnico-dim: #151c38;
+  --tecnico-borda: #3e4e94;
+  --midia: #f07cb2;
+  --midia-dim: #2b1424;
+  --midia-borda: #7a3154;
+  --vida: #b894f0;
+  --vida-dim: #1e1633;
+  --vida-borda: #543d82;
+  --goleiro: #4cd4c5;
+  --goleiro-dim: #0e2626;
+  --goleiro-borda: #246862;
+  --arabe: #3ed69e;
+  --arabe-dim: #0b261e;
+  --arabe-borda: #d6a222;
+  --zona-camp: #f0be2e;
+  --zona-contiC: #75a3c7;
+  --fin-possuido: #0e2221;
+  --bandeira-borda: rgba(215, 232, 255, .3);
+  --escudo-palco: #eef4fc;
+  --escudo-palco-borda: rgba(0, 0, 0, .55);
+  --hover-mix: #ffffff;
+
+  --tier-base-bg: linear-gradient(160deg, #3c4d66 0%, #243247 55%, #162030 100%);
+  --tier-base-borda: #94a8c4;
+  --tier-base-txt: #edf4ff;
+  --tier-prata-bg: linear-gradient(160deg, #27b863 0%, #158042 55%, #0c542a 100%);
+  --tier-prata-borda: #5ef09b;
+  --tier-prata-txt: #ffffff;
+  --tier-ouro-bg: linear-gradient(160deg, #f5cf38 0%, #cfa00e 55%, #8f6900 100%);
+  --tier-ouro-borda: #ffe985;
+  --tier-ouro-txt: #120d00;
+  --tier-elite-bg: linear-gradient(160deg, #ff8d29 0%, #df500f 55%, #9e2905 100%);
+  --tier-elite-borda: #ffc078;
+  --tier-elite-txt: #ffffff;
+  --tier-lenda-bg: linear-gradient(160deg, #ff4545 0%, #c91820 55%, #7f0a11 100%);
+  --tier-lenda-borda: #ff9c9c;
+  --tier-lenda-txt: #ffffff;
+
+  --campo-1: #124b26;
+  --campo-2: #185e31;
+  --campo-linha: rgba(235, 245, 255, .74);
+  --pos-bg: #081326;
+  --pos-txt: #eef5ff;
+  --pos-borda: #8cc4f8;
+  --pos-hover: #009ce6;
+  --pos-on-bg: #f0be2e;
+  --pos-on-txt: #071021;
+}
+
+/* --time, --time-txt, --time2, --time2-txt, --time-tinta, --time-borda vêm de corDoClube() em desenhos.js */
+body {
+  --time: #103c8c;
+  --time-txt: #ffffff;
+  --time2: #f0be2e;
+  --time2-txt: #0a1426;
+  --time-tinta: #103c8c;
+  --time-borda: #f0be2e;
+  --time-destaque: #f0be2e;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1080px 420px at 18% -8%, rgba(16, 60, 140, .18), transparent 64%),
+    radial-gradient(880px 360px at 86% -4%, rgba(0, 159, 227, .12), transparent 60%),
+    linear-gradient(180deg, rgba(11, 27, 54, .06) 0%, transparent 22%, rgba(22, 114, 58, .05) 100%),
+    repeating-linear-gradient(135deg, rgba(11, 27, 54, .032) 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 4px);
+  background-attachment: fixed;
+  color: var(--txt);
+  font: 400 0.96rem/1.48 var(--corpo);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-tema="escuro"] body {
+  --time: #1a56c4;
+  --time-txt: #ffffff;
+  --time2: #f0be2e;
+  --time2-txt: #060e1c;
+  --time-tinta: #00c8ff;
+  --time-borda: #f0be2e;
+  --time-destaque: #f0be2e;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 460px at 14% -8%, rgba(0, 152, 230, .24), transparent 60%),
+    radial-gradient(860px 380px at 88% -6%, rgba(26, 86, 196, .26), transparent 60%),
+    radial-gradient(960px 340px at 50% 108%, rgba(16, 130, 68, .16), transparent 64%),
+    repeating-linear-gradient(135deg, rgba(152, 177, 207, .035) 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(0deg, rgba(0, 200, 255, .016) 0 1px, transparent 1px 4px);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { font-size: clamp(15px, 0.2vw + 13.5px, 16.5px); -webkit-text-size-adjust: 100%; }
+h1, h2, h3, .ovr-escudo strong, .kpi-box strong, svg text { font-family: var(--topo); font-weight: 800; letter-spacing: .02em; }
+h1, h2, h3 { line-height: .96; text-wrap: balance; }
+h2 { font-size: clamp(1.62rem, 1.32rem + 1vw, 2.15rem); }
+h3 { font-size: 1.28rem; }
+ul, ol { padding: 0; list-style: none; }
+small { font-size: .82rem; color: var(--muted); line-height: 1.35; }
+abbr { text-decoration: none; }
+b, strong { font-weight: 700; }
+
+.sobe { color: var(--sobe); }
+.desce { color: var(--desce); }
+.dica { color: var(--muted); font-size: .84rem; margin-top: .65rem; }
+.lead-txt { color: var(--txt-2); max-width: 66ch; margin-top: .45rem; }
+.sub-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font: 700 .72rem/1.1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--pes-azul);
+  margin-bottom: .24rem;
+}
+.sub-etiqueta::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--pes-ciano);
+  transform: skewX(-16deg);
+  flex: none;
+}
+:root[data-tema="escuro"] .sub-etiqueta { color: var(--pes-ciano); }
+
+/* ===== MOEDA LOCAL / VALOR DUPLO / ESTIMATIVA NA MOEDA ESCOLHIDA ===== */
+.valor-duplo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .08rem;
+  line-height: 1.18;
+}
+.moeda-local {
+  display: block;
+  font: 500 .72rem/1.2 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  opacity: .92;
+}
+.valor-duplo .moeda-local { margin-top: .04rem; }
+
+.valor-estimativa {
+  display: inline-block;
+  font: 600 .72rem/1.2 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  opacity: .92;
+}
+.valor-estimativa::before {
+  content: none;
+}
+.valor-duplo .valor-estimativa,
+.kpi-box .valor-estimativa,
+.fin-preco .valor-estimativa,
+.dados-lista dd .valor-estimativa,
+.oferta-grid dd .valor-estimativa {
+  display: block;
+  margin-top: .08rem;
+  font-size: .71rem;
+}
+.heroi-fin-strip .valor-estimativa {
+  display: inline;
+  margin-inline-start: .28rem;
+  color: color-mix(in srgb, var(--time-txt) 78%, transparent);
+  font-size: .72rem;
+}
+.oferta-grid dd .moeda-local,
+.kpi-box .moeda-local,
+.dados-lista dd .moeda-local { font-size: .71rem; }
+.kpi-box .valor-duplo { align-items: center; }
+
+/* ===== SUPORTE RTL (ÁRABE) ===== */
+html[dir="rtl"] body { direction: rtl; text-align: right; }
+html[dir="rtl"] .valor-duplo { align-items: flex-start; }
+html[dir="rtl"] .dados-lista dd { text-align: left; }
+html[dir="rtl"] .fin-preco { text-align: left; }
+html[dir="rtl"] .pais,
+html[dir="rtl"] .foco-card,
+html[dir="rtl"] .escolha-btn { text-align: right; }
+html[dir="rtl"] .rep-linha em { margin-left: 0; margin-right: .25rem; }
+html[dir="rtl"] .tag-sel { margin-left: 0; margin-right: .28rem; }
+html[dir="rtl"] .sub-etiqueta::before { transform: skewX(16deg); }
+html[dir="rtl"] th:nth-child(-n+2),
+html[dir="rtl"] td:nth-child(-n+2),
+html[dir="rtl"] td[colspan="3"],
+html[dir="rtl"] td[colspan="2"],
+html[dir="rtl"] .tabela-classif .col-clube { text-align: right; }
+html[dir="rtl"] thead th,
+html[dir="rtl"] tbody td,
+html[dir="rtl"] tfoot td,
+html[dir="rtl"] .tabela-balanco td:last-child,
+html[dir="rtl"] .tabela-balanco th:last-child,
+html[dir="rtl"] .tabela-classif .col-pos,
+html[dir="rtl"] .tabela-classif .col-pts,
+html[dir="rtl"] .tabela-classif .col-j,
+html[dir="rtl"] .tabela-classif .col-aprov { text-align: left; }
+html[dir="rtl"] tr.campeao td:first-child { box-shadow: inset -3px 0 0 var(--ouro); }
+html[dir="rtl"] .res-meio-seta { transform: scaleX(-1); display: inline-block; }
+html[dir="rtl"] .ovr-delta { right: auto; left: -9px; }
+html[dir="rtl"] .vezes { right: auto; left: 6px; }
+html[dir="rtl"] .btn-voltar-ico svg { transform: scaleX(-1); }
+
+body.modal-aberto { overflow: hidden; }
+
+/* ===== CONTRASTE NATIVO DE SELECT / OPTION / OPTGROUP POR TEMA ===== */
+select {
+  color-scheme: light;
+}
+select option {
+  background-color: var(--card);
+  color: var(--txt);
+}
+select optgroup {
+  background-color: var(--card-2);
+  color: var(--txt-2);
+  font-weight: 700;
+}
+:root[data-tema="escuro"] select {
+  color-scheme: dark;
+  background-color: #091224;
+  color: #edf4ff;
+}
+:root[data-tema="escuro"] select option {
+  background-color: #0d1a33;
+  color: #edf4ff;
+}
+:root[data-tema="escuro"] select optgroup {
+  background-color: #081226;
+  color: #bfd4f2;
+  font-weight: 700;
+}

@@ -1,0 +1,88 @@
+/* ========================================================
+   RESPONSIVO — PES 2012 (1020px & 680px)
+======================================================== */
+@media (max-width: 1020px) {
+  .workspace { grid-template-columns: 1fr; }
+  .dossie { position: static; grid-template-columns: 1fr 1fr; }
+  .desk-criar { grid-template-columns: 1fr; }
+  .coluna-previa { position: static; max-width: 340px; margin: 0 auto; width: 100%; }
+}
+
+@media (max-width: 680px) {
+  .barra-tema,
+  body.inicio .barra-tema,
+  body.sorteio .barra-tema {
+    padding: .38rem var(--lado);
+    gap: .36rem;
+  }
+  .barra-util-grupo { gap: .36rem; }
+  .btn-tema,
+  .btn-voltar-inicio { min-height: 34px; padding: .28rem .62rem; font-size: .7rem; }
+  select.seletor-idioma,
+  div.seletor-idioma,
+  label.seletor-idioma,
+  span.seletor-idioma,
+  select#select-moeda,
+  select.controle-moeda,
+  div.controle-moeda,
+  label.controle-moeda,
+  span.controle-moeda { min-height: 34px; font-size: .7rem; }
+  .seletor-idioma-rotulo,
+  .controle-moeda-rotulo { display: none; }
+  .seletor-idioma select { max-width: 138px; font-size: .72rem; }
+  .controle-moeda select,
+  .controle-moeda #select-moeda { max-width: 96px; font-size: .72rem; }
+
+  .modal-confirm { padding: 1rem; }
+  .modal-confirm-acoes { flex-direction: column-reverse; }
+  .modal-confirm-acoes button { width: 100%; }
+
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body.inicio, body.sorteio, body.fim { padding-bottom: 0; }
+  .abas-bar {
+    position: fixed; inset: auto 0 0;
+    border-top: 2px solid var(--pes-ciano); border-bottom: 0;
+    box-shadow: 0 -4px 18px rgba(4, 10, 24, .42);
+  }
+  .abas-inner { padding: 0 0 env(safe-area-inset-bottom); gap: 0; }
+  .aba-btn {
+    flex: 1; justify-content: center; flex-direction: column; gap: .18rem;
+    padding: .56rem .2rem; font-size: .86rem; border-inline-end: 0;
+  }
+  .aba-badge { font-size: .63rem; padding: .12rem .3rem; }
+  .aba-btn.on::after { top: 0; bottom: auto; }
+
+  .heroi-inner { grid-template-columns: auto 1fr; gap: .8rem; padding-block: .92rem; }
+  .heroi-camisa { display: none; }
+  .ovr-escudo.grande { width: 4.7rem; height: 5.5rem; }
+  .ovr-escudo.grande strong { font-size: 2.85rem; }
+  .heroi-escudo-wrap { width: 2.5rem; height: 2.5rem; }
+
+  .painel { padding: 0 1rem 1rem; }
+  .painel-cab { margin: 0 -1rem .9rem; padding: .62rem 1rem; }
+  .nacionalidade-preview { padding: .22rem .42rem; gap: .42rem; }
+  .bandeira-nacionalidade { width: 1.85rem; height: 1.32rem; }
+  .imprevisto-cabecalho-detalhe { flex-direction: column; align-items: flex-start; gap: .25rem; }
+
+  .dossie, .campos-duplos, .focos, .fin-fluxo-linha, .fin-res-grid, .meio-resumo-grid, .bola-ouro-podio { grid-template-columns: 1fr; }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .estante { grid-template-columns: repeat(2, 1fr); }
+  .btn-xl { width: 100%; text-align: center; }
+
+  /* histórico responsivo vira ficha por temporada */
+  .historia thead { display: none; }
+  .historia .tabela-wrap { border: 0; background: transparent; box-shadow: none; }
+  .historia table, .historia tbody, .historia tfoot { display: block; }
+  .historia tr {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem;
+    padding: .78rem; margin-bottom: .6rem; border-radius: var(--r-sm);
+    background: var(--grad-painel-2); border: 1px solid var(--borda-metal);
+  }
+  .historia td { border: 0; padding: .15rem 0; text-align: left; background: transparent !important; }
+  html[dir="rtl"] .historia td { text-align: right; }
+  .historia td:first-child { grid-column: span 2; }
+  .historia td:nth-child(2):not([data-l]) { grid-column: span 3; }
+  .historia td[colspan] { grid-column: 1 / -1; }
+  .historia td[colspan]:not(:first-child) { display: none; }
+  .historia td[data-l]::before { content: attr(data-l); display: block; font: 700 .68rem/1 var(--mono); color: var(--muted); text-transform: uppercase; }
+}

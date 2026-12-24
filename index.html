@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2eee6">
+  <meta name="description" content="Simulador de carreira de jogador de futebol: comece num clube pequeno, faça suas escolhas e veja até onde você chega.">
+  <title>Do Terrão à Glória</title>
+  <link rel="icon" type="image/svg+xml" href="img/favicon-pes2012.svg">
+  <script>
+    (function () {
+      var t = 'claro';
+      try { if (localStorage.getItem('dtg_tema') === 'escuro') t = 'escuro'; } catch (e) {}
+      document.documentElement.dataset.tema = t;
+      var idiomas = {
+        'pt-BR': ['pt-BR', 'ltr'], 'pt-PT': ['pt-PT', 'ltr'],
+        es: ['es-ES', 'ltr'], en: ['en-GB', 'ltr'], it: ['it-IT', 'ltr'],
+        de: ['de-DE', 'ltr'], fr: ['fr-FR', 'ltr'], nl: ['nl-NL', 'ltr'],
+        tr: ['tr-TR', 'ltr'], ja: ['ja-JP', 'ltr'], ar: ['ar-SA', 'rtl']
+      };
+      var lang = 'pt-BR';
+      try {
+        var salvo = localStorage.getItem('dtg_idioma');
+        if (salvo && idiomas[salvo]) lang = salvo;
+      } catch (e) {}
+      document.documentElement.lang = idiomas[lang][0];
+      document.documentElement.dir = idiomas[lang][1];
+      document.documentElement.dataset.idioma = lang;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="preload" href="fontes/titulo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/inicio.css">
+  <link rel="stylesheet" href="css/hub.css">
+  <link rel="stylesheet" href="css/financas.css">
+  <link rel="stylesheet" href="css/resultados.css">
+  <link rel="stylesheet" href="css/responsivo.css">
+</head>
+<body>
+  <div class="barra-tema">
+    <button type="button" id="btn-voltar-inicio" class="btn-voltar-inicio" hidden aria-hidden="true">
+      <span class="btn-voltar-ico" aria-hidden="true"></span>
+      <span class="btn-voltar-txt">Voltar ao início</span>
+    </button>
+    <div class="barra-util-grupo">
+      <label class="controle-moeda" for="select-moeda">
+        <span class="controle-moeda-ico" aria-hidden="true"></span>
+        <span class="controle-moeda-rotulo" id="lbl-moeda">Estimativa</span>
+        <select id="select-moeda" aria-label="Selecionar moeda de estimativa">
+          <option value="">Só moeda da liga</option>
+        </select>
+      </label>
+      <label class="seletor-idioma" for="select-idioma">
+        <span class="seletor-idioma-ico" aria-hidden="true"></span>
+        <span class="seletor-idioma-rotulo" id="lbl-idioma">Idioma</span>
+        <select id="select-idioma" aria-label="Selecionar idioma">
+          <option value="pt-BR">PT-BR · Português (Brasil)</option>
+          <option value="pt-PT">PT-PT · Português (Portugal)</option>
+          <option value="es">ES · Español</option>
+          <option value="en">EN · English</option>
+          <option value="it">IT · Italiano</option>
+          <option value="de">DE · Deutsch</option>
+          <option value="fr">FR · Français</option>
+          <option value="nl">NL · Nederlands</option>
+          <option value="tr">TR · Türkçe</option>
+          <option value="ja">JA · 日本語</option>
+          <option value="ar">AR · العربية</option>
+        </select>
+      </label>
+      <button type="button" id="btn-tema" class="btn-tema" aria-label="Alternar entre modo claro e modo escuro" aria-pressed="false"><span class="btn-tema-ico" aria-hidden="true"></span><span class="btn-tema-txt"></span></button>
+    </div>
+  </div>
+  <main id="app"></main>
+  <script src="js/dados-mundo.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/dados-financas.js"></script>
+  <script src="js/imagens-clubes.js"></script>
+  <script src="js/imagens-tacas.js"></script>
+  <script src="js/motor-base.js"></script>
+  <script src="js/motor-financas.js"></script>
+  <script src="js/motor-temporada.js"></script>
+  <script src="js/motor-carreira.js"></script>
+  <script src="js/eventos.js"></script>
+  <script src="js/desenhos.js"></script>
+  <script src="js/ui-base.js"></script>
+  <script src="js/ui-inicio.js"></script>
+  <script src="js/ui-financas.js"></script>
+  <script src="js/ui-temporada.js"></script>
+  <script src="js/ui-resumo-imagem.js"></script>
+  <script src="js/ui-resultados.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+/* ========================================================
+   ABA FINANÇAS & PATRIMÔNIO — HUD CONSOLE PES 2012
+======================================================== */
+.fin-wrap { display: grid; gap: 1.15rem; }
+.fin-feedback {
+  padding: .72rem .95rem; border-radius: var(--r-sm); margin-bottom: 1rem;
+  font-size: .89rem; font-weight: 600; border: 1px solid var(--borda-metal);
+}
+.fin-feedback.ok { background: var(--sobe-dim); border-color: var(--sobe-borda); border-inline-start: 4px solid var(--sobe); color: var(--sobe); }
+.fin-feedback.erro { background: var(--desce-dim); border-color: var(--desce-borda); border-inline-start: 4px solid var(--desce); color: var(--desce); }
+
+.fin-kpis .kpi-box strong { font-size: clamp(1.38rem, 1.85vw, 1.88rem); font-family: var(--mono); font-weight: 600; }
+.fin-fluxo-linha {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: .58rem;
+  padding: .72rem .88rem; margin-bottom: 1rem;
+  background: var(--grad-painel-2); border: 1px solid var(--borda-metal); border-radius: var(--r-sm);
+}
+.fin-fluxo-linha dt { font: 700 .69rem/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.fin-fluxo-linha dd { font: 600 .94rem/1.3 var(--mono); margin-top: .16rem; font-variant-numeric: tabular-nums; }
+
+.fin-bonus-bloco { border-top: 1px solid var(--borda-forte); padding-top: .85rem; }
+.fin-bonus-lista { display: flex; flex-wrap: wrap; gap: .36rem; margin-top: .42rem; }
+.fin-bonus-tag {
+  font: 600 .73rem/1.2 var(--mono); padding: .24rem .5rem; border-radius: var(--r-sm);
+  background: var(--sobe-dim); color: var(--sobe); border: 1px solid var(--sobe-borda);
+}
+
+.fin-filtros {
+  display: flex; flex-wrap: wrap; gap: .38rem;
+  padding-bottom: .82rem; border-bottom: 2px solid var(--borda-metal);
+}
+.fin-tab {
+  min-height: 34px; padding: .34rem .72rem; display: inline-flex; align-items: center; gap: .42rem;
+  background: var(--grad-btn); border: 1px solid var(--borda-metal); border-radius: var(--r-sm);
+  font: 700 .8rem/1 var(--corpo); text-transform: uppercase; letter-spacing: .03em; color: var(--txt-2);
+}
+.fin-tab i {
+  font-style: normal; font: 700 .7rem/1 var(--mono); padding: .14rem .36rem;
+  border-radius: var(--r-sm); background: var(--bg-2); color: var(--txt-2);
+  border: 1px solid var(--borda);
+}
+.fin-tab.on, .fin-tab.on:hover:not(:disabled) {
+  background: linear-gradient(180deg, #215ac2 0%, #103782 58%, #0b265c 100%);
+  border-color: var(--pes-ciano); color: #ffffff;
+  box-shadow: 0 0 10px var(--pes-ciano-glow), inset 0 1px 0 rgba(190, 232, 255, .34);
+}
+.fin-tab.on i { background: #f0be2e; color: #091326; border-color: #ffe694; }
+
+.fin-cat-sub { font-size: .87rem; color: var(--muted); margin: .72rem 0 .95rem; }
+
+.fin-lista { display: grid; gap: .68rem; }
+.fin-item {
+  border: 1px solid var(--borda-metal); border-inline-start: 4px solid var(--borda-metal);
+  border-radius: var(--r-sm); padding: .9rem 1rem; background: var(--grad-painel);
+  box-shadow: var(--sombra-hud);
+}
+.fin-item.possuido { border-inline-start-color: var(--sobe); background: var(--fin-possuido); }
+.fin-item-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem; margin-bottom: .35rem; }
+.fin-item-tit { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.fin-item-tit h3 { font-size: 1.24rem; line-height: 1.05; text-transform: uppercase; }
+.fin-qtd {
+  font: 700 .74rem/1 var(--mono); padding: .15rem .4rem; border-radius: var(--r-sm);
+  background: var(--pes-azul); color: #ffffff; vertical-align: middle;
+}
+.fin-status {
+  font: 700 .68rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+  padding: .2rem .45rem; border-radius: var(--r-sm); border: 1px solid var(--borda-forte);
+}
+.fin-status.st-ativo { background: var(--sobe-dim); color: var(--sobe); border-color: var(--sobe-borda); }
+.fin-status.st-disp { background: var(--card-2); color: var(--txt-2); border-color: var(--borda-metal); }
+.fin-status.st-bloq { background: var(--bg-2); color: var(--muted); border-color: var(--borda); }
+
+.fin-preco { text-align: right; flex: none; }
+.fin-preco strong { display: block; font: 700 1.02rem/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+.fin-preco small { display: block; font: 500 .73rem/1.2 var(--mono); color: var(--muted); margin-top: .15rem; }
+.fin-preco .valor-estimativa { margin-top: .12rem; }
+.fin-desc { font-size: .88rem; color: var(--txt-2); margin-bottom: .55rem; }
+
+.fin-tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .75rem; }
+.fin-tag {
+  font: 600 .72rem/1.15 var(--mono); padding: .16rem .45rem; border-radius: var(--r-sm);
+  background: var(--card-2); border: 1px solid var(--borda-forte); color: var(--txt-2);
+}
+.fin-tag-ef { background: var(--info-dim); border-color: var(--info-borda); color: var(--info); }
+.fin-tag-custo { background: var(--desce-dim); border-color: var(--desce-borda); color: var(--desce); }
+.fin-tag-renda { background: var(--sobe-dim); border-color: var(--sobe-borda); color: var(--sobe); }
+.fin-tag-ouro { background: var(--ouro-dim); border-color: var(--ouro-borda); color: var(--ouro); }
+
+.fin-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.fin-motivo { font-size: .8rem; color: var(--muted); }
+
+.fin-negocios-res { margin-top: .95rem; }
+.fin-neg-lista { display: grid; gap: .35rem; margin-top: .35rem; }
+.fin-neg-lista li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  padding: .45rem .65rem; background: var(--grad-painel-2); border: 1px solid var(--borda-forte); border-radius: var(--r-sm);
+  font-size: .86rem;
+}
+.fin-neg-lista b { font-variant-numeric: tabular-nums; }
+
+/* BLOCO FINANCEIRO NO RESULTADO DA TEMPORADA */
+.bloco-fin-resumo {
+  margin-top: 1.25rem; padding: .98rem 1.05rem; border-radius: var(--r-sm);
+  background: var(--grad-painel-2); border: 1px solid var(--borda-metal);
+  border-top: 2px solid var(--pes-ciano);
+  box-shadow: var(--sombra-hud);
+}
+.bloco-fin-cab {
+  display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap;
+  padding-bottom: .62rem; margin-bottom: .75rem; border-bottom: 1px solid var(--borda-forte);
+}
+.fin-res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .68rem; }
+.fin-res-grid > div { background: var(--grad-painel); border: 1px solid var(--borda-forte); border-radius: var(--r-sm); padding: .56rem .7rem; }
+.fin-res-grid dt { font: 700 .68rem/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.fin-res-grid dd { font: 700 .98rem/1.2 var(--mono); margin: .14rem 0 .18rem; font-variant-numeric: tabular-nums; }
+.fin-res-grid small { display: block; font-size: .74rem; line-height: 1.3; }
+.fin-res-ocorrencias { margin-top: .7rem; display: grid; gap: .28rem; font-size: .84rem; color: var(--txt-2); }
