@@ -43,7 +43,16 @@ function aplicarFaixasOvrPes() {
 const papelClasse = s => ({ 'Craque do time': 'papel-craque', Titular: 'papel-titular', Rotação: 'papel-rotacao', Reserva: 'papel-reserva', 'Não relacionado': 'papel-fora' }[s] || '');
 const perfilIdade = i => i <= 17 ? 'Prodígio da base · teto alto, começa cru' : i <= 20 ? 'Jovem promessa · boa margem de evolução' : i <= 24 ? 'Em ascensão · pronto pra brigar por vaga' : 'Experiente · chega pronto, menos anos no auge';
 
-function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch { /* sem armazenamento */ } }
+let salvamentoPausado = false; // a carreira relâmpago só grava no final
+let falhaAoSalvar = false;
+function salvar() {
+  if (salvamentoPausado) return true;
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(E));
+    falhaAoSalvar = false;
+  } catch { falhaAoSalvar = true; }
+  return !falhaAoSalvar;
+}
 function carregar() {
   try {
     const e = JSON.parse(localStorage.getItem(CHAVE));
@@ -104,6 +113,7 @@ function desenhar(topo = true) {
   else if (E.fase === 'fim') telaFim();
   else telaCarreira();
   aplicarFaixasOvrPes();
+  montarAoVivo();
   if (topo) scrollTo(0, 0);
 }
 

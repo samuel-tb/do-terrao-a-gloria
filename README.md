@@ -4,58 +4,90 @@
 </h1>
 
 <p align="center">
-  Simulador de carreira de jogador de futebol feito em HTML, CSS e JavaScript puro, sem frameworks nem etapa de build.
+  Jogo de carreira de jogador de futebol, feito em HTML, CSS e JavaScript puro.
 </p>
 
-Você cria um atleta jovem, começa em um clube pequeno e conduz a carreira temporada por temporada, do terrão até clubes gigantes e seleções, até decidir pendurar as chuteiras. Todo o progresso fica salvo no navegador.
+Você cria um jogador de 15 a 30 anos, assina com um clube pequeno e tenta chegar na seleção. No caminho tem contrato, treino, lesão, proposta suja, dinheiro pra cuidar e gente querendo te passar a perna. A carreira acaba quando você se aposenta, ou antes, se der muito errado.
 
-## O que tem no jogo
+Roda no navegador, sem instalar nada, e salva sozinho.
 
-- 16 países jogáveis, mais de 300 clubes (com acesso e rebaixamento onde há mais de uma divisão) e 38 seleções.
-- Competições nacionais (ligas, copas, supercopas e estaduais no Brasil), continentais (Libertadores, Sul-Americana, Liga dos Campeões, Liga Europa, Liga Conferência, Concacaf e Ásia) e mundiais (Mundial de Clubes, Intercontinental, Copa do Mundo, Jogos Olímpicos e torneios continentais de seleções).
-- Histórico completo nos mata-matas, registrando até qual fase seu time chegou e quem eliminou você.
-- Evolução de overall ligada à idade, potencial, foco de treino e minutos jogados. Ir cedo demais para um clube muito forte pode render banco ou arquibancada.
-- Estatísticas separadas por competição (jogos, gols, assistências, desarmes, defesas e jogos sem sofrer gol) e galeria de prêmios coletivos e individuais (Bola de Ouro, Golden Boy, Puskás, Chuteira de Ouro, FIFPRO World 11, artilharias) com imagens reais das taças, escudos e bandeiras.
-- Decisões fora de campo que afetam vestiário, treinador, mídia e moral. Na janela, dá para renovar, pedir aumento, mudar de clube ou sair emprestado. Também existem atalhos sujos que podem acabar em investigação, suspensão, título cassado ou banimento.
-- Finanças e vida fora das quatro linhas: administre o dinheiro de salário e publicidade contratando staff particular (fisioterapeuta, nutricionista, psicólogo, personal, assessoria, empresário e câmara hiperbárica), comprando e revendendo patrimônio (da casa para a família até mansão, iate e jatinho), aplicando em negócios e investimentos (renda fixa, imóveis, franquias, startups, marca própria ou compra de um clube SAF) e criando legado no bairro, como patrocinar a várzea, reformar o campinho do terrão ou abrir um instituto social.
+## O que tem
 
-## Como jogar
+- 16 países, 404 clubes e 39 seleções. Onde existe mais de uma divisão, tem acesso e rebaixamento.
+- Ligas, copas, supercopas e estaduais no Brasil, mais Libertadores, Champions, Copa do Mundo, Olimpíadas e os outros torneios continentais.
+- Overall que sobe e desce com idade, potencial, treino e minutos em campo. Ir cedo demais pra um clube grande costuma dar em banco.
+- Estatísticas por competição e uma galeria com as taças e os prêmios, da artilharia à Bola de Ouro.
+- Mais de 100 situações fora de campo, que mexem com vestiário, treinador, mídia e moral. Algumas são esquema: pagam bem, mas podem dar em suspensão, título cassado ou banimento.
+- Staff particular, imóveis, investimentos e projetos no bairro onde você começou.
+- Interface em 11 idiomas (as situações da carreira ainda estão quase todas só em português) e tema claro ou escuro.
+- Um pôster da carreira pra baixar no final.
 
-1. Escolha nome, nacionalidade, idade inicial, posição e o país de estreia.
-2. Assine com um dos três clubes modestos sorteados no início.
-3. Defina o foco do treino, cuide do caixa e resolva as situações da temporada.
-4. Na janela de transferências, decida se renova, pede aumento, sai emprestado ou muda de clube.
-5. Repita ano após ano até encerrar a carreira.
+## Velocidade de jogo
 
-## Como abrir localmente
+Você escolhe na criação do jogador e pode trocar no meio da carreira.
 
-O projeto é 100% estático. Baixe ou clone o repositório e abra o `index.html` direto no navegador. Não precisa instalar nada.
+| Modo | Cada clique joga |
+| --- | --- |
+| **Geração Tik Tok** (acha Red Dead 2 ruim porque é lento) | A carreira inteira |
+| **Geração Zap-Zap** | Uma temporada |
+| **Geração Orkut** (padrão) | Meia temporada |
+| **Geração Locadora** | Um mês |
+| **Geração Radinho de Pilha** | Um jogo |
 
-Se preferir abrir em `localhost` (por exemplo, para testar no celular pela rede local), qualquer servidor estático simples serve:
+No Tik Tok o jogo decide tudo por você, até a hora de parar. Não tem volta, por isso ele pede um segundo clique.
+
+### Assistindo aos jogos
+
+No Radinho de Pilha dá pra ver a partida, com os jogadores se mexendo no campo e o relógio indo de 0 a 90:
+
+- **Padrão:** 5 minutos, 2min30 cada tempo.
+- **Rápido:** 3 minutos, 1min30 cada tempo.
+- **Sem assistir:** só o resultado.
+
+Dá pra pausar, trocar o ritmo ou pular pro fim. Jogo da seleção também entra, desde que você esteja em boa fase pra ser convocado. Só supercopas, Intercontinental e Mundial de Clubes ainda não dá pra assistir; eles aparecem direto no resumo da temporada.
+
+## Dívida e agiota
+
+Dá pra ficar devendo. Se um esquema dá errado e o saldo não cobre, vão os bens e o resto vira dívida com o banco, a 15% ao ano.
+
+Com o nome sujo, aparece um agiota emprestando a 30% por semestre. Ele cobra, depois ameaça e depois dá o último prazo. Dá pra pagar, vender o que tem, entregar um jogo ou ir na polícia. Se der ruim, você apanha, perde alguém da família ou morre, e aí a carreira acaba ali.
+
+## Salvamento
+
+A carreira fica no `localStorage` do navegador. Pode fechar no meio de uma partida: quando voltar, ela está pausada no mesmo minuto e com o mesmo placar.
+
+Ela não passa de um navegador pra outro. Se você limpar os dados do site ou jogar em aba anônima, perde tudo.
+
+## Rodando no computador
+
+Baixe o projeto e abra o `index.html`. É só isso.
+
+Pra testar no celular pela rede local, suba um servidor simples:
 
 ```bash
 python -m http.server 8000
 ```
 
-## Publicar no GitHub Pages
+## GitHub Pages
 
-O `index.html` já está na raiz e todos os arquivos usam caminhos relativos, então não há build para configurar:
+Em **Settings > Pages**, escolha **Deploy from a branch**, a branch `main` e a pasta `/ (root)`. O `index.html` precisa continuar na raiz.
 
-1. Suba o repositório para o GitHub.
-2. Acesse **Settings > Pages**.
-3. Em **Build and deployment**, escolha **Deploy from a branch**.
-4. Selecione a branch principal (`main`) e a pasta raiz (`/ (root)`), depois salve.
-
-Em poucos instantes o jogo fica disponível na URL do GitHub Pages.
-
-## Organização do projeto
+## Pastas
 
 ```
-├── index.html   # entrada do jogo
-├── css/         # estilos das telas e do layout
-├── js/          # dados, simulação, eventos, finanças e interface
-├── imagens/     # ícone, escudos, bandeiras e taças
-└── fontes/      # fontes locais e licença
+index.html
+css/         estilos, separados por tela
+js/dados/    clubes, eventos, finanças e caminhos das imagens
+js/i18n/     traduções e moedas
+js/motor/    regras do jogo
+js/ui/       telas, campo animado e pôster
+imagens/     escudos, bandeiras e taças
+img/         ícone da aba do navegador
+fontes/      fontes usadas no jogo e a licença delas
 ```
 
-Projeto de fã, sem ligação com clubes, ligas ou federações. As situações e eventos da carreira são fictícios.
+Os scripts carregam na ordem em que estão no `index.html`, com o `js/iniciar.js` por último. Arquivo novo precisa entrar lá. Nenhum arquivo de `js/` ou `css/` passa de 500 linhas.
+
+---
+
+Projeto de fã, sem ligação com clubes, ligas ou federações. As histórias são inventadas.

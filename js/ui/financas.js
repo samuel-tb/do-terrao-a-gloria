@@ -219,7 +219,7 @@ function abaFinancas() {
       ${finMsg ? `<div class="fin-feedback ${finMsg.ok ? 'ok' : 'erro'}" role="status">${esc(finMsg.texto)}</div>` : carreiraEncerrada ? `<div class="fin-feedback erro" role="status">${esc(_finMotivoCarreiraEncerrada())}</div>` : ''}
 
       <div class="kpi-strip fin-kpis">
-        <div class="kpi-box"><strong>${_finDinHtml(pat.caixa)}</strong><span>${esc(_finTr('financas.caixaDisponivel', 'Caixa disponível'))}</span></div>
+        <div class="kpi-box ${pat.caixa < 0 ? 'kpi-desce' : ''}"><strong>${_finDinHtml(pat.caixa)}</strong><span>${esc(_finTr('financas.caixaDisponivel', 'Caixa disponível'))}</span></div>
         <div class="kpi-box kpi-ouro"><strong>${_finDinHtml(pat.patrimonioTotal)}</strong><span>${esc(_finTr('financas.patrimonioTotal', 'Patrimônio total'))}</span></div>
         <div class="kpi-box"><strong>${_finDinHtml(pat.bens + pat.investimentos)}</strong><span>${esc(_finTr('financas.bensNegocios', 'Bens & negócios'))}</span></div>
         <div class="kpi-box ${pat.saldoAnualEstimado >= 0 ? 'kpi-sobe' : 'kpi-desce'}"><strong>${_finDinHtml(pat.saldoAnualEstimado, { sinal: true })}</strong><span>${esc(_finTr('financas.fluxoAnualEst', 'Fluxo anual est.'))}</span></div>
@@ -238,6 +238,8 @@ function abaFinancas() {
           : `<p class="dica" style="margin-top:.2rem">${esc(_finTr('financas.semBonusAtivos', 'Nenhum bônus ativo ainda. Contrate staff para evoluir melhor, evitar lesões e negociar contratos maiores.'))}</p>`}
       </div>
     </section>
+
+    ${blocoDivida()}
 
     <section class="painel-jogo fin-catalogo-painel">
       <div class="fin-filtros" role="tablist" aria-label="${esc(_finTr('financas.catsAria', 'Categorias financeiras'))}">

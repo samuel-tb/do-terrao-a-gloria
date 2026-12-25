@@ -1,0 +1,177 @@
+// ===== TEXTOS DAS DÍVIDAS E DO AGIOTA =====
+Object.assign(DICIONARIO['pt-BR'], {
+  'divida.titulo': "Dívidas",
+  'divida.banco': "Dívida com o banco",
+  'divida.bancoDica': "Juros de {pct}% ao ano. No fim da temporada o salário abate a dívida e o banco penhora o que você tiver.",
+  'divida.agiota': "Agiota: {nome}",
+  'divida.agiotaDica': "Juros de {pct}% por semestre. Ele cobra pessoalmente.",
+  'divida.fase1': "Por enquanto, só cobrança.",
+  'divida.fase2': "Ele já ameaçou a sua família.",
+  'divida.fase3': "Último prazo: alguém pode morrer.",
+  'divida.btnPegar': "Pegar {val} com um agiota",
+  'divida.btnQuitar': "Quitar {val}",
+  'divida.ficouDevendo': "Ficou devendo",
+  'divida.msgPegou': "{nome} te emprestou {val}. Ele vai cobrar no próximo semestre.",
+  'divida.msgQuitou': "Dívida com o agiota quitada.",
+  'divida.luto': "Mortos por causa da dívida"
+});
+Object.assign(DICIONARIO['pt-PT'], {
+  'divida.titulo': "Dívidas",
+  'divida.banco': "Dívida ao banco",
+  'divida.bancoDica': "Juros de {pct}% ao ano. No fim da época o salário abate a dívida e o banco penhora o que tiveres.",
+  'divida.agiota': "Agiota: {nome}",
+  'divida.agiotaDica': "Juros de {pct}% por semestre. Ele cobra pessoalmente.",
+  'divida.fase1': "Por enquanto, só cobrança.",
+  'divida.fase2': "Já ameaçou a tua família.",
+  'divida.fase3': "Último prazo: alguém pode morrer.",
+  'divida.btnPegar': "Pedir {val} a um agiota",
+  'divida.btnQuitar': "Liquidar {val}",
+  'divida.ficouDevendo': "Ficaste a dever",
+  'divida.msgPegou': "{nome} emprestou-te {val}. Vai cobrar no próximo semestre.",
+  'divida.msgQuitou': "Dívida ao agiota liquidada.",
+  'divida.luto': "Mortos por causa da dívida"
+});
+Object.assign(DICIONARIO['es'], {
+  'divida.titulo': "Deudas",
+  'divida.banco': "Deuda con el banco",
+  'divida.bancoDica': "Interés del {pct}% anual. Al final de la temporada el sueldo reduce la deuda y el banco embarga lo que tengas.",
+  'divida.agiota': "Prestamista: {nome}",
+  'divida.agiotaDica': "Interés del {pct}% por semestre. Cobra en persona.",
+  'divida.fase1': "Por ahora, solo te reclama el pago.",
+  'divida.fase2': "Ya amenazó a tu familia.",
+  'divida.fase3': "Último plazo: alguien puede morir.",
+  'divida.btnPegar': "Pedir {val} a un prestamista",
+  'divida.btnQuitar': "Saldar {val}",
+  'divida.ficouDevendo': "Quedaste debiendo",
+  'divida.msgPegou': "{nome} te prestó {val}. Cobrará el próximo semestre.",
+  'divida.msgQuitou': "Deuda con el prestamista saldada.",
+  'divida.luto': "Muertos por la deuda"
+});
+Object.assign(DICIONARIO['en'], {
+  'divida.titulo': "Debts",
+  'divida.banco': "Bank debt",
+  'divida.bancoDica': "{pct}% interest a year. At season's end your salary pays it down and the bank seizes what you own.",
+  'divida.agiota': "Loan shark: {nome}",
+  'divida.agiotaDica': "{pct}% interest every half-season. He collects in person.",
+  'divida.fase1': "For now, he is only asking.",
+  'divida.fase2': "He has already threatened your family.",
+  'divida.fase3': "Final deadline: someone may die.",
+  'divida.btnPegar': "Borrow {val} from a loan shark",
+  'divida.btnQuitar': "Pay off {val}",
+  'divida.ficouDevendo': "Now in debt:",
+  'divida.msgPegou': "{nome} lent you {val}. He will come to collect next half-season.",
+  'divida.msgQuitou': "Loan shark paid off.",
+  'divida.luto': "Killed over the debt"
+});
+Object.assign(DICIONARIO['it'], {
+  'divida.titulo': "Debiti",
+  'divida.banco': "Debito con la banca",
+  'divida.bancoDica': "Interessi del {pct}% annuo. A fine stagione lo stipendio riduce il debito e la banca pignora ciò che possiedi.",
+  'divida.agiota': "Usuraio: {nome}",
+  'divida.agiotaDica': "Interessi del {pct}% a semestre. Riscuote di persona.",
+  'divida.fase1': "Per ora chiede soltanto.",
+  'divida.fase2': "Ha già minacciato la tua famiglia.",
+  'divida.fase3': "Ultima scadenza: qualcuno può morire.",
+  'divida.btnPegar': "Chiedi {val} a un usuraio",
+  'divida.btnQuitar': "Salda {val}",
+  'divida.ficouDevendo': "Ora sei in debito di",
+  'divida.msgPegou': "{nome} ti ha prestato {val}. Verrà a riscuotere il prossimo semestre.",
+  'divida.msgQuitou': "Debito con l'usuraio saldato.",
+  'divida.luto': "Uccisi per il debito"
+});
+Object.assign(DICIONARIO['de'], {
+  'divida.titulo': "Schulden",
+  'divida.banco': "Bankschulden",
+  'divida.bancoDica': "{pct}% Zinsen pro Jahr. Am Saisonende tilgt dein Gehalt die Schulden und die Bank pfändet deinen Besitz.",
+  'divida.agiota': "Kredithai: {nome}",
+  'divida.agiotaDica': "{pct}% Zinsen pro Halbserie. Er kassiert persönlich.",
+  'divida.fase1': "Noch fordert er nur.",
+  'divida.fase2': "Er hat deine Familie bereits bedroht.",
+  'divida.fase3': "Letzte Frist: Jemand könnte sterben.",
+  'divida.btnPegar': "{val} beim Kredithai leihen",
+  'divida.btnQuitar': "{val} zurückzahlen",
+  'divida.ficouDevendo': "Neue Schulden:",
+  'divida.msgPegou': "{nome} hat dir {val} geliehen. In der nächsten Halbserie kassiert er.",
+  'divida.msgQuitou': "Kredithai ausbezahlt.",
+  'divida.luto': "Wegen der Schulden getötet"
+});
+Object.assign(DICIONARIO['fr'], {
+  'divida.titulo': "Dettes",
+  'divida.banco': "Dette bancaire",
+  'divida.bancoDica': "{pct} % d'intérêts par an. En fin de saison, ton salaire réduit la dette et la banque saisit tes biens.",
+  'divida.agiota': "Usurier : {nome}",
+  'divida.agiotaDica': "{pct} % d'intérêts par semestre. Il encaisse en personne.",
+  'divida.fase1': "Pour l'instant, il réclame seulement.",
+  'divida.fase2': "Il a déjà menacé ta famille.",
+  'divida.fase3': "Dernier délai : quelqu'un peut mourir.",
+  'divida.btnPegar': "Emprunter {val} à un usurier",
+  'divida.btnQuitar': "Rembourser {val}",
+  'divida.ficouDevendo': "Tu dois maintenant",
+  'divida.msgPegou': "{nome} t'a prêté {val}. Il viendra encaisser au prochain semestre.",
+  'divida.msgQuitou': "Usurier remboursé.",
+  'divida.luto': "Tués à cause de la dette"
+});
+Object.assign(DICIONARIO['nl'], {
+  'divida.titulo': "Schulden",
+  'divida.banco': "Bankschuld",
+  'divida.bancoDica': "{pct}% rente per jaar. Aan het einde van het seizoen lost je salaris af en legt de bank beslag op je bezit.",
+  'divida.agiota': "Woekeraar: {nome}",
+  'divida.agiotaDica': "{pct}% rente per halfseizoen. Hij int persoonlijk.",
+  'divida.fase1': "Voorlopig vraagt hij alleen.",
+  'divida.fase2': "Hij heeft je familie al bedreigd.",
+  'divida.fase3': "Laatste termijn: er kan iemand sterven.",
+  'divida.btnPegar': "{val} lenen bij een woekeraar",
+  'divida.btnQuitar': "{val} aflossen",
+  'divida.ficouDevendo': "Nu schuldig:",
+  'divida.msgPegou': "{nome} heeft je {val} geleend. Volgend halfseizoen komt hij innen.",
+  'divida.msgQuitou': "Woekeraar afbetaald.",
+  'divida.luto': "Gedood vanwege de schuld"
+});
+Object.assign(DICIONARIO['tr'], {
+  'divida.titulo': "Borçlar",
+  'divida.banco': "Banka borcu",
+  'divida.bancoDica': "Yıllık %{pct} faiz. Sezon sonunda maaşın borcu azaltır, banka mallarına el koyar.",
+  'divida.agiota': "Tefeci: {nome}",
+  'divida.agiotaDica': "Yarı sezonda %{pct} faiz. Tahsilata kendisi gelir.",
+  'divida.fase1': "Şimdilik sadece istiyor.",
+  'divida.fase2': "Aileni çoktan tehdit etti.",
+  'divida.fase3': "Son süre: biri ölebilir.",
+  'divida.btnPegar': "Tefeciden {val} al",
+  'divida.btnQuitar': "{val} öde",
+  'divida.ficouDevendo': "Borçlandın:",
+  'divida.msgPegou': "{nome} sana {val} verdi. Gelecek yarı sezonda tahsil edecek.",
+  'divida.msgQuitou': "Tefeci borcu kapandı.",
+  'divida.luto': "Borç yüzünden öldürülenler"
+});
+Object.assign(DICIONARIO['ja'], {
+  'divida.titulo': "借金",
+  'divida.banco': "銀行の借金",
+  'divida.bancoDica': "年利{pct}%。シーズン終了時に給料から返済し、銀行が資産を差し押さえます。",
+  'divida.agiota': "闇金：{nome}",
+  'divida.agiotaDica': "半期ごとに利息{pct}%。本人が取り立てに来ます。",
+  'divida.fase1': "今のところは催促だけ。",
+  'divida.fase2': "すでに家族が脅されています。",
+  'divida.fase3': "最後の期限：誰かが命を落とすかもしれません。",
+  'divida.btnPegar': "闇金から{val}を借りる",
+  'divida.btnQuitar': "{val}を完済する",
+  'divida.ficouDevendo': "借金：",
+  'divida.msgPegou': "{nome}から{val}を借りました。次の半期に取り立てに来ます。",
+  'divida.msgQuitou': "闇金への借金を完済しました。",
+  'divida.luto': "借金のために殺された人"
+});
+Object.assign(DICIONARIO['ar'], {
+  'divida.titulo': "الديون",
+  'divida.banco': "دين البنك",
+  'divida.bancoDica': "فائدة {pct}% سنويًا. في نهاية الموسم يسدد راتبك جزءًا من الدين ويحجز البنك على ممتلكاتك.",
+  'divida.agiota': "المرابي: {nome}",
+  'divida.agiotaDica': "فائدة {pct}% كل نصف موسم. يأتي للتحصيل بنفسه.",
+  'divida.fase1': "حتى الآن يطالب فقط.",
+  'divida.fase2': "لقد هدد عائلتك بالفعل.",
+  'divida.fase3': "المهلة الأخيرة: قد يموت أحدهم.",
+  'divida.btnPegar': "اقتراض {val} من مرابٍ",
+  'divida.btnQuitar': "سداد {val}",
+  'divida.ficouDevendo': "أصبحت مدينًا بـ",
+  'divida.msgPegou': "أقرضك {nome} مبلغ {val}. سيأتي للتحصيل في نصف الموسم القادم.",
+  'divida.msgQuitou': "تم سداد دين المرابي.",
+  'divida.luto': "قُتلوا بسبب الدين"
+});

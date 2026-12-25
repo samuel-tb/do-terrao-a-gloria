@@ -1,0 +1,248 @@
+/* ========================================================
+   BOTÕES & INPUTS — BISEL ESPORTIVO PES 2012
+======================================================== */
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 38px;
+  padding: .48rem 1rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--borda-metal);
+  background: var(--grad-btn);
+  color: var(--txt);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -1px 0 rgba(10, 27, 56, .16), 0 2px 4px rgba(8, 18, 36, .14);
+  transition: background .12s ease, border-color .12s ease, color .12s ease, box-shadow .12s ease, transform .08s ease;
+}
+:root[data-tema="escuro"] button {
+  box-shadow: inset 0 1px 0 rgba(180, 218, 255, .2), inset 0 -1px 0 rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .48);
+}
+button:hover:not(:disabled) {
+  border-color: var(--pes-ciano);
+  box-shadow: 0 0 0 1px var(--pes-brilho), inset 0 1px 0 rgba(255, 255, 255, .75);
+}
+:root[data-tema="escuro"] button:hover:not(:disabled) {
+  border-color: var(--pes-ciano);
+  box-shadow: 0 0 12px var(--pes-ciano-glow), inset 0 1px 0 rgba(180, 226, 255, .32);
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--pes-ciano); outline-offset: 2px; }
+
+.btn-primario {
+  position: relative;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--time) 78%, #ffffff) 0%, var(--time) 46%, color-mix(in srgb, var(--time) 70%, #000000) 100%);
+  color: var(--time-txt);
+  border: 1px solid color-mix(in srgb, var(--time) 55%, var(--time-borda));
+  border-bottom-width: 2px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 3px 10px rgba(6, 14, 30, .28);
+}
+.btn-primario:hover:not(:disabled) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--time) 68%, #ffffff) 0%, color-mix(in srgb, var(--time) 88%, var(--hover-mix)) 52%, color-mix(in srgb, var(--time) 64%, #000000) 100%);
+  border-color: var(--time-borda);
+  color: var(--time-txt);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .48), 0 0 14px color-mix(in srgb, var(--time) 40%, transparent);
+}
+.btn-clube {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--time) 80%, #ffffff) 0%, var(--time) 48%, color-mix(in srgb, var(--time) 72%, #000000) 100%);
+  color: var(--time-txt);
+  border: 1px solid color-mix(in srgb, var(--time) 60%, var(--time-borda));
+  border-bottom-width: 2px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 2px 8px rgba(6, 14, 30, .24);
+}
+.btn-clube:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--time) 84%, var(--hover-mix));
+  border-color: var(--time-borda);
+  color: var(--time-txt);
+}
+.btn-sec { background: var(--grad-btn); border-color: var(--borda-metal); color: var(--txt); }
+.btn-sec:hover:not(:disabled) { border-color: var(--pes-ciano); }
+.btn-sm { min-height: 33px; padding: .32rem .75rem; font-size: .85rem; }
+.btn-link {
+  background: transparent; border-color: transparent; box-shadow: none;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
+}
+.btn-link:hover:not(:disabled) { background: transparent; border-color: transparent; box-shadow: none; color: var(--txt); }
+.btn-perigo {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--perigo-bg) 82%, #ffffff) 0%, var(--perigo-bg) 52%, color-mix(in srgb, var(--perigo-bg) 72%, #000000) 100%);
+  color: var(--perigo-txt);
+  border-color: #7c1319;
+  border-bottom-width: 2px;
+}
+.btn-perigo:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--perigo-bg) 84%, var(--hover-mix));
+  color: var(--perigo-txt);
+  border-color: #ff9c9f;
+}
+.btn-xl {
+  font: 800 1.28rem/1 var(--topo);
+  letter-spacing: .06em;
+  padding: .82rem 1.7rem;
+  text-transform: uppercase;
+  border-radius: var(--r-sm);
+  clip-path: var(--chanfro-sm);
+}
+
+.acoes { display: flex; flex-wrap: wrap; gap: .68rem; align-items: center; margin-top: 1.35rem; }
+.acoes-centro { justify-content: center; margin-top: 1.75rem; }
+.barra-fim-bloco { margin-top: 1.2rem; display: flex; justify-content: flex-end; }
+
+input:not([type=range]), select, textarea {
+  display: block; width: 100%; margin-top: .3rem; padding: .54rem .74rem; min-height: 40px;
+  border-radius: var(--r-sm); border: 1px solid var(--borda-metal); background-color: var(--card); color: var(--txt); font-weight: 600;
+  box-shadow: inset 0 2px 4px rgba(8, 18, 36, .1);
+}
+select { color-scheme: light; }
+select option {
+  background-color: var(--card);
+  color: var(--txt);
+}
+select optgroup {
+  background-color: var(--card-2);
+  color: var(--txt-2);
+  font-weight: 700;
+}
+select option:hover,
+select option:focus,
+select option:checked {
+  background-color: var(--pes-azul);
+  color: #ffffff;
+}
+:root[data-tema="escuro"] input:not([type=range]),
+:root[data-tema="escuro"] select,
+:root[data-tema="escuro"] textarea {
+  background-color: #091224;
+  color: #edf4ff;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .45);
+}
+:root[data-tema="escuro"] select {
+  color-scheme: dark;
+}
+:root[data-tema="escuro"] select:hover,
+:root[data-tema="escuro"] select:focus {
+  background-color: #0e1c36;
+  color: #ffffff;
+}
+:root[data-tema="escuro"] select option {
+  background-color: #0d1a33;
+  color: #edf4ff;
+}
+:root[data-tema="escuro"] select optgroup {
+  background-color: #081226;
+  color: #bfd4f2;
+  font-weight: 700;
+}
+:root[data-tema="escuro"] select option:hover,
+:root[data-tema="escuro"] select option:focus,
+:root[data-tema="escuro"] select option:checked {
+  background-color: #1a56c4;
+  color: #ffffff;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .82; font-weight: 400; }
+input:not([type=range]):focus, select:focus, textarea:focus {
+  border-color: var(--pes-ciano); outline: none; box-shadow: 0 0 0 2px var(--pes-brilho);
+}
+
+/* Seletores da barra superior (sempre escuros nos modos claro e escuro; acima na cascata) */
+.barra-tema .seletor-idioma select,
+.barra-tema .controle-moeda select,
+.barra-tema .seletor-moeda select,
+.seletor-idioma #select-idioma,
+.controle-moeda #select-moeda,
+.seletor-moeda #select-moeda,
+:root[data-tema="escuro"] .barra-tema .seletor-idioma select,
+:root[data-tema="escuro"] .barra-tema .controle-moeda select,
+:root[data-tema="escuro"] .barra-tema .seletor-moeda select,
+:root[data-tema="escuro"] .seletor-idioma #select-idioma,
+:root[data-tema="escuro"] .controle-moeda #select-moeda,
+:root[data-tema="escuro"] .seletor-moeda #select-moeda {
+  color-scheme: dark;
+  width: auto;
+  min-height: 24px;
+  margin-top: 0;
+  padding: .1rem .36rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background-color: #10213f;
+  background-image: none;
+  color: #f2f7ff;
+  -webkit-text-fill-color: #f2f7ff;
+  font: 600 .74rem/1.15 var(--corpo);
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.barra-tema .controle-moeda select,
+.barra-tema .seletor-moeda select,
+.controle-moeda #select-moeda,
+.seletor-moeda #select-moeda,
+:root[data-tema="escuro"] .barra-tema .controle-moeda select,
+:root[data-tema="escuro"] .controle-moeda #select-moeda {
+  font-family: var(--mono);
+  font-size: .73rem;
+}
+.barra-tema .seletor-idioma select:hover,
+.barra-tema .seletor-idioma select:focus,
+.barra-tema .controle-moeda select:hover,
+.barra-tema .controle-moeda select:focus,
+.barra-tema .seletor-moeda select:hover,
+.barra-tema .seletor-moeda select:focus,
+.seletor-idioma #select-idioma:hover,
+.seletor-idioma #select-idioma:focus,
+.controle-moeda #select-moeda:hover,
+.controle-moeda #select-moeda:focus,
+:root[data-tema="escuro"] .seletor-idioma #select-idioma:hover,
+:root[data-tema="escuro"] .seletor-idioma #select-idioma:focus,
+:root[data-tema="escuro"] .controle-moeda #select-moeda:hover,
+:root[data-tema="escuro"] .controle-moeda #select-moeda:focus {
+  background-color: #162e57;
+  color: #ffffff;
+  box-shadow: none;
+  outline: none;
+}
+.barra-tema select option,
+#select-idioma option,
+#select-moeda option,
+.seletor-idioma select option,
+.controle-moeda select option,
+.seletor-moeda select option,
+:root[data-tema="escuro"] #select-idioma option,
+:root[data-tema="escuro"] #select-moeda option {
+  background-color: #0d1a33;
+  color: #f2f7ff;
+}
+.barra-tema select optgroup,
+#select-idioma optgroup,
+#select-moeda optgroup,
+.seletor-idioma select optgroup,
+.controle-moeda select optgroup,
+.seletor-moeda select optgroup,
+:root[data-tema="escuro"] #select-idioma optgroup,
+:root[data-tema="escuro"] #select-moeda optgroup {
+  background-color: #081226;
+  color: #bfd4f2;
+  font-weight: 700;
+}
+.barra-tema select option:hover,
+.barra-tema select option:focus,
+.barra-tema select option:checked,
+#select-idioma option:hover,
+#select-idioma option:focus,
+#select-idioma option:checked,
+#select-moeda option:hover,
+#select-moeda option:focus,
+#select-moeda option:checked,
+:root[data-tema="escuro"] #select-idioma option:hover,
+:root[data-tema="escuro"] #select-idioma option:focus,
+:root[data-tema="escuro"] #select-idioma option:checked,
+:root[data-tema="escuro"] #select-moeda option:hover,
+:root[data-tema="escuro"] #select-moeda option:focus,
+:root[data-tema="escuro"] #select-moeda option:checked {
+  background-color: #1a56c4;
+  color: #ffffff;
+}
+input[type=range] { width: 100%; accent-color: var(--pes-azul); height: 26px; cursor: pointer; margin-top: .25rem; }
+:root[data-tema="escuro"] input[type=range] { accent-color: var(--pes-ciano); }

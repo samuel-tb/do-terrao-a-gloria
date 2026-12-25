@@ -32,11 +32,11 @@ function aplicarPerdaTotal(motivo = 'Perda total', detalhes = null) {
   if (!E?.j) return { motivo, nomeReal: detalhes?.nomeReal || motivo, motivoDetalhado: detalhes?.motivoDetalhado || null, caixaPerdido: 0, bensPerdidos: 0, totalPerdido: 0, itensPerdidos: 0 };
   const fin = garantirFinancas();
   const patAntes = resumoPatrimonial();
-  const caixaPerdido = Math.round(E.j.fortuna || 0);
+  const caixaPerdido = Math.max(0, Math.round(E.j.fortuna || 0));
   const bensPerdidos = patAntes.bens + patAntes.investimentos;
   const itensPerdidos = Object.values(fin.itens).reduce((acc, q) => acc + (q > 0 ? q : 0), 0);
 
-  E.j.fortuna = 0;
+  E.j.fortuna = Math.min(0, E.j.fortuna || 0); // perder tudo não apaga dívida
   fin.itens = {};
 
   const totalPerdido = caixaPerdido + bensPerdidos;
@@ -57,11 +57,11 @@ function aplicarResgateSequestro(pct, motivo = 'Sequestro', detalhes = null) {
   const fin = garantirFinancas();
   const frac = limitar(pct > 1 ? pct / 100 : pct, 0, 1);
   const patAntes = resumoPatrimonial();
-  const alvo = Math.round(patAntes.patrimonioTotal * frac);
+  const caixaAntes = Math.max(0, Math.round(E.j.fortuna || 0)), devia = Math.min(0, E.j.fortuna || 0);
+  const alvo = Math.round((caixaAntes + patAntes.bens + patAntes.investimentos) * frac);
 
-  const caixaAntes = Math.round(E.j.fortuna || 0);
   const caixaPago = Math.min(caixaAntes, alvo);
-  E.j.fortuna = Math.max(0, Math.round(caixaAntes - caixaPago));
+  E.j.fortuna = Math.round(caixaAntes - caixaPago) + devia;
   let restante = alvo - caixaPago;
 
   let valorLiquidado = 0;
@@ -341,8 +341,9 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
     detalhesNegocios.push({ id: item.id, nome: item.nome, qtd, valor: res.valor, taxa: res.taxa, nota: res.nota, quebrouCota: res.quebrouCota });
   }
 
-  // Entra caixa das receitas do ano e saem prejuízos operacionais
-  j.fortuna = Math.max(0, Math.round(j.fortuna + salario + publicidade + premios + rendimentos - prejuizos));
+  // Entra caixa das receitas do ano e saem prejuízos operacionais e juros do que você deve
+  const dividas = Math.round(dividaBanco() * JUROS_BANCO_ANO);
+  j.fortuna = Math.round(j.fortuna + salario + publicidade + premios + rendimentos - prejuizos - dividas);
 
   // Pagamento do staff (se faltar caixa, dispensa do mais caro pro mais barato)
   const staffAtivo = CATALOGO_FINANCAS.filter(x => x.cat === 'staff' && (fin.itens[x.id] || 0) > 0).sort((a, b) => a.anual - b.anual);
@@ -364,8 +365,8 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
     const bens = pagarManutencao();
     const totalManut = soma(bens, x => x.anual * (fin.itens[x.id] || 0));
     if (j.fortuna >= totalManut || !bens.length) {
-      manutencao = Math.min(j.fortuna, totalManut);
-      j.fortuna = Math.max(0, Math.round(j.fortuna - manutencao));
+      manutencao = totalManut;
+      j.fortuna = Math.round(j.fortuna - manutencao);
       break;
     }
     const caro = [...bens].sort((a, b) => b.anual - a.anual)[0];
@@ -376,8 +377,10 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
     alertas.push(`Sem caixa para manutenção: ${caro.nome} foi vendido por liquidez de mercado.`);
   }
 
+  vendasForcadas += fecharDividaAnual(alertas);
+
   const totalReceitas = salario + publicidade + premios + rendimentos;
-  const totalDespesas = prejuizos + custoStaff + manutencao;
+  const totalDespesas = prejuizos + dividas + custoStaff + manutencao;
   const resultadoLiquido = totalReceitas - totalDespesas;
   const pat = resumoPatrimonial();
 
@@ -388,6 +391,7 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
     premios,
     rendimentos,
     prejuizos,
+    dividas,
     custoStaff,
     manutencao,
     vendasForcadas,
@@ -437,7 +441,7 @@ function resumoPatrimonial() {
     caixa,
     bens,
     investimentos,
-    patrimonioTotal: caixa + bens + investimentos,
+    patrimonioTotal: caixa + bens + investimentos - (fin.agiota?.deve || 0),
     salarioAnual,
     rendaPassivaEstimada,
     custoAnualStaff,

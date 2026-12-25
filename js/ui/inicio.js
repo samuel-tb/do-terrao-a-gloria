@@ -193,6 +193,12 @@ function telaCriar() {
           <div class="paises">${Object.entries(PAISES).map(([k, p]) => `<button type="button" class="pais ${k === c.pais ? 'on' : ''}" data-a="pais" data-v="${k}" aria-pressed="${k === c.pais}">${bandeira(k)}<span class="pais-info"><b>${esc(_iniPais(k, p.nome))}</b><small>${esc(_iniPl(p.ligas.length, 'inicio.divisao', 'inicio.divisoes', 'divisão', 'divisões'))}</small></span></button>`).join('')}</div>
         </section>
 
+        <section class="painel">
+          <div class="painel-cab"><h2>${esc(_vel('titulo'))}</h2></div>
+          ${seletorVelocidade()}
+          <p class="dica">${esc(_vel('dica'))}</p>
+        </section>
+
         <div class="barra-cta">
           <button class="btn-primario btn-xl">${esc(_iniTr('inicio.btnSortearClube', 'Sortear meu primeiro clube'))}</button>
         </div>

@@ -221,7 +221,7 @@ function novaCarreira({ nome, nac, nacionalidade, pais, paisOrigem, pos, idade, 
   const paisBase = PAISES[pais] ? pais : (PAISES[paisOrigem] ? paisOrigem : 'BRA');
   const nacCod = normalizarNacionalidade(nacionalidade || nac, paisBase);
   E = {
-    v: 2, ano: ANO_INICIAL, fase: 'sorteio', metade: 1, parcial: null,
+    v: 2, velocidade: velocidadeAtual(), tempoJogo: tempoJogoAtual(), agenda: null, ano: ANO_INICIAL, fase: 'sorteio', metade: 1, parcial: null,
     fimMotivo: null, motivoFim: null, encerradoPor: null, imprevistoFatal: null,
     remedioUsado: false, historicoBolaDeOuro: [], historicoCopaMundo: [], estrelasRegens: [], estrelasAposentadas: {}, estrelasUltimoAnoCheck: null,
     clubes: criarMundo(), conti: {}, clube: null, dono: null,
@@ -245,6 +245,10 @@ function garantirEstado(e = E) {
   if (!e) return e;
   if (e.metade !== 1 && e.metade !== 2) e.metade = 1;
   if (!('parcial' in e)) e.parcial = null;
+  if (!('agenda' in e)) e.agenda = null;
+  // salvamento interrompido: sem agenda não há o que mostrar, então volta para antes do semestre
+  if (e.fase === 'agenda' && !e.agenda) e.fase = 'temporada';
+  if (e.fase !== 'agenda') e.agenda = null;
   const fimRef = e.fimMotivo || e.motivoFim || e.encerradoPor || null;
   e.fimMotivo = fimRef;
   e.motivoFim = fimRef;

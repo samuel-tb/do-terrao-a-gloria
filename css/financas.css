@@ -115,3 +115,12 @@
 .fin-res-grid dd { font: 700 .98rem/1.2 var(--mono); margin: .14rem 0 .18rem; font-variant-numeric: tabular-nums; }
 .fin-res-grid small { display: block; font-size: .74rem; line-height: 1.3; }
 .fin-res-ocorrencias { margin-top: .7rem; display: grid; gap: .28rem; font-size: .84rem; color: var(--txt-2); }
+
+/* DÍVIDAS E AGIOTA */
+.divida-painel { border-top: 3px solid var(--desce); }
+.divida-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; margin-top: .8rem; }
+.divida-card { display: grid; gap: .45rem; justify-items: start; align-content: start; padding: .9rem; background: var(--grad-painel-2); border: 1px solid var(--desce-borda); border-radius: var(--r-sm); }
+.divida-card > strong { font: 800 1.5rem/1.1 var(--topo); color: var(--desce); }
+.divida-card p { font-size: .86rem; color: var(--txt-2); }
+.divida-card .divida-fase { font-weight: 700; color: var(--desce); }
+.divida-luto { margin-top: .8rem; font-size: .88rem; color: var(--txt-2); }

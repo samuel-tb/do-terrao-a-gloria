@@ -1,0 +1,307 @@
+/* ========================================================
+   BARRA SUPERIOR CONSOLE PES 2012 (VOLTAR + MOEDA + IDIOMA + TEMA)
+======================================================== */
+.barra-tema {
+  color-scheme: dark;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem .65rem;
+  padding: .42rem max(var(--lado), calc((100% - 1320px) / 2 + var(--lado)));
+  background: var(--grad-barra);
+  color: #e6f0ff;
+  border-bottom: 2px solid #040b18;
+  box-shadow: 0 3px 12px rgba(4, 10, 24, .34), inset 0 1px 0 rgba(160, 210, 255, .18);
+}
+.barra-tema::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--filete-pes);
+  pointer-events: none;
+}
+.barra-tema::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--pes-ciano) 24%, var(--pes-ouro) 76%, transparent 100%);
+  opacity: .75;
+  pointer-events: none;
+}
+body.inicio .barra-tema,
+body.sorteio .barra-tema {
+  padding-inline: max(var(--lado), calc((100% - 1260px) / 2 + var(--lado)));
+}
+.barra-util-grupo {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .42rem;
+  margin-inline-start: auto;
+}
+
+/* Controles biselados de console (sem pílulas arredondadas) */
+.btn-voltar-inicio,
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  min-height: 30px;
+  padding: .28rem .72rem;
+  border-radius: var(--r-sm);
+  border: 1px solid #355482;
+  background: linear-gradient(180deg, #1d355e 0%, #112240 54%, #0b172e 100%);
+  color: #dce9fc;
+  font: 600 .72rem/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  box-shadow: inset 0 1px 0 rgba(180, 218, 255, .24), 0 1px 3px rgba(0, 0, 0, .4);
+}
+.btn-voltar-inicio[hidden] { display: none !important; }
+.btn-voltar-inicio:hover:not(:disabled) {
+  border-color: #ff6b72;
+  color: #ffffff;
+  background: linear-gradient(180deg, #611d26 0%, #3d1118 100%);
+  box-shadow: 0 0 10px rgba(255, 107, 114, .28), inset 0 1px 0 rgba(255, 185, 190, .28);
+}
+.btn-voltar-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: .9rem;
+  height: .9rem;
+  flex: none;
+  color: #ff7c82;
+}
+.btn-voltar-ico svg { width: 100%; height: 100%; display: block; }
+.btn-voltar-txt { white-space: nowrap; }
+
+.btn-tema:hover:not(:disabled) {
+  border-color: var(--pes-ciano);
+  color: #ffffff;
+  background: linear-gradient(180deg, #25457a 0%, #152b52 100%);
+  box-shadow: 0 0 10px var(--pes-ciano-glow), inset 0 1px 0 rgba(190, 232, 255, .34);
+}
+.btn-tema-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: .94rem;
+  height: .94rem;
+  flex: none;
+  color: #00c8ff;
+}
+:root[data-tema="escuro"] .btn-tema-ico { color: #f0be2e; }
+.btn-tema-ico svg { width: 100%; height: 100%; display: block; }
+.btn-tema-txt { white-space: nowrap; }
+
+/* SELETOR DE IDIOMA & CONTROLE DE MOEDA (MÓDULOS CONSOLE PES 2012) */
+select.seletor-idioma,
+select#select-idioma,
+select#select-moeda,
+select.controle-moeda,
+select.seletor-moeda {
+  color-scheme: dark;
+  display: inline-block;
+  width: auto;
+  margin-top: 0;
+  min-height: 30px;
+  padding: .22rem 1.6rem .22rem .62rem;
+  border-radius: var(--r-sm);
+  border: 1px solid #355482;
+  background-color: #10213f;
+  background-image: linear-gradient(180deg, #1d355e 0%, #112240 54%, #0b172e 100%);
+  color: #f2f7ff;
+  font: 600 .72rem/1.15 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(180, 218, 255, .24), 0 1px 3px rgba(0, 0, 0, .4);
+}
+select.seletor-idioma:hover,
+select#select-idioma:hover,
+select#select-moeda:hover,
+select.controle-moeda:hover,
+select.seletor-moeda:hover {
+  border-color: var(--pes-ciano);
+  color: #ffffff;
+  box-shadow: 0 0 10px var(--pes-ciano-glow), inset 0 1px 0 rgba(190, 232, 255, .32);
+}
+
+div.seletor-idioma,
+label.seletor-idioma,
+span.seletor-idioma,
+div.controle-moeda,
+label.controle-moeda,
+span.controle-moeda,
+div.seletor-moeda,
+label.seletor-moeda,
+span.seletor-moeda {
+  color-scheme: dark;
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+  min-height: 30px;
+  padding: .14rem .52rem;
+  border-radius: var(--r-sm);
+  border: 1px solid #355482;
+  background-color: #112240;
+  background-image: linear-gradient(180deg, #1d355e 0%, #112240 54%, #0b172e 100%);
+  color: #edf4ff;
+  font: 600 .72rem/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  box-shadow: inset 0 1px 0 rgba(180, 218, 255, .24), 0 1px 3px rgba(0, 0, 0, .4);
+}
+.seletor-idioma-ico,
+.controle-moeda-ico,
+.seletor-moeda-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: .9rem;
+  height: .9rem;
+  flex: none;
+  color: #00c8ff;
+}
+.controle-moeda-ico,
+.seletor-moeda-ico { color: #f0be2e; }
+.seletor-idioma-ico svg,
+.controle-moeda-ico svg,
+.seletor-moeda-ico svg { width: 100%; height: 100%; display: block; }
+.seletor-idioma-rotulo,
+.controle-moeda-rotulo,
+.seletor-moeda-rotulo {
+  white-space: nowrap;
+  color: #bfd4f2;
+  font-size: .68rem;
+  letter-spacing: .07em;
+}
+label.seletor-idioma:hover,
+label.seletor-idioma:focus-within,
+div.seletor-idioma:hover,
+div.seletor-idioma:focus-within,
+label.controle-moeda:hover,
+label.controle-moeda:focus-within,
+div.controle-moeda:hover,
+div.controle-moeda:focus-within,
+label.seletor-moeda:hover,
+label.seletor-moeda:focus-within,
+div.seletor-moeda:hover,
+div.seletor-moeda:focus-within {
+  border-color: var(--pes-ciano);
+  box-shadow: 0 0 10px var(--pes-ciano-glow), inset 0 1px 0 rgba(190, 232, 255, .32);
+}
+
+.seletor-idioma button {
+  min-height: 24px;
+  padding: .14rem .44rem;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: #c2d6f2;
+  font: 600 .7rem/1 var(--mono);
+  box-shadow: none;
+}
+.seletor-idioma button.on,
+.seletor-idioma button[aria-pressed="true"] {
+  background: var(--pes-azul);
+  color: #ffffff;
+  border-color: var(--pes-ciano);
+}
+
+/* ========================================================
+   MODAL DE CONFIRMAÇÃO (VOLTAR AO INÍCIO / RESET)
+======================================================== */
+.modal-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3vw, 28px);
+  background: rgba(3, 8, 18, .78);
+  backdrop-filter: blur(2px);
+}
+.modal-confirm {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+  padding: 1.15rem 1.25rem 1.25rem;
+  background: var(--grad-painel);
+  color: var(--txt);
+  border: 1px solid var(--borda-metal);
+  border-top: 3px solid var(--desce);
+  border-radius: var(--r);
+  box-shadow: var(--sombra-hud-forte);
+}
+.modal-confirm-cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-bottom: .65rem;
+  border-bottom: 1px solid var(--borda);
+}
+.modal-confirm-titulo-wrap {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+}
+.modal-confirm-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  flex: none;
+  border-radius: var(--r-sm);
+  background: var(--desce-dim);
+  color: var(--desce);
+  border: 1px solid var(--desce-borda);
+}
+.modal-confirm-ico svg { width: 1.2rem; height: 1.2rem; display: block; }
+.modal-confirm h2 {
+  font-size: 1.38rem;
+  line-height: 1.05;
+  color: var(--txt);
+  text-transform: uppercase;
+}
+.modal-confirm-fechar {
+  min-height: 30px;
+  min-width: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--borda-forte);
+  background: var(--grad-btn);
+  color: var(--txt-2);
+  font-size: 1.2rem;
+  line-height: 1;
+  flex: none;
+}
+.modal-confirm-fechar:hover:not(:disabled) {
+  color: var(--desce);
+  border-color: var(--desce);
+}
+.modal-confirm-msg {
+  color: var(--txt-2);
+  font-size: .92rem;
+  line-height: 1.5;
+}
+.modal-confirm-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .55rem;
+  padding-top: .25rem;
+}
