@@ -108,7 +108,7 @@ const PRESTIGIO_PAIS = {
 function repBaseClube(c) {
   if (!c) return 50;
   const p = PRESTIGIO_PAIS[c.pais] ?? 0;
-  const divPen = c.div === 0 ? 0 : c.div === 1 ? 13 : 20;
+  const divPen = c.div === 0 ? 0 : c.div === 1 ? 13 : c.div === 2 ? 20 : 25;
   return Math.round(limitar(46 + ((c.base ?? c.f ?? 68) - 56) * 1.22 + p - divPen, 15, 96));
 }
 

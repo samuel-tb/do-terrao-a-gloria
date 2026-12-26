@@ -140,7 +140,7 @@ function distintivo(c, classe = '') {
 }
 function escudoInline(nome, classe = '') {
   if (IMAGENS.clubes[nome]) return `<img class="escudo-inline ${classe}" src="${esc(IMAGENS.clubes[nome])}" alt="" decoding="async" loading="lazy" data-fb="clube" data-nome="${esc(nome)}" data-classe="escudo-inline ${esc(classe)}">`;
-  const c = typeof E !== 'undefined' && E?.clubes && Object.values(E.clubes).find(x => x.nome === nome);
+  const c = (typeof E !== 'undefined' && E?.clubes && Object.values(E.clubes).find(x => x.nome === nome)) || (typeof clubeExtraEstadual === 'function' && clubeExtraEstadual(nome));
   return c ? distintivoSvg(c, `escudo-inline ${classe}`) : '';
 }
 function imagemTrofeu(nome, forma = '') {

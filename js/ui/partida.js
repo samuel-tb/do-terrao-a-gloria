@@ -59,7 +59,7 @@ function montarAoVivo() {
   let chave = '', ultimo = 0, salvoHa = 0, faixaAte = 0;
   const campo = criarCampo(canvas, {
     lances: r.lances, min: av.min, minuto: () => av.min, jogou: r.jogou, entrou: r.entrou, vaga: VAGA_POSICAO[E.j.pos],
-    nome: E.j.nome, cores: coresDoJogo(coresSelecao(r.time?.id) || meuClube(), E.clubes[r.adv.id] || coresSelecao(r.adv.id)),
+    nome: E.j.nome, cores: coresDoJogo(coresSelecao(r.time?.id) || meuClube(), E.clubes[r.adv.id] || clubeExtraEstadual(r.adv.id) || clubeExtraEstadual(r.adv.nome) || coresSelecao(r.adv.id)),
     aoLance: l => { if (l.t === 'gol') { el('av-faixa').textContent = _vel('gol'); el('av-faixa').className = `faixa-gol mostra ${l.lado ? 'contra' : ''}`; faixaAte = 2.2; } }
   });
   const painel = () => {

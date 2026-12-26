@@ -27,7 +27,7 @@ const EVENTOS = [
     { t: 'Bloquear o número', ef: { forma: 0.05 }, r: 'Bloqueado. Apareceu outro número no dia seguinte e você bloqueou também.' },
     { t: 'Printar e entregar ao clube', ef: { tec: 9, mid: 6 }, r: 'O jurídico assumiu o caso. O treinador elogiou sua atitude na frente do grupo.' }] },
 
-  { id: 'mala', cat: 'Esquema', peso: 1.1, se: jaJogou, quem: 'Capitão do time', t: 'Mala branca', d: 'Um terceiro clube oferece um bônus pro elenco vencer a última rodada. É pra ganhar, não pra perder, mas é proibido.', op: [
+  { id: 'mala', cat: 'Esquema', peso: 1.1, se: jaJogou, get quem() { return E.malaNome ? `${E.malaNome} · Capitão do time` : 'Capitão do time'; }, t: 'Mala branca', d: 'Um terceiro clube oferece um bônus pro elenco vencer a última rodada. É pra ganhar, não pra perder, mas é proibido.', op: [
     { t: 'Aceitar com o grupo', ef: { sal: 3, vest: 9, rende: 0.05, sujo: 0.8 }, r: 'O time correu dobrado e dividiu o dinheiro no churrasco.' },
     { t: 'Ficar de fora sozinho', ef: { vest: -9, tec: 4 }, r: 'Você abriu mão da sua parte. Teve gente que levou como indireta.' },
     { t: 'Convencer o grupo a recusar', sorte: [{ p: 0.5, ef: { vest: 12, tec: 8, mid: 5 }, r: 'O elenco te ouviu. Ali nasceu um líder.' }, { p: 0.5, ef: { vest: -14 }, r: 'Te chamaram de santo a semana toda. O grupo pegou o dinheiro mesmo assim.' }] }] },

@@ -61,14 +61,16 @@ function sortearDecisoes() {
   if (cobranca) { if (ids.length >= 2) ids.pop(); ids.unshift(cobranca); }
 
   if (ids.includes('piramide')) gerarColegaPiramide();
+  if (ids.includes('mala')) E.malaNome = typeof sortearColegaReal === 'function' ? sortearColegaReal(meuClube(), E.ano) : null;
 
   E.decisoes = ids; E.totalDecisoes = ids.length; E.resposta = null;
   E.vistos = [...E.vistos, ...ids].slice(-60); E.fase = 'decisao';
 }
-// colega que oferece o esquema de pirâmide: quase sempre alguém respeitado no grupo
+// colega que oferece o esquema de pirâmide: prefere jogador real em atividade no ano atual
 function gerarColegaPiramide() {
   const c = meuClube();
-  const nome = typeof gerarNomeRegenParaPais === 'function' ? gerarNomeRegenParaPais(c.pais, E.ano) : 'Um companheiro';
+  const nome = (typeof sortearColegaReal === 'function' && sortearColegaReal(c, E.ano))
+    || (typeof gerarNomeRegenParaPais === 'function' ? gerarNomeRegenParaPais(c.pais, E.ano) : 'Um companheiro');
   const confiavel = rnd() < 0.8;
   const papel = sorteia(confiavel
     ? ['Capitão', 'Veterano do elenco', 'Ídolo da torcida', 'Titular absoluto', 'Líder do vestiário']

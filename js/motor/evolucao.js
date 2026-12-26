@@ -48,7 +48,7 @@ function moverDivisoes(tabelas, meuId, titulosClubesAno = []) {
   const anoCorte = E.ano - 3;
   for (const c of Object.values(E.clubes)) {
     // clubes oscilam com o tempo, mas tendem a voltar pro tamanho histórico
-    c.f = limitar(c.f + (c.base - c.f) * 0.18 + normal(0, 0.8), 52, 91);
+    c.f = limitar(c.f + (c.base - c.f) * 0.18 + normal(0, 0.8), 48, 91);
     if (!Array.isArray(c.titulosRecentes)) c.titulosRecentes = [];
     c.titulosRecentes = c.titulosRecentes.filter(t => t && t.ano >= anoCorte);
 

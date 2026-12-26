@@ -46,13 +46,11 @@ function criarAgenda() {
   let jogosLiga = 0;
   for (let r = lg.prox; r < lg.fim; r++) if (jogosDaRodada(lg, r).some(x => x.includes(c.id))) jogosLiga++;
 
-  const temEstadual = metade === 1 && c.pais === 'BRA' && !!ESTADUAIS[c.uf];
+  const temEstadual = metade === 1 && temEstadualPara(c);
   const slots = espalhar(jogosLiga, temEstadual ? 0.4 : 0, 0.98, { k: 'liga' });
 
   if (temEstadual) {
-    const rivais = Object.values(E.clubes).filter(x => x.pais === 'BRA' && x.uf === c.uf).map(x => ({ id: x.id, nome: x.nome, fs: x.fs }));
-    const extras = RIVAIS_ESTADUAL_EXTRA[c.uf] || ['Nacional', 'União', 'Operário'];
-    for (let i = 0; rivais.length < 4; i++) rivais.push({ id: 'x' + i, nome: extras[i % extras.length], fs: 57 + normal(0, 2) });
+    const rivais = montarTimesEstadual(c.uf);
     ag.est = { times: rivais, pts: Object.fromEntries(rivais.map(x => [x.id, 0])), jogos: 0, chave: null };
     slots.push(...espalhar(JOGOS_GRUPO_ESTADUAL, 0, 0.28, { k: 'estadual' }), ...espalhar(rodadasMata(rivais.length) * 2, 0.29, 0.42, { k: 'estadual', mata: true }));
   }

@@ -46,13 +46,11 @@ function simularPrimeiraMetade() {
 
   // Estadual (resolvido na 1ª metade no Brasil)
   let estadual = null;
-  if (c.pais === 'BRA' && ESTADUAIS[c.uf]) {
-    const rivaisReais = Object.values(E.clubes).filter(x => x.pais === 'BRA' && x.uf === c.uf);
-    const rivais = [...rivaisReais];
-    while (rivais.length < 4) rivais.push({ id: 'x' + rivais.length, fs: 57 + normal(0, 2) });
+  if (temEstadualPara(c)) {
+    const rivais = ag ? ag.est.times : montarTimesEstadual(c.uf);
     const mmEst = ag ? resultadoChave(ag.est.chave) : mataMata(rivais, 4), r = mmEst.parou[c.id];
     const fase = r ? nomeFase(r.restavam) : '1ª fase';
-    const advEst = adversarioMataMata(mmEst, c.id, rivaisReais, RIVAIS_ESTADUAL_EXTRA[c.uf]);
+    const advEst = adversarioMataMata(mmEst, c.id, rivais);
     const lEst = ag ? linhaAgenda(ag, 'estadual', ESTADUAIS[c.uf], fase, advEst?.nome) : jogarCompeticao(ctx, ESTADUAIS[c.uf], 8 + (r ? r.rodadas * 2 : 0), nivelLiga - 4, fase, 0.12, advEst?.nome);
     if (r?.restavam === 1) ganhou(ESTADUAIS[c.uf], 'copa', lEst);
     lEst._tipo = 'estadual';

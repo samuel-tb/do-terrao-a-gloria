@@ -213,21 +213,47 @@ function desenharPosterRodape(P, y) {
   ctx.lineTo(PAD + IW, y);
   ctx.stroke();
 
-  // Mini brasão do jogo desenhado vetorialmente no rodapé
+  // Logo oficial do jogo no rodapé
   const bx = PAD, by = y + 15;
-  fillRoundRect(ctx, bx, by, 32, 32, 4, '#14532d', '#e5be54', 1.5);
-  ctx.fillStyle = '#8f4a21';
-  ctx.fillRect(bx + 2, by + 21, 28, 9);
-  ctx.fillStyle = '#e5be54';
-  ctx.beginPath();
-  ctx.moveTo(bx + 10, by + 7);
-  ctx.lineTo(bx + 22, by + 7);
-  ctx.lineTo(bx + 20, by + 16);
-  ctx.lineTo(bx + 12, by + 16);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillRect(bx + 14.5, by + 16, 3, 5);
-  ctx.fillRect(bx + 11, by + 21, 10, 2.5);
+  if (P.assets?.logoJogo) {
+    desenharContain(ctx, P.assets.logoJogo, bx, by, 34, 34);
+  } else {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(bx + 4, by + 2);
+    ctx.lineTo(bx + 28, by + 2);
+    ctx.lineTo(bx + 31, by + 6);
+    ctx.lineTo(bx + 29, by + 21);
+    ctx.lineTo(bx + 16, by + 32);
+    ctx.lineTo(bx + 3, by + 21);
+    ctx.lineTo(bx + 1, by + 6);
+    ctx.closePath();
+    ctx.fillStyle = '#0a1f47';
+    ctx.fill();
+    ctx.strokeStyle = '#a8bdd6';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.clip();
+    ctx.fillStyle = '#00c8ff';
+    ctx.beginPath();
+    ctx.moveTo(bx, by + 21); ctx.lineTo(bx + 32, by + 7); ctx.lineTo(bx + 32, by + 12); ctx.lineTo(bx, by + 26); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f5c93d';
+    ctx.fillRect(bx + 6, by + 2, 20, 4);
+    ctx.beginPath();
+    ctx.moveTo(bx + 3, by + 26); ctx.lineTo(bx + 32, by + 13); ctx.lineTo(bx + 32, by + 16); ctx.lineTo(bx + 6, by + 29); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(bx + 16, by + 17, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#eef4fb';
+    ctx.fill();
+    ctx.strokeStyle = '#0a1b3b';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(bx + 16, by + 17, 2.3, 0, Math.PI * 2);
+    ctx.fillStyle = '#0b1f44';
+    ctx.fill();
+    ctx.restore();
+  }
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';

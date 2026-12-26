@@ -117,7 +117,7 @@ function competicoesDoAno(c) {
   const pais = PAISES[c.pais], liga = ligaDe(c), conf = CONTINENTAIS[pais.conf], lista = [];
   lista.push({ tipo: _tempTr('hub.compLiga', 'Liga'), nome: liga.nome });
   lista.push({ tipo: _tempTr('hub.compCopa', 'Copa'), nome: pais.copa });
-  if (c.pais === 'BRA' && ESTADUAIS[c.uf]) lista.push({ tipo: _tempTr('hub.compEstadual', 'Estadual'), nome: ESTADUAIS[c.uf] });
+  if (temEstadualPara(c)) lista.push({ tipo: _tempTr('hub.compEstadual', 'Estadual'), nome: ESTADUAIS[c.uf] });
   if (E.conti[c.id]) lista.push({ tipo: _tempTr('hub.compContinental', 'Continental'), nome: conf[E.conti[c.id]] });
   if (E.ano % 4 === 1 && c.div === 0) lista.push({ tipo: _tempTr('hub.compMundial', 'Mundial'), nome: 'Copa do Mundo de Clubes' });
   return lista;

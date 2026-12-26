@@ -110,6 +110,9 @@ async function carregarAssetsResumo(dados, somenteSvg = false) {
     add('camisa', null, camisa(dados.c, dados.j.nome, NUMERO[dados.j.pos]));
   }
 
+  // Logo oficial do jogo (rodapé do pôster)
+  add('logoJogo', 'img/favicon-pes2012.svg', null);
+
   // Bandeira da seleção real do jogador (selecaoJogador)
   const nacId = dados.nac?.id || (typeof nacionalidadeJogador === 'function' ? nacionalidadeJogador(E) : dados.j.nac);
   add('bandeira', IMAGENS?.bandeiras?.[nacId], bandeiraSvg(nacId));

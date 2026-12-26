@@ -12,8 +12,10 @@ function nomeTime(x) {
 const meuTimeEm = x => x.time || { id: meuClube().id, nome: meuClube().nome };
 function escudoTime(time, classe = 'mini') {
   if (SELECOES[time.id]) return `<span class="escudo-selecao ${classe}">${bandeira(time.id)}</span>`;
-  const c = E.clubes[time.id];
-  return c ? distintivo(c, classe) : `<span class="escudo-letra" aria-hidden="true">${esc(time.nome.charAt(0))}</span>`;
+  const c = E.clubes[time.id] || clubeExtraEstadual(time.id) || clubeExtraEstadual(time.nome);
+  if (c) return distintivo(c, classe);
+  if (IMAGENS.clubes[time.nome]) return distintivo({ nome: time.nome, c1: '#252d37', c2: '#e5be54' }, classe);
+  return `<span class="escudo-letra" aria-hidden="true">${esc(time.nome.charAt(0))}</span>`;
 }
 function rotuloRodada(rot) {
   if (rot.rodada) return _vel('rodada', { n: rot.rodada });

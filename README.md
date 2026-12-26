@@ -1,93 +1,72 @@
 <h1 align="center">
-  <img src="imagens/icone.svg" alt="Ícone do Do Terrão à Glória" width="48" valign="middle">
+  <img src="img/favicon-pes2012.svg" alt="Logo do Do Terrão à Glória" width="48" valign="middle">
   Do Terrão à Glória
 </h1>
 
 <p align="center">
-  Jogo de carreira de jogador de futebol, feito em HTML, CSS e JavaScript puro.
+  Simulador de carreira de jogador de futebol feito em HTML, CSS e JavaScript puro.
 </p>
 
-Você cria um jogador de 15 a 30 anos, assina com um clube pequeno e tenta chegar na seleção. No caminho tem contrato, treino, lesão, proposta suja, dinheiro pra cuidar e gente querendo te passar a perna. A carreira acaba quando você se aposenta, ou antes, se der muito errado.
+Você cria um jogador entre 15 e 30 anos, começa em um time pequeno e tenta construir a carreira até a seleção e os maiores títulos do mundo. No meio do caminho tem renovação de contrato, treino, lesão, proposta de esquema, grana pra administrar e gente tentando te derrubar. A carreira vai até a aposentadoria — ou acaba antes se você fizer besteira demais.
 
-Roda no navegador, sem instalar nada, e salva sozinho.
+Não precisa instalar nada: é só abrir no navegador que roda direto e salva sozinho.
 
-## O que tem
+## O que dá pra fazer
 
-- 16 países, 404 clubes e 39 seleções. Onde existe mais de uma divisão, tem acesso e rebaixamento.
-- Ligas, copas, supercopas e estaduais no Brasil, mais Libertadores, Champions, Copa do Mundo, Olimpíadas e os outros torneios continentais.
-- Overall que sobe e desce com idade, potencial, treino e minutos em campo. Ir cedo demais pra um clube grande costuma dar em banco.
-- Estatísticas por competição e uma galeria com as taças e os prêmios, da artilharia à Bola de Ouro.
-- Mais de 100 situações fora de campo, que mexem com vestiário, treinador, mídia e moral. Algumas são esquema: pagam bem, mas podem dar em suspensão, título cassado ou banimento.
-- Staff particular, imóveis, investimentos e projetos no bairro onde você começou.
-- Interface em 11 idiomas (as situações da carreira ainda estão quase todas só em português) e tema claro ou escuro.
-- Um pôster da carreira pra baixar no final.
+- **16 países, 444 clubes com escudo e 39 seleções** — no Brasil tem Série A, B, C, o **Capixabão** fazendo papel de Série D (com os times do Espírito Santo), além dos campeonatos estaduais com os times de cada estado. Onde tem mais de uma divisão, rola acesso e rebaixamento.
+- **Competições completas:** ligas, copas nacionais, supercopas, estaduais, Libertadores, Sul-Americana, Champions, Europa League, Copa do Mundo, Olimpíadas, Intercontinental e Mundial de Clubes.
+- **Evolução de verdade:** seu overall muda conforme idade, potencial, treino e minutos jogados. Pular cedo demais pra um gigante geralmente te coloca no banco.
+- **Estatísticas e sala de troféus:** números separados por competição e todos os títulos e prêmios individuais (artilharia, Bola de Prata, Bola de Ouro, etc.).
+- **Bastidores e esquemas:** mais de 100 situações fora de campo que mexem com vestiário, treinador e mídia. Tem desde proposta de pirâmide feita por colega de elenco até esquema de apostas — paga bem, mas pode render gancho, título cassado ou banimento.
+- **Vida fora de campo:** staff particular, imóveis, negócios e projetos no bairro onde você começou. Se a conta ficar negativa, entra dívida bancária (15% ao ano) e até agiota (30% por semestre), que pode acabar bem mal.
+- **11 idiomas, tema claro/escuro e pôster final** pra baixar o resumo da carreira em PNG.
 
-## Velocidade de jogo
+## Modos de velocidade
 
-Você escolhe na criação do jogador e pode trocar no meio da carreira.
+Dá pra escolher na hora de criar o jogador e mudar quando quiser:
 
-| Modo | Cada clique joga |
+| Modo | Avança por clique |
 | --- | --- |
-| **Geração Tik Tok** (acha Red Dead 2 ruim porque é lento) | A carreira inteira |
+| **Geração Tik Tok** (acha Red Dead 2 lento) | A carreira inteira |
 | **Geração Zap-Zap** | Uma temporada |
 | **Geração Orkut** (padrão) | Meia temporada |
 | **Geração Locadora** | Um mês |
-| **Geração Radinho de Pilha** | Um jogo |
+| **Geração Radinho de Pilha** | Jogo a jogo |
 
-No Tik Tok o jogo decide tudo por você, até a hora de parar. Não tem volta, por isso ele pede um segundo clique.
-
-### Assistindo aos jogos
-
-No Radinho de Pilha dá pra ver a partida, com os jogadores se mexendo no campo e o relógio indo de 0 a 90:
-
-- **Padrão:** 5 minutos, 2min30 cada tempo.
-- **Rápido:** 3 minutos, 1min30 cada tempo.
-- **Sem assistir:** só o resultado.
-
-Dá pra pausar, trocar o ritmo ou pular pro fim. Jogo da seleção também entra, desde que você esteja em boa fase pra ser convocado. Só supercopas, Intercontinental e Mundial de Clubes ainda não dá pra assistir; eles aparecem direto no resumo da temporada.
-
-## Dívida e agiota
-
-Dá pra ficar devendo. Se um esquema dá errado e o saldo não cobre, vão os bens e o resto vira dívida com o banco, a 15% ao ano.
-
-Com o nome sujo, aparece um agiota emprestando a 30% por semestre. Ele cobra, depois ameaça e depois dá o último prazo. Dá pra pagar, vender o que tem, entregar um jogo ou ir na polícia. Se der ruim, você apanha, perde alguém da família ou morre, e aí a carreira acaba ali.
+No **Radinho de Pilha** dá pra assistir à partida com os jogadores se mexendo no campo e o relógio correndo de 0' a 90' (5 min no padrão, 3 min no rápido, ou só o resultado direto). Também entra jogo de seleção quando você é convocado. Supercopas, Intercontinental e Mundial de Clubes ainda são simulados direto no fechamento da temporada.
 
 ## Salvamento
 
-A carreira fica no `localStorage` do navegador. Pode fechar no meio de uma partida: quando voltar, ela está pausada no mesmo minuto e com o mesmo placar.
+Tudo fica no `localStorage` do navegador. Se fechar no meio de um jogo ao vivo, ele volta pausado no mesmo minuto e placar. Como é salvo localmente, limpar os dados do site ou usar aba anônima apaga o save.
 
-Ela não passa de um navegador pra outro. Se você limpar os dados do site ou jogar em aba anônima, perde tudo.
+## Como rodar
 
-## Rodando no computador
+Só baixar o repositório e abrir o `index.html` no navegador.
 
-Baixe o projeto e abra o `index.html`. É só isso.
-
-Pra testar no celular pela rede local, suba um servidor simples:
+Se quiser abrir no celular pela mesma rede Wi-Fi:
 
 ```bash
 python -m http.server 8000
 ```
 
-## GitHub Pages
+Pra subir no **GitHub Pages**, basta ir em **Settings > Pages**, escolher a branch `main` e a pasta `/ (root)`.
 
-Em **Settings > Pages**, escolha **Deploy from a branch**, a branch `main` e a pasta `/ (root)`. O `index.html` precisa continuar na raiz.
+## Estrutura
 
-## Pastas
-
-```
+```text
 index.html
-css/         estilos, separados por tela
-js/dados/    clubes, eventos, finanças e caminhos das imagens
+css/         estilos separados por tela
+js/dados/    clubes, jogadores reais, eventos, finanças e mapas de imagens
 js/i18n/     traduções e moedas
-js/motor/    regras do jogo
-js/ui/       telas, campo animado e pôster
+js/motor/    regras, simulação, mercado, seleção e agenda
+js/ui/       telas, campo ao vivo e pôster de resumo
 imagens/     escudos, bandeiras e taças
-img/         ícone da aba do navegador
-fontes/      fontes usadas no jogo e a licença delas
+img/         logo / favicon do jogo
+fontes/      fontes locais e licença
 ```
 
-Os scripts carregam na ordem em que estão no `index.html`, com o `js/iniciar.js` por último. Arquivo novo precisa entrar lá. Nenhum arquivo de `js/` ou `css/` passa de 500 linhas.
+Os scripts são carregados na ordem do `index.html`, sempre com `js/iniciar.js` por último. Qualquer arquivo novo precisa ser adicionado lá, e todos os arquivos de `js/` e `css/` ficam abaixo de 500 linhas.
 
 ---
 
-Projeto de fã, sem ligação com clubes, ligas ou federações. As histórias são inventadas.
+Projeto feito por fã, sem vínculo oficial com clubes, ligas ou federações.

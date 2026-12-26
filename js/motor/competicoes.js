@@ -8,10 +8,42 @@ function simularLiga(times, jogos) {
 }
 
 const RIVAIS_ESTADUAL_EXTRA = {
-  MT: ['Mixto', 'Luverdense', 'Operário-VG'],
-  PB: ['Treze', 'Campinense', 'Sousa'],
-  SE: ['Sergipe', 'Itabaiana', 'Lagarto']
+  BA: ['Juazeirense|57|#f5c400|#0c7a3d', 'Jacuipense|57|#7a1230|#ffffff', 'Atlético de Alagoinhas|56|#111111|#ffffff', 'Bahia de Feira|56|#0b4fc2|#ffffff'],
+  PE: ['Retrô|59|#0b2350|#f5c400', 'Central|56|#111111|#ffffff', 'Salgueiro|55|#0c7a3d|#ffffff'],
+  CE: ['Ferroviário|57|#d3142a|#111111', 'Atlético-CE|55|#1553b5|#d3142a', 'Iguatu|55|#0b4fc2|#ffffff'],
+  GO: ['Aparecidense|58|#0b4fc2|#f5c400', 'Anápolis|57|#d3142a|#ffffff', 'CRAC|56|#6cb8e6|#ffffff'],
+  PA: ['Tuna Luso|57|#0c7a3d|#ffffff', 'Águia de Marabá|57|#0b4fc2|#d3142a', 'Castanhal|55|#f5c400|#111111'],
+  MT: ['Mixto|57|#111111|#ffffff', 'Luverdense|57|#0c7a3d|#ffffff', 'Operário-VG|56|#0c7a3d|#d3142a'],
+  AL: ['CSA|59|#0b4fc2|#ffffff', 'CSE|55|#d3142a|#0c7a3d', 'Murici|55|#0c7a3d|#ffffff'],
+  PB: ['Treze|57|#111111|#ffffff', 'Campinense|57|#d3142a|#111111', 'Sousa|57|#0c7a3d|#ffffff'],
+  SE: ['Sergipe|57|#d3142a|#ffffff', 'Itabaiana|58|#0b4fc2|#d3142a', 'Lagarto|56|#0c7a3d|#ffffff']
 };
+
+const CLUBES_ESTADUAL_EXTRA_MAP = (() => {
+  const map = {};
+  for (const [uf, lista] of Object.entries(RIVAIS_ESTADUAL_EXTRA)) {
+    lista.forEach((txt, i) => {
+      const [nome, f, c1, c2] = txt.split('|');
+      const obj = { id: `est_${uf}_${i}`, nome, f: +f, c1, c2, uf, pais: 'BRA' };
+      map[obj.id] = obj;
+      map[nome] = obj;
+    });
+  }
+  return map;
+})();
+
+const clubeExtraEstadual = idOuNome => CLUBES_ESTADUAL_EXTRA_MAP[idOuNome] || null;
+const temEstadualPara = c => !!(c && c.pais === 'BRA' && ESTADUAIS[c.uf] && !(c.div === 3 && c.uf === 'ES'));
+
+function montarTimesEstadual(uf) {
+  const reais = Object.values(E.clubes).filter(x => x.pais === 'BRA' && x.uf === uf)
+    .map(x => ({ id: x.id, nome: x.nome, fs: x.fs, c1: x.c1, c2: x.c2 }));
+  const extras = (RIVAIS_ESTADUAL_EXTRA[uf] || []).map((txt, i) => {
+    const [nome, f, c1, c2] = txt.split('|');
+    return { id: `est_${uf}_${i}`, nome, fs: +f + normal(0, 1.5), c1, c2 };
+  });
+  return [...reais, ...extras];
+}
 
 function mataMata(times, desvio = 5.5) {
   let n = 1; while (n * 2 <= times.length) n *= 2;
