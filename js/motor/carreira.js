@@ -62,6 +62,7 @@ function sortearDecisoes() {
 
   if (ids.includes('piramide')) gerarColegaPiramide();
   if (ids.includes('mala')) E.malaNome = typeof sortearColegaReal === 'function' ? sortearColegaReal(meuClube(), E.ano) : null;
+  if (ids.includes('salario-atrasado') && typeof prepararAtrasoSalario === 'function') prepararAtrasoSalario();
 
   E.decisoes = ids; E.totalDecisoes = ids.length; E.resposta = null;
   E.vistos = [...E.vistos, ...ids].slice(-60); E.fase = 'decisao';
@@ -173,10 +174,13 @@ function decidir(i) {
     const motivo = typeof ef.saidaForcada === 'string' ? ef.saidaForcada : 'piramide';
     E.saidaForcada = { motivo, colega: motivo === 'piramide' ? (E.piramide?.nome || null) : null, clube: E.clube, ano: E.ano };
   }
+  let extraTxt = '';
+  if (ef.atrasoAcao && typeof aplicarAtrasoSalario === 'function') extraTxt = aplicarAtrasoSalario(ef.atrasoAcao);
+  if (ef.condenaClube && typeof aplicarCondenacaoClube === 'function') extraTxt = aplicarCondenacaoClube(ef.condenaClube === 'juiz');
   const deltaDinheiro = perdaInfo
     ? -Math.round(perdaInfo.totalPerdido != null ? perdaInfo.totalPerdido : perdaInfo.totalPago) - contaExtra
     : Math.round(j.fortuna - dinheiro);
-  E.resposta = { t: evAtual.t, escolha: op.t, txt: preencherColega(res.r), saidaForcada: !!ef.saidaForcada, dinheiro: deltaDinheiro, ovr: +(j.ovr - forca).toFixed(1), fora: ef.fora || 0,
+  E.resposta = { t: evAtual.t, escolha: op.t, txt: extraTxt || preencherColega(res.r), saidaForcada: !!ef.saidaForcada, dinheiro: deltaDinheiro, ovr: +(j.ovr - forca).toFixed(1), fora: ef.fora || 0,
     perdeTudo: !!ef.perdeTudo, fimCarreira, devendo: dividaBanco(),
     rep: Object.fromEntries(['vest', 'tec', 'mid'].map(k => [k, Math.round(E.rep[k] - antes[k])])) };
   if (fimCarreira) E.decisoes = [];

@@ -63,6 +63,7 @@ function cardIdolatriaLateral(c) {
       </div>
     </div>
     ${desObj ? `<div class="desafio-ativo-box ${desGanho ? 'ok' : ''}"><span>${desGanho ? '🏅 Desafio concluído:' : '🎯 Desafio ativo:'}</span><b>${esc(desObj.nome)}</b></div>` : ''}
+    ${E.atrasoSalario && E.atrasoSalario.clube === c.nome && E.atrasoSalario.mesesRestantes > 0 ? `<div class="desafio-ativo-box"><span>💸 Salário atrasado (${E.atrasoSalario.mesesRestantes} ${E.atrasoSalario.mesesRestantes === 1 ? 'mês' : 'meses'}):</span><b>${E.atrasoSalario.jogando ? 'Jogando sem receber' : 'Em greve (fora de campo)'}</b></div>` : ''}
   </section>`;
 }
 

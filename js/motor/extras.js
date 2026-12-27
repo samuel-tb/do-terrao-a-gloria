@@ -9,6 +9,8 @@ function garantirExtras(e = E) {
   if (typeof e.esquemasAceitos !== 'number') e.esquemasAceitos = 0;
   if (!('leiDoExPendente' in e)) e.leiDoExPendente = null;
   if (!('desafio' in e)) e.desafio = null;
+  if (!('atrasoSalario' in e)) e.atrasoSalario = null;
+  if (!Array.isArray(e.escandalosClube)) e.escandalosClube = [];
   if (e.j && !ESTILOS_JOGO[e.j.estilo]) e.j.estilo = 'equilibrado';
 }
 
@@ -161,6 +163,15 @@ function gerarFeedReacoes(reg) {
   if (reg.escandalo) {
     add('Plantão Esportivo', '@plantaoesp', `URGENTE: ${nome} citado em investigação! Bastidores em polvorosa e patrocinadores já repensando contrato.`, 28000 + Math.floor(rnd() * 60000));
   }
+  const escClube = (E.escandalosClube || []).find(x => x.ano === reg.ano);
+  if (escClube) {
+    add('Tribunal da Bola', '@tribunaldabola', escClube.comprouJuiz
+      ? `INACREDITÁVEL! Processo contra o ${escClube.clube} foi arquivado de forma suspeita. Torcedores rivais falam em "juiz comprado" no tapetão!`
+      : `BOMBA! ${escClube.clube} condenado por corrupção: ${escClube.cassados.length ? `perdeu ${escClube.cassados.join(', ')}!` : 'sofreu punição pesada e perdeu pontos/prestígio!'}`, 35000 + Math.floor(rnd() * 75000));
+  }
+  if (E.atrasoSalario && E.atrasoSalario.clube === cl && E.atrasoSalario.mesesRestantes > 0) {
+    add('Bastidores FC', '@bastidoresfc', `Crise no ${cl}: salários atrasados há meses e o elenco dividido entre jogar no amor ou fazer greve.`, 2900 + Math.floor(rnd() * 8000));
+  }
   if (!ehGoleiro() && reg.t?.gols >= 25) {
     add('Estatística Pura', '@futdados', `${reg.t.gols} gols de ${nome} na temporada pelo ${cl}. Números de videogame.`, 9500 + Math.floor(rnd() * 25000));
   } else if (reg.nota >= 7.5) {
@@ -206,6 +217,91 @@ function avaliarDesafiosCarreira(fimDeCarreira = false) {
     if (salvarDesafioConcluido(id, { jogador: E.j.nome, ano: E.ano })) novos.push(id);
   }
   return novos;
+}
+
+// ---------- 9. ATRASO DE SALÁRIO & INVESTIGAÇÃO DO CLUBE ----------
+function prepararAtrasoSalario() {
+  garantirExtras();
+  const c = meuClube();
+  const pequeno = c.f < 62 || c.div >= 2;
+  const medio = c.f <= 73 || c.div === 1;
+  // Times menores podem atrasar de 3 meses até 2 anos (24 meses); maiores geralmente 2 a 5 meses
+  const meses = pequeno
+    ? sorteia([3, 4, 6, 8, 12, 18, 24])
+    : medio ? sorteia([2, 3, 4, 6, 12]) : sorteia([2, 3, 4]);
+  const valorTotal = Math.round(E.contrato.sal * meses);
+  const textoPrazo = meses >= 12
+    ? (meses === 12 ? '1 ano inteiro' : meses === 24 ? '2 anos inteiros' : `${meses} meses`)
+    : `${meses} meses`;
+  E.atrasoEvento = { clube: c.nome, meses, valorTotal, textoPrazo };
+}
+
+function aplicarAtrasoSalario(acao) {
+  garantirExtras();
+  const ev = E.atrasoEvento;
+  const c = meuClube();
+  if (!ev || !c) return '';
+  if (acao === 'jogar') {
+    E.atrasoSalario = { clube: c.nome, mesesRestantes: ev.meses, mesesOriginais: ev.meses, jogando: true };
+    bonusFidelidadeIdolatria(c.nome);
+    return `Você topou entrar em campo mesmo sem receber pelos próximos ${ev.textoPrazo}. A torcida e o vestiário te abraçaram como líder.`;
+  }
+  if (acao === 'greve') {
+    const fracaoFora = limitar(ev.meses / 10, 0.25, 0.85);
+    E.mod.fora = Math.max(E.mod.fora || 0, fracaoFora);
+    const cedeu = rnd() < 0.35;
+    if (cedeu) {
+      E.atrasoSalario = null;
+      return `Você se recusou a jogar sem salário. Pressionada pela greve, a diretoria arrumou um empréstimo de emergência e quitou tudo, mas o técnico ficou pistola com você.`;
+    }
+    E.atrasoSalario = { clube: c.nome, mesesRestantes: Math.max(2, Math.round(ev.meses * 0.7)), mesesOriginais: ev.meses, jogando: false };
+    return `Você cruzou os braços e ficou fora de campo durante o calote (${ev.textoPrazo}). O clima no CT azedou de vez.`;
+  }
+  // justiça
+  const acordo = Math.round(ev.valorTotal * (0.55 + rnd() * 0.35));
+  E.j.fortuna += acordo;
+  E.atrasoSalario = null;
+  return `Você acionou a Justiça do Trabalho, recebeu parte dos atrasados em acordo e forçou a saída na próxima janela.`;
+}
+
+function descontarAtrasoNoSalario(salBase, meses) {
+  const atr = E?.atrasoSalario;
+  const c = meuClube();
+  if (!atr || !c || atr.clube !== c.nome || atr.mesesRestantes <= 0) return { desconto: 0, mesesSemPagar: 0 };
+  const mesesSemPagar = Math.min(meses, atr.mesesRestantes);
+  atr.mesesRestantes = Math.max(0, atr.mesesRestantes - mesesSemPagar);
+  if (atr.mesesRestantes === 0) E.atrasoSalario = null;
+  return { desconto: Math.round(salBase * mesesSemPagar), mesesSemPagar };
+}
+
+function aplicarCondenacaoClube(comprouJuiz = false) {
+  garantirExtras();
+  const c = meuClube();
+  if (!c) return '';
+  if (comprouJuiz) {
+    E.escandalosClube.push({ ano: E.ano, clube: c.nome, comprouJuiz: true, cassados: [] });
+    return `Nos bastidores, a diretoria do ${c.nome} gastou pesado com advogados e "amigos" no tribunal. O juiz arquivou o processo e nenhum título foi perdido.`;
+  }
+  // Condenação real: cassa de 1 a 3 títulos anteriores do clube (incluindo os seus!)
+  const qtd = 1 + Math.floor(rnd() * 3);
+  const doClube = E.titulos.filter(t => !t.ind && t.onde === c.nome);
+  const removidos = doClube.slice(-qtd);
+  const nomesCassados = removidos.map(t => `${t.nome} (${t.ano})`);
+  if (removidos.length) {
+    const setRem = new Set(removidos);
+    E.titulos = E.titulos.filter(t => !setRem.has(t));
+  }
+  if (Array.isArray(c.titulosRecentes) && c.titulosRecentes.length) {
+    const extra = c.titulosRecentes.splice(0, Math.min(qtd, c.titulosRecentes.length));
+    if (!nomesCassados.length) extra.forEach(t => nomesCassados.push(`${t.nome} (${t.ano})`));
+  }
+  c.f = limitar(c.f - 4.2, 48, 91);
+  c.base = limitar(c.base - 2.5, 48, 88);
+  c.rep = Math.round(limitar((c.rep ?? 60) - 16, 15, 99));
+  E.escandalosClube.push({ ano: E.ano, clube: c.nome, comprouJuiz: false, cassados: nomesCassados });
+  return nomesCassados.length
+    ? `Condenação confirmada! O tribunal cassou ${nomesCassados.join(', ')} do ${c.nome} e aplicou punição pesada ao clube.`
+    : `Condenação confirmada! O ${c.nome} foi multado, perdeu prestígio e sofreu queda forte de força no elenco.`;
 }
 
 // ---------- 8. EXPORTAR / IMPORTAR SAVE ----------

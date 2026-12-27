@@ -318,13 +318,15 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
     : (E.parcial && E.parcial.transferido && E.parcial.salSem1 != null
       ? Math.round((E.parcial.salSem1 + E.contrato.sal) / 2)
       : E.contrato.sal);
-  const salario = Math.round(salBase * meses);
+  const atraso = typeof descontarAtrasoNoSalario === 'function' ? descontarAtrasoNoSalario(salBase, meses) : { desconto: 0, mesesSemPagar: 0 };
+  const salario = Math.max(0, Math.round(salBase * meses) - atraso.desconto);
   const publicidade = Math.round(salBase * meses * (E.rep.mid / 100) ** 2 * 0.6 * (1 + efFin.pub));
   const premios = Math.round(soma(E.titulos.slice(titulosAntes), () => salBase * 0.5));
 
   let rendimentos = 0, prejuizos = 0;
   const detalhesNegocios = [], alertas = [...(fin.alertasPendentes || [])];
   fin.alertasPendentes = [];
+  if (atraso.mesesSemPagar > 0) alertas.push(`Salário atrasado: o clube deixou de pagar ${atraso.mesesSemPagar} ${atraso.mesesSemPagar === 1 ? 'mês' : 'meses'} neste ano.`);
 
   for (const item of CATALOGO_FINANCAS) {
     if (item.cat !== 'negocios') continue;

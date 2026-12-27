@@ -149,5 +149,45 @@ EVENTOS.push(
       { p: 0.72, ef: { ovrPara: 99, ovrTravado99: true, forma: 0.35, remedioUsado: true }, r: 'A resposta do seu organismo superou todas as projeções do laboratório. Em poucas semanas você atingiu potência física, fôlego inesgotável e precisão cirúrgica em cada lance — seu nível saltou direto para o teto máximo (OVR 99).' },
       { p: 0.28, ef: { remedioUsado: true, fimCarreira: 'remedio_fatal', falecido: true }, r: 'Poucos dias após iniciar o protocolo, você passou mal durante o treino e sofreu uma parada cardíaca súbita. A equipe médica tentou reanimá-lo imediatamente, mas você não resistiu. O futebol mundial se despede em luto.' }
     ] },
-    { t: 'Recusar e seguir a preparação convencional', tags: ['fisico'], ef: { forma: 0.06, tec: 3 }, r: 'Você agradeceu e preferiu confiar apenas na rotina tradicional de treinos, fisioterapia e recuperação.' }] }
+    { t: 'Recusar e seguir a preparação convencional', tags: ['fisico'], ef: { forma: 0.06, tec: 3 }, r: 'Você agradeceu e preferiu confiar apenas na rotina tradicional de treinos, fisioterapia e recuperação.' }] },
+
+  { id: 'salario-atrasado', cat: 'Bastidores',
+    get peso() { const c = meuClube(); return !c ? 0.5 : (c.f < 62 || c.div >= 2) ? 2.2 : (c.f <= 73 || c.div === 1) ? 0.85 : 0.18; },
+    se: () => !E.atrasoSalario && !E.dono,
+    quem: 'Diretoria em crise',
+    t: 'Salários atrasados no clube',
+    get d() {
+      const ev = E.atrasoEvento, cl = meuClube()?.nome || 'O clube';
+      const prazo = ev?.textoPrazo || 'alguns meses';
+      return `${cl} entrou em crise financeira pesada e avisou no vestiário que vai atrasar os salários pelos próximos ${prazo}. Metade do elenco ameaça cruzar os braços. O que você faz?`;
+    },
+    op: [
+      { t: 'Jogar mesmo sem receber', ef: { atrasoAcao: 'jogar', vest: 12, tec: 10, mid: 6, forma: -0.08 }, r: 'Você seguiu em campo mesmo sem ver a cor do salário.' },
+      { t: 'Não jogar até pagarem (greve)', ef: { atrasoAcao: 'greve', vest: -6, tec: -14, mid: -4 }, r: 'Você se recusou a entrar em campo durante o atraso.' },
+      { t: 'Entrar na Justiça e pedir rescisão', ef: { atrasoAcao: 'justica', querSair: true, saidaForcada: 'salario', mid: 2, tec: -12 }, r: 'Você acionou a Justiça do Trabalho pra cobrar os atrasados e sair do clube.' }
+    ] },
+
+  { id: 'investigacao-clube', cat: 'Corrupção',
+    get peso() { const c = meuClube(); return (c && (c.f >= 78 || E.titulos.some(t => !t.ind && t.onde === c.nome))) ? 0.75 : 0.4; },
+    se: () => jaJogou() && (meuClube().f >= 70 || E.titulos.some(t => !t.ind && t.onde === meuClube().nome)),
+    quem: 'Tribunal & Imprensa',
+    t: 'Clube investigado por corrupção',
+    get d() {
+      const cl = meuClube()?.nome || 'Seu clube';
+      return `O Ministério Público e a federação abriram investigação contra o ${cl} por fraude contábil e pagamentos suspeitos ligados à arbitragem em temporadas anteriores. O clube corre risco real de perder títulos já conquistados — a menos que a diretoria consiga "resolver" nos bastidores.`;
+    },
+    op: [
+      { t: 'Ficar quieto e esperar o julgamento', sorte: [
+        { p: 0.70, ef: { condenaClube: 'culpado', mid: -4, forma: -0.08 }, r: 'O tribunal condenou o clube e cassou títulos anteriores.' },
+        { p: 0.30, ef: { condenaClube: 'juiz', mid: -2 }, r: 'O clube comprou o juiz nos bastidores e o processo foi arquivado.' }
+      ] },
+      { t: 'Defender a diretoria publicamente', sorte: [
+        { p: 0.55, ef: { condenaClube: 'culpado', mid: -14, vest: 4, tec: 6 }, r: 'Mesmo com a sua defesa, o tribunal condenou o clube e cassou títulos anteriores.' },
+        { p: 0.45, ef: { condenaClube: 'juiz', vest: 8, tec: 8, mid: -6 }, r: 'Nos bastidores a diretoria "resolveu" com o juiz e salvou todos os títulos.' }
+      ] },
+      { t: 'Pular fora do barco (pedir saída)', sorte: [
+        { p: 0.65, ef: { condenaClube: 'culpado', querSair: true, mid: 6, vest: -6 }, r: 'Você pediu saída antes da bomba explodir. O clube foi condenado e perdeu títulos anteriores.' },
+        { p: 0.35, ef: { condenaClube: 'juiz', querSair: true, tec: -14, vest: -10 }, r: 'O clube comprou o juiz, escapou ileso e a diretoria ficou furiosa porque você tentou abandonar o barco.' }
+      ] }
+    ] }
 );
