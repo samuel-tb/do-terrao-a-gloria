@@ -47,6 +47,7 @@ function abaCarreira() {
       </table>
     </div>
     ${_resLegenda()}
+    ${typeof blocoRivalidadesCarreira === 'function' ? blocoRivalidadesCarreira() : ''}
   </section>`;
 }
 
@@ -192,6 +193,7 @@ function telaFim() {
       </div>
 
       ${clubes.length ? `<div class="bloco-sub"><h3>${esc(_resTr('fim.clubesDefendidos', 'Clubes defendidos'))}</h3><div class="clubes-carreira">${clubes.map(nome => `<span class="clube-pill">${escudoInline(nome)}<b>${esc(nome)}</b></span>`).join('')}</div></div>` : ''}
+      ${typeof blocoHonrariasFim === 'function' ? blocoHonrariasFim() : ''}
 
       ${blocoHistoricoBolaDeOuro()}
 

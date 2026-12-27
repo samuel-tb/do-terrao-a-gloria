@@ -206,6 +206,9 @@ function pedirSaidaMeio() {
 
 function aceitar(o) {
   const emMeio = E.fase === 'meio';
+  const clubeAntes = E.clube ? clube(E.clube)?.nome : null;
+  if (o.tipo === 'renovacao' && clubeAntes && typeof bonusFidelidadeIdolatria === 'function') bonusFidelidadeIdolatria(clubeAntes);
+  if ((o.tipo === 'transferencia' || o.tipo === 'emprestimo') && clubeAntes && o.clube !== E.clube && typeof registrarExClube === 'function') registrarExClube(clubeAntes);
   if (emMeio) {
     E.ultimoClube = E.clube;
     if (o.tipo === 'emprestimo') {

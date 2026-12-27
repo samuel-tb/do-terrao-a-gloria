@@ -162,6 +162,10 @@ function aplicarPartida(ag, r) {
   }
   if (r.ausente) { ag.ausencias++; ag.fora = Math.max(0, ag.fora - 1); }
 
+  if (!daSelecao) {
+    if (typeof registrarConfrontoRival === 'function') registrarConfrontoRival(jogo.adv.nome, r.gp, r.gc, r.jogou ? r.gols : 0, r.jogou ? r.ass : 0);
+    if (r.leiDoEx && r.jogou && r.gols > 0) E.leiDoExPendente = { clube: jogo.adv.nome, gols: r.gols };
+  }
   if (daSelecao) aplicarPartidaSelecao(ag, jogo, r);
   else if (r.k === 'liga') rodarLiga(ag.lg, jogo.rodada + 1, { id, rodada: jogo.rodada, gp: r.gp, gc: r.gc });
   else if (jogo.decide !== undefined && r.rot.perna !== undefined) {

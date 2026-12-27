@@ -63,8 +63,10 @@ function telaAgenda() {
     ${ag.fora ? `<p class="dica">${esc(_vel('voltaEm', { n: ag.fora }))}</p>` : ''}
 
     ${avisoSelecao(ag, jogo)}
+    ${typeof bannerLeiDoEx === 'function' ? bannerLeiDoEx() : ''}
     <div class="confronto">
       <p>${trofeuInline(jogo.nome)} <b>${esc(_tempComp(jogo.nome))}</b> · ${esc(rotuloRodada(jogo.rot))}</p>
+      ${typeof tagConfrontoExtra === 'function' ? tagConfrontoExtra(jogo) : ''}
       <div class="confronto-times">${lado(casa)}<span>×</span>${lado(fora)}</div>
     </div>
     ${controlesAgenda(vel, jogo)}

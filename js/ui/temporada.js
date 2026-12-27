@@ -109,6 +109,8 @@ function lateral(pat = resumoPatrimonial()) {
         ${dado(_tempTr('hub.nivelClube', 'Nível do clube'), _tempOvrBadge(c.f))}
       </dl>
     </section>
+    ${typeof cardIdolatriaLateral === 'function' ? cardIdolatriaLateral(c) : ''}
+    ${typeof cardSaveLateral === 'function' ? cardSaveLateral() : ''}
   </aside>`;
 }
 

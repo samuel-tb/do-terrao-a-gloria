@@ -138,7 +138,11 @@ function simularPrimeiraMetade() {
     E.parcial = null;
     E.metade = 1;
     E.hist.push(reg);
-    E.fase = 'resultado';
+    if (typeof registrarIdolatriaTemporada === 'function') registrarIdolatriaTemporada(reg, c);
+  if (typeof gerarFeedReacoes === 'function') reg.feed = gerarFeedReacoes(reg);
+  if (typeof avaliarDesafiosCarreira === 'function') reg.novosDesafios = avaliarDesafiosCarreira(!!encerradoPor);
+  if (encerradoPor && typeof finalizarIdolatriaCarreira === 'function') finalizarIdolatriaCarreira();
+  E.fase = 'resultado';
     salvarEstado();
     return reg;
   }
@@ -450,7 +454,8 @@ function simularSegundaMetade() {
 
   if (encerradoPor) {
     reg.ovr = ovr();
-    reg.mov = moverDivisoes(tabelas, c.id, titulosClubesAno);
+    const resDiv = moverDivisoes(tabelas, c.id, titulosClubesAno);
+    reg.mov = resDiv.mov;
     E.parcial = null;
     E.metade = 1;
     E.hist.push(reg);
@@ -460,7 +465,12 @@ function simularSegundaMetade() {
     const jogouAno = parcial ? (parcial.jogouSem1 + p * disponivel) / 2 : p * disponivel;
     evoluir(jogouAno, nota);
     reg.ovr = ovr();
-    reg.mov = moverDivisoes(tabelas, c.id, titulosClubesAno);
+    const vagasConti = PAISES[c.pais].vagas.reduce((a, b) => a + b, 0);
+    const resDiv = moverDivisoes(tabelas, c.id, titulosClubesAno, {
+      jogouAno, nota, titulosColetivos: reg.titulos.filter(x => !x.ind).length, vagaConti: c.div === 0 && pos <= vagasConti
+    });
+    reg.mov = resDiv.mov;
+    if (resDiv.evolucaoClube?.delta >= 1) reg.evolucaoClube = resDiv.evolucaoClube;
     definirVagasContinentais(tabelas);
     // campeões da copa e do continente garantem vaga no torneio principal
     if (copa.campeao === c.id || venceuA) E.conti[c.id] = 'A';
@@ -471,6 +481,10 @@ function simularSegundaMetade() {
     E.hist.push(reg);
     fecharAno(reg);
   }
+  if (typeof registrarIdolatriaTemporada === 'function') registrarIdolatriaTemporada(reg, c);
+  if (typeof gerarFeedReacoes === 'function') reg.feed = gerarFeedReacoes(reg);
+  if (typeof avaliarDesafiosCarreira === 'function') reg.novosDesafios = avaliarDesafiosCarreira(!!encerradoPor);
+  if (encerradoPor && typeof finalizarIdolatriaCarreira === 'function') finalizarIdolatriaCarreira();
   E.fase = 'resultado';
   salvarEstado();
   return reg;

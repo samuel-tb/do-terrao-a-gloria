@@ -215,7 +215,7 @@ function painelResultado(h) {
   const blocoBdo = blocoBolaDeOuroTemporada(h);
   const posBdoLegado = _resPosBolaDeOuro(h);
   const mostrarNotaBdoLegado = !blocoBdo && !!posBdoLegado;
-  const temNotas = !!(h.lesao || h.sel?.convocado || h.sel?.base || mostrarNotaBdoLegado || h.voltou);
+  const temNotas = !!(h.lesao || h.sel?.convocado || h.sel?.base || mostrarNotaBdoLegado || h.voltou || h.evolucaoClube);
 
   const escandaloHtml = h.escandalo ? (() => {
     const partes = [
@@ -287,6 +287,7 @@ function painelResultado(h) {
     ${_resLegenda()}
 
     ${blocoFinancasTemporada(h.financas)}
+    ${typeof blocoFeedSocial === 'function' ? blocoFeedSocial(h.feed) : ''}
 
     ${temNotas ? `<ul class="notas-cards">
       ${h.lesao ? `<li class="nota-item nota-alerta">${esc(h.lesao)}</li>` : ''}
@@ -299,6 +300,9 @@ function painelResultado(h) {
         : h.sel?.base ? `<li class="nota-item">${_resBandeiraSelecao(selJog)} <b>${esc(selNome)}</b> · ${esc(_resTr('resultado.convocadoBase', 'Convocado para a seleção de base'))}</li>` : ''}
       ${mostrarNotaBdoLegado ? `<li class="nota-item nota-ouro">${esc(_resTr('resultados.bolaDeOuroSuaColocacao', 'Sua colocação na Bola de Ouro: {pos}º lugar', { pos: posBdoLegado }))}</li>` : ''}
       ${h.voltou ? `<li class="nota-item">${esc(_resTr('resultado.fimEmprestimo', 'Fim do empréstimo: você retornou a {clube}', { clube: h.voltou }))}</li>` : ''}
+      ${h.evolucaoClube ? `<li class="nota-item nota-ouro">${escudoInline(h.clube)} <b>${esc(h.clube)}</b> · ${esc(h.evolucaoClube.anos >= 2
+        ? `Projeto em alta (${h.evolucaoClube.anos} temporadas): o clube se reforçou ao seu redor e subiu de força (${h.evolucaoClube.antes} → ${h.evolucaoClube.depois}).`
+        : `Elenco reforçado: sua campanha impulsionou o clube para um novo patamar de força (${h.evolucaoClube.antes} → ${h.evolucaoClube.depois}).`)}</li>` : ''}
     </ul>` : ''}
 
     <details class="sanfona">

@@ -15,7 +15,11 @@ const placarRapido = (fsCasa, fsFora) => [poisson(golsEsperados(fsCasa - fsFora 
 
 // quanto o time melhora (ou piora) com você em campo
 function impactoEmCampo(c = meuClube(), j = E.j) {
-  return ehSuper99(j) ? limitar(6.8 + Math.max(0, (99 - c.f) * 0.38), 6.8, 13.5) : limitar((j.ovr - c.f) * 0.28, -1.2, 4);
+  const catimba = j.estilo === 'catimbeiro' ? 0.9 : 0;
+  if (ehSuper99(j)) return limitar(6.8 + Math.max(0, (99 - c.f) * 0.38), 6.8, 13.5);
+  const dif = j.ovr - c.f;
+  if (dif <= 0) return limitar(dif * 0.22 + catimba, -1.2, 1.2);
+  return limitar((dif <= 12 ? dif * 0.3 : 3.6 + (dif - 12) * 0.16) + catimba, 0, 7.2);
 }
 
 function notaDaPartida(l, nivel, gp, gc, efFin) {
@@ -79,9 +83,13 @@ function prepararPartida(ag, jogo, comLances = false) {
   const j = E.j, c = jogo.time || meuClube(), efFin = efeitosFinanceiros(), p = jogo.time ? jogo.prob : chanceDeJogar(c);
   const ausente = ag.fora > 0 ? ag.foraMotivo : null;
   const nivel = jogo.nivel + (jogo.adv.fs - jogo.nivel) * 0.5;
-  const l = jogarCompeticao({ j, c, p, disponivel: ausente ? 0 : 1, efFin }, jogo.nome, 1, nivel, '', BONUS_ESCALACAO[jogo.k] || 0);
+  const l = jogarCompeticao({ j, c, p, disponivel: ausente ? 0 : 1, efFin }, jogo.nome, 1, nivel, jogo.rot?.fase || '', BONUS_ESCALACAO[jogo.k] || 0);
   const jogou = l.jogos > 0, gol = ehGoleiro();
-  const dif = c.fs + (jogou ? impactoEmCampo(c, j) : 0) - jogo.adv.fs + (jogo.neutro ? 0 : jogo.casa ? 1.5 : -1.5);
+  const leiDoEx = !jogo.time && typeof ehExClube === 'function' && ehExClube(jogo.adv.nome);
+  const rivSt = !jogo.time && typeof statusRivalidade === 'function' ? statusRivalidade(jogo.adv.nome) : null;
+  if (jogou && !gol && leiDoEx && rnd() < 0.22) l.gols++;
+  if (jogou && !gol && j.estilo === 'falta' && rnd() < 0.12) l.gols++;
+  const dif = c.fs + (jogou ? impactoEmCampo(c, j) : 0) + (rivSt?.tipo === 'carrasco' ? 0.6 : rivSt?.tipo === 'fregues' ? -0.5 : 0) - jogo.adv.fs + (jogo.neutro ? 0 : jogo.casa ? 1.5 : -1.5);
 
   const doTime = Math.max(0.15, golsEsperados(dif) - (jogou ? POSICOES[j.pos].g : 0));
   const outros = Math.max(l.ass, poisson(doTime));
@@ -91,7 +99,7 @@ function prepararPartida(ag, jogo, comLances = false) {
 
   const r = {
     k: jogo.k, nome: jogo.nome, rot: jogo.rot, adv: { id: jogo.adv.id, nome: jogo.adv.nome }, casa: jogo.casa, mes: jogo.mes,
-    gp, gc, jogou, ausente, entrou: 0, nota: 0, pen: null,
+    gp, gc, jogou, ausente, entrou: 0, nota: 0, pen: null, leiDoEx, rivalidade: rivSt?.tipo || null,
     gols: l.gols, ass: l.ass, des: l.des, def: l.def, sg: l.sg, sofridos: l.sofridos
   };
   if (jogo.time) { r.time = { id: c.id, nome: c.nome }; r.neutro = !!jogo.neutro; }

@@ -244,6 +244,17 @@ function coletarDadosResumoImagem() {
   const repVest = NIVEIS.vest[Math.min(4, Math.floor((E.rep?.vest || 0) / 20))];
   const repMid = NIVEIS.mid[Math.min(4, Math.floor((E.rep?.mid || 0) / 20))];
 
+  // Inclui camisas aposentadas nos marcos do pôster
+  if (typeof camisasAposentadas === 'function') {
+    const camisas = camisasAposentadas();
+    if (camisas.length) {
+      l.marcos = [
+        ...camisas.map(x => ({ ano: anoFim, nome: `Camisa #${x.numero} aposentada (${x.clube})`, pts: 25 })),
+        ...(l.marcos || [])
+      ];
+    }
+  }
+
   return {
     l, t, c, j, fm, impFatal, gol, nac, nacNome, hist,
     ehFalecido, ehInfarto, ehDoenca, ehBanido,

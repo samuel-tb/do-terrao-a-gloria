@@ -1,0 +1,210 @@
+/* ===== ESTILOS DE JOGO, DESAFIOS, IDOLATRIA, RIVALIDADES, FEED E SAVE ===== */
+.estilos-grid, .desafios-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: .55rem;
+}
+.estilo-card, .desafio-card {
+  text-align: left;
+  padding: .65rem .75rem;
+  border: 1.5px solid var(--borda);
+  border-radius: 6px;
+  background: var(--papel);
+  color: var(--tinta);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  transition: border-color .15s, background .15s;
+}
+.estilo-card:hover, .desafio-card:hover { border-color: var(--tinta-suave); }
+.estilo-card.on, .desafio-card.on {
+  border-color: var(--acento, #14532d);
+  background: color-mix(in srgb, var(--acento, #14532d) 9%, var(--papel));
+}
+.desafio-card.concluido { border-color: #c99a2e; }
+.estilo-topo, .desafio-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+}
+.estilo-tag, .desafio-selo {
+  font-size: .7rem;
+  font-weight: 700;
+  padding: .12rem .4rem;
+  border-radius: 999px;
+  background: var(--fundo);
+  color: var(--tinta-suave);
+  white-space: nowrap;
+}
+.desafio-selo.ouro, .idol-pill.ouro {
+  background: rgba(214, 178, 76, .2);
+  color: #a17408;
+}
+[data-tema="escuro"] .desafio-selo.ouro,
+[data-tema="escuro"] .idol-pill.ouro { color: #f0cc6c; }
+.estilo-card small, .desafio-card small {
+  font-size: .78rem;
+  line-height: 1.32;
+  color: var(--tinta-suave);
+}
+.desafios-cab-meta { margin: -.25rem 0 .6rem; color: var(--tinta-suave); }
+
+.idol-box { display: flex; flex-direction: column; gap: .45rem; }
+.idol-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .15rem; }
+.idol-pill {
+  font-size: .74rem;
+  font-weight: 700;
+  padding: .18rem .5rem;
+  border-radius: 4px;
+}
+.desafio-ativo-box {
+  margin-top: .7rem;
+  padding: .5rem .65rem;
+  border-radius: 5px;
+  border: 1px dashed var(--borda-forte, var(--borda));
+  display: flex;
+  flex-direction: column;
+  gap: .12rem;
+  font-size: .8rem;
+}
+.desafio-ativo-box.ok { border-color: #c99a2e; background: rgba(214, 178, 76, .12); }
+
+.rivalidades-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: .85rem;
+  margin-top: .5rem;
+}
+.rival-lista {
+  list-style: none;
+  margin: .4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.rival-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .35rem .6rem;
+  border-radius: 6px;
+  border: 1px solid var(--borda);
+  background: var(--fundo);
+  font-size: .82rem;
+}
+.rival-pill.carrasco { border-color: rgba(20, 120, 65, .45); }
+.rival-pill.fregues { border-color: rgba(196, 40, 40, .45); }
+.rival-pill div { display: flex; flex-direction: column; line-height: 1.15; }
+.rival-pill small { font-size: .72rem; color: var(--tinta-suave); }
+
+.feed-social {
+  margin-top: 1.1rem;
+  padding-top: .9rem;
+  border-top: 1px solid var(--borda);
+}
+.feed-cab { margin-bottom: .6rem; }
+.feed-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: .65rem;
+}
+.feed-post {
+  padding: .7rem .8rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--fundo);
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+.feed-autor { display: flex; align-items: baseline; gap: .35rem; font-size: .82rem; }
+.feed-autor span { color: var(--tinta-suave); font-size: .75rem; }
+.feed-post p { margin: 0; font-size: .84rem; line-height: 1.38; }
+.feed-post small { color: var(--tinta-suave); font-size: .74rem; margin-top: auto; }
+
+.confronto-tags {
+  display: flex;
+  justify-content: center;
+  gap: .4rem;
+  margin: .35rem 0 .25rem;
+}
+.confronto-tag {
+  font-size: .74rem;
+  font-weight: 700;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+}
+.confronto-tag.ex { border-color: #d6a42b; color: #a17408; background: rgba(214, 178, 76, .16); }
+.confronto-tag.carrasco { border-color: #1d8a4e; color: #166c3c; }
+.confronto-tag.fregues { border-color: #c83535; color: #b52626; }
+[data-tema="escuro"] .confronto-tag.ex { color: #f0cc6c; }
+[data-tema="escuro"] .confronto-tag.carrasco { color: #5ad490; }
+[data-tema="escuro"] .confronto-tag.fregues { color: #f08080; }
+
+.lei-ex-box {
+  margin: .8rem 0;
+  padding: .85rem 1rem;
+  border: 1.5px solid #d6a42b;
+  border-radius: 8px;
+  background: rgba(214, 178, 76, .12);
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+}
+.lei-ex-box p { margin: .2rem 0 0; font-size: .9rem; }
+
+.save-summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+}
+.save-summary span { font-size: .82rem; color: var(--tinta-suave); }
+.save-import-body { margin-top: .75rem; display: flex; flex-direction: column; gap: .5rem; }
+.save-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--mono, monospace);
+  font-size: .76rem;
+  padding: .45rem .55rem;
+  border: 1px solid var(--borda);
+  border-radius: 5px;
+  background: var(--papel);
+  color: var(--tinta);
+  resize: vertical;
+}
+.save-acoes { display: flex; flex-wrap: wrap; gap: .45rem; }
+.save-file-btn { display: inline-flex; align-items: center; cursor: pointer; }
+.save-mini-import { margin-top: .55rem; font-size: .8rem; }
+.save-mini-import summary { cursor: pointer; color: var(--tinta-suave); }
+.save-mini-import .save-textarea { margin: .45rem 0; }
+.desafio-pill { border-color: #c99a2e; }
+
+@media (max-width: 680px) {
+  .estilos-grid { grid-template-columns: repeat(2, 1fr); gap: .45rem; }
+  .desafios-grid, .feed-lista, .rivalidades-cols { grid-template-columns: 1fr; }
+  .estilo-card, .desafio-card { padding: .6rem .65rem; min-height: 48px; }
+  .estilo-topo, .desafio-topo { flex-wrap: wrap; gap: .25rem; }
+  .save-summary { flex-direction: column; align-items: flex-start; gap: .15rem; }
+  .save-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+  .save-acoes .btn-sec, .save-file-btn { min-height: 42px; justify-content: center; text-align: center; width: 100%; }
+  .save-textarea { font-size: 16px; }
+  .lei-ex-box { padding: .75rem .85rem; }
+  .lei-ex-box .acoes { display: flex; flex-direction: column; gap: .45rem; }
+  .lei-ex-box .acoes button { width: 100%; min-height: 44px; }
+  .rival-pill { flex: 1 1 140px; }
+  .confronto-tags { flex-wrap: wrap; }
+}
+
+@media (max-width: 390px) {
+  .estilos-grid { grid-template-columns: 1fr; }
+}

@@ -215,20 +215,22 @@ function criarMundo() {
 const TONS_PELE = ['nd', 'claro', 'pardo', 'negro'];
 const normalizarPele = v => (TONS_PELE.includes(v) ? v : 'nd');
 
-function novaCarreira({ nome, nac, nacionalidade, pais, paisOrigem, pos, idade, pele }) {
+function novaCarreira({ nome, nac, nacionalidade, pais, paisOrigem, pos, idade, pele, estilo, desafio }) {
   const falta = { 15: 28, 16: 25, 17: 21, 18: 18, 19: 15, 20: 12, 21: 10, 22: 8, 23: 6.5, 24: 5, 25: 4 };
   const pot = limitar(normal(80, 6.5), 64, 97);
-  const paisBase = PAISES[pais] ? pais : (PAISES[paisOrigem] ? paisOrigem : 'BRA');
+  const desObj = typeof DESAFIOS !== 'undefined' ? DESAFIOS.find(d => d.id === desafio) : null;
+  const paisBase = desObj?.pais || (PAISES[pais] ? pais : (PAISES[paisOrigem] ? paisOrigem : 'BRA'));
   const nacCod = normalizarNacionalidade(nacionalidade || nac, paisBase);
   E = {
     v: 2, velocidade: velocidadeAtual(), tempoJogo: tempoJogoAtual(), agenda: null, ano: ANO_INICIAL, fase: 'sorteio', metade: 1, parcial: null,
     fimMotivo: null, motivoFim: null, encerradoPor: null, imprevistoFatal: null,
     remedioUsado: false, historicoBolaDeOuro: [], historicoCopaMundo: [], estrelasRegens: [], estrelasAposentadas: {}, estrelasUltimoAnoCheck: null,
+    rivais: {}, idolatria: {}, exClubes: [], desafiosGanhos: [], esquemasAceitos: 0, leiDoExPendente: null, desafio: desObj ? desObj.id : null,
     clubes: criarMundo(), conti: {}, clube: null, dono: null,
     paisInicial: paisBase, nacionalidade: nacCod,
     contrato: { anos: 0, sal: 0 }, hist: [], titulos: [], resorteios: 1, ofertas: null, decisoes: [], resposta: null, vistos: [], mod: {}, banido: false,
     rep: { vest: 45, tec: 50, mid: 25 },
-    j: { nome, nac: nacCod, nacionalidade: nacCod, pele: normalizarPele(pele), pos, idade, idadeInicial: idade, pot, ovr: limitar(pot - (falta[idade] ?? 3) + normal(0, 1.5), 44, 86),
+    j: { nome, nac: nacCod, nacionalidade: nacCod, pele: normalizarPele(pele), estilo: typeof normalizarEstilo === 'function' ? normalizarEstilo(estilo) : 'equilibrado', pos, idade, idadeInicial: idade, pot, ovr: limitar(pot - (falta[idade] ?? 3) + normal(0, 1.5), 44, 86),
       ovrTravado99: false, protocolo99Ano: null, protocolo99Metade: null,
       forma: 0, lesao: 0, fortuna: 0, sujeira: 0, pego: 0, foco: 'tecnica', jogosSel: 0, golsSel: 0, assSel: 0 },
     fin: criarEstadoFinancas()
@@ -284,6 +286,7 @@ function garantirEstado(e = E) {
     }
     if (precisaSemear) semearTitulosIniciais(e.clubes, e.ano || ANO_INICIAL);
   }
+  if (typeof garantirExtras === 'function') garantirExtras(e);
   return e;
 }
 
@@ -293,9 +296,14 @@ function salvarEstado() {
 
 // três clubes modestos do país escolhido
 function sortearClubesIniciais() {
-  const doPais = Object.values(E.clubes).filter(c => c.pais === E.paisInicial).sort((a, b) => a.f - b.f);
+  const desObj = typeof DESAFIOS !== 'undefined' ? DESAFIOS.find(d => d.id === E.desafio) : null;
+  let doPais = Object.values(E.clubes).filter(c => c.pais === E.paisInicial).sort((a, b) => a.f - b.f);
+  if (desObj?.forcarCapixabao) {
+    const capixabas = doPais.filter(c => c.uf === 'ES' && c.div === 3);
+    if (capixabas.length >= 3) doPais = capixabas;
+  }
   const teto = E.j.ovr + 7;
-  let fracos = doPais.filter(c => c.f <= teto && c.f >= E.j.ovr - 4);
+  let fracos = desObj?.forcarCapixabao ? doPais : doPais.filter(c => c.f <= teto && c.f >= E.j.ovr - 4);
   if (fracos.length < 6) fracos = doPais.slice(0, Math.max(6, Math.ceil(doPais.length / 3)));
   E.ofertas = sorteiaVarios(fracos, 3).map(c => ({
     tipo: 'inicio',

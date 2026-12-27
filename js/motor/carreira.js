@@ -3,9 +3,9 @@
 const mexer = (k, v) => { E.rep[k] = limitar(E.rep[k] + v, 0, 100); };
 function mudarReputacao(reg, nota) {
   const n = nota || 6, tit = reg.titulos.length, alvoMidia = 18 + (meuClube().f - 55) * 1.2, efFin = efeitosFinanceiros();
-  mexer('tec', limitar((n - 6.75) * 14, -10, 12) + (50 - E.rep.tec) * 0.1 + efFin.tec);
-  mexer('mid', limitar((n - 6.8) * 10, -8, 10) + Math.min(10, tit * 1.6) + (reg.sel.convocado ? 3 : 0) + (alvoMidia - E.rep.mid) * 0.15 + efFin.mid);
-  mexer('vest', Math.min(8, tit * 1.5) + limitar((n - 6.8) * 4, -4, 4) + (50 - E.rep.vest) * 0.1 + efFin.vest);
+  mexer('tec', limitar((n - 6.75) * 14, -10, 12) + (50 - E.rep.tec) * 0.1 + efFin.tec + (E.j.estilo === 'lider' ? 2 : 0));
+  mexer('mid', limitar((n - 6.8) * 10, -8, 10) + Math.min(10, tit * 1.6) + (reg.sel.convocado ? 3 : 0) + (alvoMidia - E.rep.mid) * 0.15 + efFin.mid + (E.j.estilo === 'catimbeiro' ? 3 : 0));
+  mexer('vest', Math.min(8, tit * 1.5) + limitar((n - 6.8) * 4, -4, 4) + (50 - E.rep.vest) * 0.1 + efFin.vest + (E.j.estilo === 'lider' ? 3 : 0));
 }
 
 // quem aceita dinheiro sujo pode ser descoberto, no mesmo ano ou depois
@@ -111,6 +111,7 @@ function decidir(i) {
     j.pot = limitar(j.pot + (ef.pot || 0), 55, 98);
   }
   j.forma = limitar(j.forma + (ef.forma || 0), -0.8, 0.8); j.lesao += ef.lesao || 0; j.sujeira += ef.sujo || 0;
+  if ((ef.sujo || 0) > 0 || (evAtual.cat === 'Esquema' && (ef.sal || 0) > 0)) E.esquemasAceitos = (E.esquemasAceitos || 0) + 1;
   // flagrado na hora (eventos de corrupção): conta para o banimento em investigar()
   if (ef.pego) j.pego = (j.pego || 0) + ef.pego;
   const valor = (ef.sal || 0) * E.contrato.sal;

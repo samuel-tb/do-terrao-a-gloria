@@ -122,6 +122,7 @@ function cardPrevia() {
       <p>${esc(_iniPos(c.pos))} · ${esc(_iniTr('inicio.estreiaEm', 'Estreia em {pais}', { pais: paisNome }))}</p>
       <p class="ficha-selecao">${esc(_iniTr('inicio.selecaoDefendida', 'Seleção: {pais}', { pais: selNome }))}</p>
       <p class="ficha-pele"><i class="pele-amostra pele-${normalizarPele(c.pele)}" aria-hidden="true"></i>${esc(_iniTr('inicio.tomPele', 'Tom de pele'))}: ${esc(_iniPeleNome(normalizarPele(c.pele)))}</p>
+      <p class="ficha-selecao">Estilo: <b>${esc(ESTILOS_JOGO[normalizarEstilo(c.estilo)].nome)}</b>${c.desafio ? ` · 🎯 ${esc(DESAFIOS.find(d => d.id === c.desafio)?.nome || '')}` : ''}</p>
     </div>
   </div>`;
 }
@@ -194,10 +195,22 @@ function telaCriar() {
         </section>
 
         <section class="painel">
+          <div class="painel-cab"><h2>Estilo de Jogo</h2><span class="painel-nota">Perfil em campo</span></div>
+          ${seletorEstiloJogo(c.estilo)}
+        </section>
+
+        <section class="painel">
+          <div class="painel-cab"><h2>Desafios de Carreira</h2><span class="painel-nota">Medalhas</span></div>
+          ${seletorDesafios(c.desafio)}
+        </section>
+
+        <section class="painel">
           <div class="painel-cab"><h2>${esc(_vel('titulo'))}</h2></div>
           ${seletorVelocidade()}
           <p class="dica">${esc(_vel('dica'))}</p>
         </section>
+
+        ${blocoImportarSaveInicio()}
 
         <div class="barra-cta">
           <button class="btn-primario btn-xl">${esc(_iniTr('inicio.btnSortearClube', 'Sortear meu primeiro clube'))}</button>
