@@ -5,9 +5,14 @@ function garantirExtras(e = E) {
   if (!e.rivais || typeof e.rivais !== 'object') e.rivais = {};
   if (!e.idolatria || typeof e.idolatria !== 'object') e.idolatria = {};
   if (!Array.isArray(e.exClubes)) e.exClubes = [];
+  if (!e.relacaoExClubes || typeof e.relacaoExClubes !== 'object' || Array.isArray(e.relacaoExClubes)) e.relacaoExClubes = {};
+  if (typeof normalizarRelacaoEx === 'function') {
+    for (const [nome, rel] of Object.entries(e.relacaoExClubes)) e.relacaoExClubes[nome] = normalizarRelacaoEx(rel, true);
+  }
   if (!Array.isArray(e.desafiosGanhos)) e.desafiosGanhos = [];
   if (typeof e.esquemasAceitos !== 'number') e.esquemasAceitos = 0;
   if (!('leiDoExPendente' in e)) e.leiDoExPendente = null;
+  if (!('ultimoResultadoLeiDoEx' in e)) e.ultimoResultadoLeiDoEx = null;
   if (!('desafio' in e)) e.desafio = null;
   if (!('atrasoSalario' in e)) e.atrasoSalario = null;
   if (!Array.isArray(e.escandalosClube)) e.escandalosClube = [];
@@ -113,11 +118,39 @@ function camisasAposentadas() {
     .map(([clubeNome, id]) => ({ clube: clubeNome, numero: NUMERO[E.j.pos] || 10, anos: id.anos, titulos: id.titulos }));
 }
 
-// ---------- 5. LEI DO EX ----------
+// ---------- 5. LEI DO EX & RECONQUISTA ----------
+function ajustarIdolatriaClube(nomeClube, delta, e = E) {
+  if (!e || !nomeClube || !delta) return 0;
+  garantirExtras(e);
+  const id = e.idolatria[nomeClube] || { pts: 0, anos: 0, gols: 0, titulos: 0, capitao: false, estatua: false, camisaAposentada: false };
+  const antes = id.pts || 0;
+  id.pts = Math.max(0, Math.round(antes + delta));
+  if (id.pts >= 75) id.capitao = true;
+  if (id.pts >= 120) id.estatua = true;
+  e.idolatria[nomeClube] = id;
+  return id.pts - antes;
+}
+
+function _mexerRepSeguro(k, delta) {
+  if (!E?.rep || !delta) return;
+  if (typeof mexer === 'function') mexer(k, delta);
+  else E.rep[k] = limitar((E.rep[k] || 0) + delta, 0, 100);
+}
+
+function _notificarRedeSocialLeiDoEx(res) {
+  if (typeof gerarPostsLeiDoEx !== 'function' || !res) return;
+  gerarPostsLeiDoEx(E, {
+    clubeEx: res.clubeEx, clubeAtual: res.clubeAtual, opcao: res.opcao,
+    torcidaAtualReacao: res.torcidaAtualReacao, torcidaExReacao: res.torcidaExReacao,
+    vetado: res.vetado, vetouAgora: res.vetouAgora, reconciliou: res.reconciliou, deltaIdolatriaAtual: res.deltaIdolatriaAtual
+  });
+}
+
 function registrarExClube(nomeClube) {
   if (!E || !nomeClube) return;
   garantirExtras();
   if (!E.exClubes.includes(nomeClube)) E.exClubes.push(nomeClube);
+  if (typeof obterRelacaoExClube === 'function') obterRelacaoExClube(nomeClube, true);
 }
 
 function ehExClube(nomeClube) {
@@ -128,17 +161,137 @@ function ehExClube(nomeClube) {
   return Array.isArray(E.hist) && E.hist.some(h => h.clube === nomeClube || h.clubeMeio?.deNome === nomeClube);
 }
 
+function fecharResultadoLeiDoEx() { if (E) E.ultimoResultadoLeiDoEx = null; }
+
+function custoReconquistaDoacao(e = E) {
+  const sal = Number(e?.contrato?.sal) || 25000;
+  return Math.max(40000, Math.round((sal * 2) / 1000) * 1000);
+}
+
 function resolverLeiDoEx(acao) {
   const pend = E?.leiDoExPendente;
   if (!pend) return null;
+  garantirExtras();
   E.leiDoExPendente = null;
-  if (acao === 'comemorar') {
-    mexer('mid', 8); mexer('vest', 3);
-    if (E.idolatria?.[pend.clube]) E.idolatria[pend.clube].pts = Math.max(0, E.idolatria[pend.clube].pts - 15);
-    return `Você comemorou apontando pro escudo contra o ${pend.clube}! A ex-torcida ferveu e o vídeo viralizou.`;
+  const clubeEx = pend.clube, clubeAtual = meuClube()?.nome || 'seu clube';
+  const rel = obterRelacaoExClube(clubeEx, true);
+  const opcao = ['comemorar', 'contido', 'respeito'].includes(acao) ? acao : 'respeito';
+  const estavaVetado = !!rel.vetado, moralAntes = rel.moral;
+  let deltaIdolAtual = 0, deltaMid = 0, deltaVest = 0, deltaTec = 0, deltaForma = 0;
+  let reconciliou = false, vetouAgora = false, titulo = '', resumo = '', torcidaAtualReacao = '', torcidaExReacao = '';
+
+  if (opcao === 'comemorar') {
+    deltaIdolAtual = ajustarIdolatriaClube(clubeAtual, 10);
+    ajustarIdolatriaClube(clubeEx, -25);
+    deltaMid = 9; deltaVest = 4; deltaForma = 0.35;
+    rel.moral = limitar(Math.min(rel.moral - 55, -55), -100, 100);
+    rel.vetado = true; vetouAgora = !estavaVetado; rel.pontosReconquista = 0;
+    rel.metaReconquista = estavaVetado ? Math.min(5, Math.max(rel.metaReconquista + 1, 4)) : 3;
+    rel.motivo = `Provocou a torcida ao marcar pelo ${clubeAtual}`;
+    rel.ultimoAto = 'comemorar';
+    titulo = `Provocação contra o ${clubeEx}!`;
+    torcidaAtualReacao = `A torcida do ${clubeAtual} vibrou com sua entrega e abraçou você no estádio.`;
+    torcidaExReacao = `A torcida do ${clubeEx} ficou furiosa e vetou seu retorno ao clube!`;
+    resumo = `Você provocou o ${clubeEx}! Torcida do ${clubeAtual} vibrou (+${deltaIdolAtual} idolatria), mas o ${clubeEx} vetou seu retorno até você reconquistar a torcida.`;
+  } else if (opcao === 'contido') {
+    deltaIdolAtual = ajustarIdolatriaClube(clubeAtual, 4);
+    deltaMid = 2; deltaVest = 2; deltaTec = 2; deltaForma = 0.1;
+    rel.moral = limitar(rel.moral - 10, -100, 100);
+    rel.ultimoAto = 'contido';
+    titulo = `Comemoração profissional contra o ${clubeEx}`;
+    torcidaAtualReacao = `A torcida do ${clubeAtual} aprovou o equilíbrio sem exageros.`;
+    torcidaExReacao = rel.vetado ? `A torcida do ${clubeEx} manteve a bronca e o veto continua ativo.` : `Leve desgaste no ${clubeEx}, mas sem fechar portas para o futuro.`;
+    resumo = `Você comemorou de forma contida contra o ${clubeEx}: agrado moderado no ${clubeAtual} sem abrir crise com o ex-clube.`;
+  } else {
+    deltaIdolAtual = ajustarIdolatriaClube(clubeAtual, -8);
+    deltaMid = 3; deltaVest = -4; deltaTec = 2; deltaForma = -0.15;
+    rel.moral = limitar(rel.moral + 28, -100, 100);
+    rel.ultimoAto = 'respeito';
+    if (rel.vetado) {
+      rel.pontosReconquista = Math.min(rel.metaReconquista, rel.pontosReconquista + 2);
+      if (rel.pontosReconquista >= rel.metaReconquista) {
+        rel.vetado = false; rel.motivo = ''; rel.moral = Math.max(rel.moral, 12); reconciliou = true;
+      }
+    }
+    titulo = reconciliou ? `Pazes feitas com o ${clubeEx}!` : `Respeito ao ${clubeEx} divide opiniões`;
+    torcidaAtualReacao = `Parte da torcida do ${clubeAtual} ficou irritada e cobrou mais raça pelo manto atual.`;
+    torcidaExReacao = reconciliou
+      ? `A torcida do ${clubeEx} aplaudiu de pé e derrubou o veto ao seu retorno!`
+      : rel.vetado
+        ? `A torcida do ${clubeEx} aplaudiu o gesto: reconquista avançou para ${rel.pontosReconquista}/${rel.metaReconquista}.`
+        : `A torcida do ${clubeEx} aplaudiu de pé e reforçou o respeito por você.`;
+    resumo = reconciliou
+      ? `Você não comemorou contra o ${clubeEx}: a ex-torcida perdoou e reabriu as portas, mas a torcida do ${clubeAtual} cobrou raça.`
+      : `Você levantou as mãos contra o ${clubeEx}. A ex-torcida aplaudiu, mas a torcida do ${clubeAtual} ficou irritada cobrando entrega.`;
   }
-  mexer('mid', 4); mexer('tec', 3);
-  return `Você levantou as mãos em respeito ao ${pend.clube}. A torcida adversária aplaudiu a postura.`;
+
+  _mexerRepSeguro('mid', deltaMid); _mexerRepSeguro('vest', deltaVest); _mexerRepSeguro('tec', deltaTec);
+  if (E.j) E.j.forma = limitar((E.j.forma || 0) + deltaForma, -3, 3);
+  E.relacaoExClubes[clubeEx] = rel;
+  const res = {
+    tipo: 'lei_do_ex', ano: E.ano, clubeEx, clubeAtual, gols: pend.gols || 1, opcao, titulo, resumo,
+    torcidaAtualReacao, torcidaExReacao, deltaIdolatriaAtual: deltaIdolAtual, deltaMoralEx: rel.moral - moralAntes,
+    deltaMid, deltaVest, deltaTec, deltaForma, vetado: rel.vetado, vetouAgora, reconciliou,
+    pontosReconquista: rel.pontosReconquista, metaReconquista: rel.metaReconquista, moralEx: rel.moral
+  };
+  E.ultimoResultadoLeiDoEx = res;
+  _notificarRedeSocialLeiDoEx(res);
+  return resumo;
+}
+
+function executarReconquistaEx(nomeClube, tipoAcao) {
+  if (!E || !nomeClube) return { ok: false, msg: 'Clube inválido.' };
+  garantirExtras();
+  const rel = obterRelacaoExClube(nomeClube, false);
+  if (!rel || !rel.vetado) return { ok: false, msg: `O ${nomeClube} não está com retorno vetado.` };
+  if (rel.cooldownAno === E.ano) return { ok: false, msg: `Você já agiu para reconquistar o ${nomeClube} nesta temporada. Tente novamente no próximo ano ou não comemore em gols contra eles.` };
+  const clubeAtual = meuClube()?.nome || 'seu clube';
+  const acao = ['desculpas', 'doacao', 'elogio'].includes(tipoAcao) ? tipoAcao : 'desculpas';
+  let custo = 0, ganhoPts = 1, ganhoMoral = 16, deltaIdolAtual = 0, deltaMid = 0, deltaVest = 0, deltaTec = 0;
+  let torcidaAtualReacao = '', torcidaExReacao = '';
+
+  if (acao === 'doacao') {
+    custo = custoReconquistaDoacao();
+    if ((E.j?.fortuna || 0) < custo) return { ok: false, msg: `Caixa insuficiente para a ação social no ${nomeClube}.` };
+    E.j.fortuna = Math.round((E.j.fortuna || 0) - custo);
+    ganhoPts = 2; ganhoMoral = 28; deltaMid = 3;
+    torcidaAtualReacao = `A torcida do ${clubeAtual} viu a doação como ação social legítima, sem atrito.`;
+    torcidaExReacao = `A doação para a base do ${nomeClube} comoveu a arquibancada (+2 reconquista).`;
+  } else if (acao === 'desculpas') {
+    deltaIdolAtual = ajustarIdolatriaClube(clubeAtual, -6); deltaVest = -4; deltaMid = -3; ganhoPts = 1; ganhoMoral = 18;
+    torcidaAtualReacao = `A torcida do ${clubeAtual} torceu o nariz para o pedido de desculpas público.`;
+    torcidaExReacao = `Parte da torcida do ${nomeClube} aceitou as desculpas públicas (+1 reconquista).`;
+  } else {
+    deltaIdolAtual = ajustarIdolatriaClube(clubeAtual, -4); deltaTec = -3; ganhoPts = 1; ganhoMoral = 15;
+    torcidaAtualReacao = `O técnico e a torcida do ${clubeAtual} estranharam o saudosismo na entrevista.`;
+    torcidaExReacao = `Os elogios ao ${nomeClube} repercutiram bem entre os ex-torcedores (+1 reconquista).`;
+  }
+
+  _mexerRepSeguro('mid', deltaMid); _mexerRepSeguro('vest', deltaVest); _mexerRepSeguro('tec', deltaTec);
+  const moralAntes = rel.moral;
+  rel.moral = limitar(rel.moral + ganhoMoral, -100, 100);
+  rel.pontosReconquista = Math.min(rel.metaReconquista, rel.pontosReconquista + ganhoPts);
+  rel.cooldownAno = E.ano; rel.ultimoAto = acao;
+
+  let reconciliou = false;
+  if (rel.pontosReconquista >= rel.metaReconquista) {
+    rel.vetado = false; rel.motivo = ''; rel.moral = Math.max(rel.moral, 12); reconciliou = true;
+    torcidaExReacao = `Reconciliação concluída! A torcida do ${nomeClube} retirou o veto e o clube voltou a aceitar seu retorno.`;
+  }
+  E.relacaoExClubes[nomeClube] = rel;
+  const msg = reconciliou
+    ? `Torcida do ${nomeClube} reconquistada! O veto caiu e o clube pode voltar a enviar propostas.`
+    : `Reaproximação com o ${nomeClube} registrada (${rel.pontosReconquista}/${rel.metaReconquista}).`;
+  const resultado = {
+    tipo: 'reconquista', ano: E.ano, clubeEx: nomeClube, clubeAtual, opcao: reconciliou ? 'reconciliacao' : 'respeito',
+    titulo: reconciliou ? `Portas reabertas no ${nomeClube}!` : `Reaproximação com o ${nomeClube}`,
+    resumo: msg, torcidaAtualReacao, torcidaExReacao, deltaIdolatriaAtual: deltaIdolAtual, deltaMoralEx: rel.moral - moralAntes,
+    deltaMid, deltaVest, deltaTec, deltaForma: 0, custo, vetado: rel.vetado, vetouAgora: false, reconciliou,
+    pontosReconquista: rel.pontosReconquista, metaReconquista: rel.metaReconquista, moralEx: rel.moral
+  };
+  E.ultimoResultadoLeiDoEx = resultado;
+  _notificarRedeSocialLeiDoEx(resultado);
+  return { ok: true, reconciliou, msg, rel, custo, resultado };
 }
 
 // ---------- 4. FEED "FUTEBOL NO X" ----------

@@ -12,8 +12,12 @@ function enriquecerOferta(o, isArabeMilionaria = false) {
   };
 }
 
+function _clubeVetadoMercado(x) {
+  return !!(x && typeof clubeEstaVetado === 'function' && clubeEstaVetado(x.nome));
+}
+
 function clubeCompativelMercado(x, c, j, { emprestimo = false, forcarSaida = false, livre = false } = {}) {
-  if (!x || x.id === c.id) return false;
+  if (!x || x.id === c.id || _clubeVetadoMercado(x)) return false;
   const repAtual = c.rep ?? repBaseClube(c);
   const repX = x.rep ?? repBaseClube(x);
   const grauAtual = grauClube(c).nivel;
@@ -50,7 +54,7 @@ function criarOfertaArabeMilionaria(c, j, efFin, livre, propostasAtuais = []) {
   if (rnd() >= 0.22) return null;
 
   const jaNoMercado = new Set(propostasAtuais.map(o => o.clube));
-  const arabes = Object.values(E.clubes).filter(x => x.pais === 'ARA' && x.id !== c.id);
+  const arabes = Object.values(E.clubes).filter(x => x.pais === 'ARA' && x.id !== c.id && !_clubeVetadoMercado(x));
   const gigantes = arabes.filter(x => GRANDES_ARABES.includes(x.nome) && !jaNoMercado.has(x.id));
   const pool = gigantes.length ? gigantes : arabes.filter(x => !jaNoMercado.has(x.id)).sort((a, b) => b.f - a.f).slice(0, 4);
   const escolhido = pool.length ? sorteia(pool) : (arabes.length ? sorteia(arabes.sort((a, b) => b.f - a.f).slice(0, 4)) : null);
@@ -77,7 +81,7 @@ function gerarMercado() {
   const j = E.j, c = meuClube(), reg = E.hist[E.hist.length - 1], livre = E.contrato.anos <= 0;
   const nota = reg.nota || 5.8, p = chanceDeJogar(), efFin = efeitosFinanceiros();
   const forcada = saidaForcadaAtiva();
-  const m = { livre, forcada, renovacao: null, propostas: [], emprestimos: [], p };
+  const m = { livre, forcada, renovacao: null, propostas: [], emprestimos: [], exVetados: typeof listarExClubesVetados === 'function' ? listarExClubesVetados() : [], p };
 
   if (!forcada && E.contrato.anos <= 1 && (p > 0.3 || (j.idade <= 21 && j.ovr > c.f - 7)) && j.idade < 40)
     m.renovacao = enriquecerOferta({ tipo: 'renovacao', clube: c.id, anos: j.idade >= 33 ? 1 : 2 + Math.floor(rnd() * 3), sal: Math.round(Math.max(salarioEm(c), Math.round(E.contrato.sal * (livre || nota >= 7 ? 1.05 : 0.85))) * (1 + efFin.salOferta * 0.5)) });
@@ -87,7 +91,7 @@ function gerarMercado() {
   const compativeis = Object.values(E.clubes).filter(x => clubeCompativelMercado(x, c, j, { livre }));
   let alvo = compativeis.filter(x => x.f >= j.ovr - 7 && x.f <= j.ovr + 1.5 + Math.max(0, ambicao));
   if (alvo.length < 5) alvo = [...compativeis].sort((a, b) => Math.abs(a.f - j.ovr) - Math.abs(b.f - j.ovr)).slice(0, 12);
-  if (alvo.length < 3) alvo = Object.values(E.clubes).filter(x => x.id !== c.id).sort((a, b) => Math.abs(a.f - j.ovr) - Math.abs(b.f - j.ovr)).slice(0, 12);
+  if (alvo.length < 3) alvo = Object.values(E.clubes).filter(x => x.id !== c.id && !_clubeVetadoMercado(x)).sort((a, b) => Math.abs(a.f - j.ovr) - Math.abs(b.f - j.ovr)).slice(0, 12);
   const nacJog = nacionalidadeJogador();
   const peso = x => Math.exp((x.f - j.ovr) * (0.16 + ambicao * 0.05)) * (x.pais === c.pais ? 3.5 : 1) * (x.pais === nacJog ? 1.6 : 1)
     * (j.idade >= 31 && ['ARA', 'EUA'].includes(x.pais) ? 4 : 1) * (x.id === E.ultimoClube && nota >= 6.8 ? 12 : 1);
@@ -107,7 +111,7 @@ function gerarMercado() {
   if (!livre && p < 0.45) {
     const compEmp = Object.values(E.clubes).filter(x => clubeCompativelMercado(x, c, j, { emprestimo: true }));
     const cabe = compEmp.filter(x => x.f >= j.ovr - 4 && x.f <= j.ovr + 1);
-    const lista = cabe.length ? cabe : (compEmp.length ? compEmp : Object.values(E.clubes).filter(x => x.id !== c.id)).sort((a, b) => Math.abs(a.f - j.ovr) - Math.abs(b.f - j.ovr)).slice(0, 10);
+    const lista = cabe.length ? cabe : (compEmp.length ? compEmp : Object.values(E.clubes).filter(x => x.id !== c.id && !_clubeVetadoMercado(x))).sort((a, b) => Math.abs(a.f - j.ovr) - Math.abs(b.f - j.ovr)).slice(0, 10);
     m.emprestimos = sorteiaVarios(lista, 3, x => x.pais === c.pais ? 6 : 1).map(x => enriquecerOferta({ tipo: 'emprestimo', clube: x.id, anos: 1, sal: E.contrato.sal, p: chanceDeJogar(x) }));
   }
   E.ofertas = m; E.fase = 'mercado';
@@ -125,7 +129,7 @@ function gerarMercadoMeio(forcarSaida = false) {
   if (saidaForcadaAtiva()) forcarSaida = true;
   const j = E.j, c = meuClube(), efFin = efeitosFinanceiros();
   const nota = E.parcial?.nota || 6.0, p = chanceDeJogar();
-  const m = { livre: false, meio: true, forcada: !!E.saidaForcada, renovacao: null, propostas: [], emprestimos: [], p };
+  const m = { livre: false, meio: true, forcada: !!E.saidaForcada, renovacao: null, propostas: [], emprestimos: [], exVetados: typeof listarExClubesVetados === 'function' ? listarExClubesVetados() : [], p };
 
   const ambicao = limitar((nota - 6.6) * 2.4, -2, 3.5);
   let qtd;
@@ -144,7 +148,7 @@ function gerarMercadoMeio(forcarSaida = false) {
       alvo = [...compativeis].sort((a, b) => Math.abs(a.f - j.ovr) - Math.abs(b.f - j.ovr)).slice(0, 14);
     }
     if (alvo.length < 3) {
-      alvo = Object.values(E.clubes).filter(x => x.id !== c.id).sort((a, b) => Math.abs(a.f - j.ovr) - Math.abs(b.f - j.ovr)).slice(0, 14);
+      alvo = Object.values(E.clubes).filter(x => x.id !== c.id && !_clubeVetadoMercado(x)).sort((a, b) => Math.abs(a.f - j.ovr) - Math.abs(b.f - j.ovr)).slice(0, 14);
     }
     const nacJog = nacionalidadeJogador();
     const peso = x => Math.exp((x.f - j.ovr) * (0.14 + ambicao * 0.04)) * (x.pais === c.pais ? 3.2 : 1) * (x.pais === nacJog ? 1.5 : 1)
@@ -166,7 +170,7 @@ function gerarMercadoMeio(forcarSaida = false) {
   if (forcarSaida || p < 0.45) {
     const compEmp = Object.values(E.clubes).filter(x => clubeCompativelMercado(x, c, j, { emprestimo: true, forcarSaida }));
     const cabe = compEmp.filter(x => x.f >= j.ovr - 5 && x.f <= j.ovr + 1.5);
-    const lista = cabe.length >= 3 ? cabe : (compEmp.length ? compEmp : Object.values(E.clubes).filter(x => x.id !== c.id)).sort((a, b) => Math.abs(a.f - j.ovr) - Math.abs(b.f - j.ovr)).slice(0, 10);
+    const lista = cabe.length >= 3 ? cabe : (compEmp.length ? compEmp : Object.values(E.clubes).filter(x => x.id !== c.id && !_clubeVetadoMercado(x))).sort((a, b) => Math.abs(a.f - j.ovr) - Math.abs(b.f - j.ovr)).slice(0, 10);
     const qtdEmp = forcarSaida ? 3 : 2;
     m.emprestimos = sorteiaVarios(lista, qtdEmp, x => x.pais === c.pais ? 5 : 1).map(x => enriquecerOferta({
       tipo: 'emprestimo', clube: x.id, anos: 1, sal: E.contrato.sal, p: chanceDeJogar(x)
@@ -205,6 +209,7 @@ function pedirSaidaMeio() {
 }
 
 function aceitar(o) {
+  if (o && o.tipo !== 'renovacao' && _clubeVetadoMercado(clube(o.clube))) return false;
   const emMeio = E.fase === 'meio';
   const clubeAntes = E.clube ? clube(E.clube)?.nome : null;
   if (o.tipo === 'renovacao' && clubeAntes && typeof bonusFidelidadeIdolatria === 'function') bonusFidelidadeIdolatria(clubeAntes);

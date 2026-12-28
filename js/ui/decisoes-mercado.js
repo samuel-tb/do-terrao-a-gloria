@@ -8,11 +8,13 @@ function telaMeio() {
   const propostas = m.propostas || [], emprestimos = m.emprestimos || [];
   const temOfertas = propostas.length > 0 || emprestimos.length > 0;
   const st = p.statsSem1 || null;
+  const qtdJogos = typeof p.jogos === 'number' ? p.jogos : (st?.jogos ?? 0);
+  const listaJogos = Array.isArray(p.partidas) ? p.partidas : (Array.isArray(p.jogos) ? p.jogos : []);
   const kpis = ehGoleiro() && st
-    ? `<div class="kpi-box"><strong>${_tempNum(p.jogos)}</strong><span>${esc(_tempTr('comum.jogos', 'jogos'))}</span></div>
+    ? `<div class="kpi-box"><strong>${_tempNum(qtdJogos)}</strong><span>${esc(_tempTr('comum.jogos', 'jogos'))}</span></div>
        <div class="kpi-box"><strong>${_tempNum(st.def || 0)}</strong><span>${esc(_tempTr('comum.defesas', 'defesas'))}</span></div>
        <div class="kpi-box"><strong>${_tempNum(st.sg || 0)}</strong><span>${esc(_tempTr('comum.semSofrerGol', 'sem sofrer gol'))}</span></div>`
-    : `<div class="kpi-box"><strong>${_tempNum(p.jogos)}</strong><span>${esc(_tempTr('comum.jogos', 'jogos'))}</span></div>
+    : `<div class="kpi-box"><strong>${_tempNum(qtdJogos)}</strong><span>${esc(_tempTr('comum.jogos', 'jogos'))}</span></div>
        <div class="kpi-box"><strong>${_tempNum(p.gols)}</strong><span>${esc(_tempTr('comum.gols', 'gols'))}</span></div>
        <div class="kpi-box"><strong>${_tempNum(p.ass)}</strong><span>${esc(_tempTr('comum.assistencias', 'assistências'))}</span></div>`;
 
@@ -29,6 +31,7 @@ function telaMeio() {
     </div>
 
     ${_tempImprevistos(p.imprevistos, E)}
+    ${typeof bannerLeiDoEx === 'function' ? bannerLeiDoEx() : ''}
     ${p.lesao ? `<div class="lesao-alerta" role="status"><div class="lesao-alerta-topo"><b>${esc(_tempTr('meio.deptMedico', 'Departamento médico:'))}</b><span class="lesao-alerta-volta">${esc(_tempTr('esc.motivo.lesao', 'Lesionado'))}</span></div><span>${esc(p.lesao)}</span></div>` : ''}
 
     <div class="kpi-strip">
@@ -54,6 +57,7 @@ function telaMeio() {
     </div>` : ''}
     ${blocoDesfechosMeio(p, c)}
     ${typeof renderPainelQuadros === 'function' ? renderPainelQuadros(p.quadros, { escopo: 'meio', aberto: true, estilo: 'bloco', ocultarSeVazio: true }) : ''}
+    ${typeof blocoRetrospectivaTemporada === 'function' && listaJogos.length ? blocoRetrospectivaTemporada({ ...p, jogos: listaJogos, ano: E.ano, pais: c.pais }, { escopo: `meio-${E.ano}`, titulo: _tempTr('retro.tituloSem1', 'Retrospectiva do 1º Semestre'), aberto: false }) : ''}
 
     <div class="bloco-sub meio-bloco-janela">
       <div class="meio-janela-cab">
@@ -73,6 +77,8 @@ function telaMeio() {
       ${!temOfertas ? `<p class="meio-vazio">${esc(p.pediuSaida
         ? _tempTr('meio.semPropostasPediu', 'Nenhum clube apresentou proposta nesta janela de meio de temporada.')
         : _tempTr('meio.semPropostasAinda', 'Nenhum clube procurou você ainda nesta janela. Você pode pedir para sair para movimentar o mercado ou seguir no clube atual.'))}</p>` : ''}
+
+      ${typeof blocoExClubesMercado === 'function' ? blocoExClubesMercado() : ''}
 
       ${E.ofertas?.forcada && temOfertas ? '' : `<div class="acoes barra-mercado">
         <button class="btn-primario btn-xl" data-a="seguirMeio">${esc(_tempTr('meio.btnContinuarClube', 'Continuar no clube (2º semestre)'))}</button>
@@ -233,6 +239,8 @@ function telaMercado() {
     ${m.renovacao ? `<div class="bloco-sub"><h3>${esc(_tempTr('mercado.renovarCom', 'Renovar com {clube}', { clube: c.nome }))}</h3><ul class="cards-propostas unica">${cardOfertaMercado(m.renovacao, 0, 'renovacao')}</ul></div>` : ''}
 
     ${m.emprestimos.length ? `<div class="bloco-sub"><h3>${esc(_tempTr('mercado.sairEmprestimo', 'Sair por empréstimo (1 temporada)'))}</h3><p class="dica">${esc(_tempTr('mercado.sairEmprestimoDica', 'Sem espaço no elenco principal. Seu salário continua igual e você volta no ano seguinte.'))}</p><ul class="cards-propostas">${m.emprestimos.map((o, i) => cardOfertaMercado(o, i, 'emprestimos')).join('')}</ul></div>` : ''}
+
+    ${typeof blocoExClubesMercado === 'function' ? blocoExClubesMercado() : ''}
 
     <div class="acoes barra-mercado">
       ${m.livre || (m.forcada && (n || m.emprestimos.length))

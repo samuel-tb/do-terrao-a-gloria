@@ -225,7 +225,7 @@ function novaCarreira({ nome, nac, nacionalidade, pais, paisOrigem, pos, idade, 
     v: 2, velocidade: velocidadeAtual(), tempoJogo: tempoJogoAtual(), agenda: null, ano: ANO_INICIAL, fase: 'sorteio', metade: 1, parcial: null,
     fimMotivo: null, motivoFim: null, encerradoPor: null, imprevistoFatal: null,
     remedioUsado: false, historicoBolaDeOuro: [], historicoCopaMundo: [], estrelasRegens: [], elencosMundo: {}, estrelasAposentadas: {}, estrelasUltimoAnoCheck: null,
-    rivais: {}, idolatria: {}, exClubes: [], desafiosGanhos: [], esquemasAceitos: 0, leiDoExPendente: null, desafio: desObj ? desObj.id : null,
+    rivais: {}, idolatria: {}, exClubes: [], relacaoExClubes: {}, desafiosGanhos: [], esquemasAceitos: 0, leiDoExPendente: null, ultimoResultadoLeiDoEx: null, desafio: desObj ? desObj.id : null,
     clubes: criarMundo(), conti: {}, clube: null, dono: null,
     paisInicial: paisBase, nacionalidade: nacCod,
     contrato: { anos: 0, sal: 0 }, hist: [], titulos: [], resorteios: 1, ofertas: null, decisoes: [], resposta: null, vistos: [], mod: {}, banido: false,
@@ -290,6 +290,9 @@ function garantirEstado(e = E) {
     }
     if (precisaSemear) semearTitulosIniciais(e.clubes, e.ano || ANO_INICIAL);
   }
+  if (!e.relacaoExClubes || typeof e.relacaoExClubes !== 'object' || Array.isArray(e.relacaoExClubes)) e.relacaoExClubes = {};
+  for (const [nome, rel] of Object.entries(e.relacaoExClubes)) e.relacaoExClubes[nome] = normalizarRelacaoEx(rel, true);
+  if (!('ultimoResultadoLeiDoEx' in e)) e.ultimoResultadoLeiDoEx = null;
   if (typeof garantirExtras === 'function') garantirExtras(e);
   return e;
 }
@@ -356,3 +359,54 @@ function situacaoNoElenco(p, dif = 0) {
 }
 
 function arredondar(v) { const casa = 10 ** Math.max(3, Math.floor(Math.log10(v)) - 1); return Math.round(v / casa) * casa; }
+
+// ---------- relação com ex-clubes (Lei do Ex / veto / reconquista) ----------
+function normalizarRelacaoEx(rel, manterRef = false) {
+  const r = rel && typeof rel === 'object' && !Array.isArray(rel) ? rel : {};
+  const meta = Math.max(1, Math.round(Number(r.metaReconquista) || 3));
+  const norm = {
+    moral: limitar(Math.round(Number(r.moral) || 0), -100, 100),
+    vetado: !!r.vetado,
+    pontosReconquista: limitar(Math.round(Number(r.pontosReconquista) || 0), 0, meta),
+    metaReconquista: meta,
+    motivo: typeof r.motivo === 'string' ? r.motivo : '',
+    ultimoAto: typeof r.ultimoAto === 'string' ? r.ultimoAto : '',
+    cooldownAno: Math.round(Number(r.cooldownAno) || 0)
+  };
+  return manterRef && rel && typeof rel === 'object' && !Array.isArray(rel) ? Object.assign(rel, norm) : norm;
+}
+
+function obterRelacaoExClube(nomeClube, criar = false, e = E) {
+  if (!e || !nomeClube) return null;
+  if (!e.relacaoExClubes || typeof e.relacaoExClubes !== 'object' || Array.isArray(e.relacaoExClubes)) e.relacaoExClubes = {};
+  if (!e.relacaoExClubes[nomeClube]) {
+    if (!criar) return null;
+    e.relacaoExClubes[nomeClube] = normalizarRelacaoEx(null);
+  } else {
+    e.relacaoExClubes[nomeClube] = normalizarRelacaoEx(e.relacaoExClubes[nomeClube], true);
+  }
+  return e.relacaoExClubes[nomeClube];
+}
+
+function clubeEstaVetado(nomeOuClube, e = E) {
+  const nome = typeof nomeOuClube === 'string' ? nomeOuClube : nomeOuClube?.nome;
+  return !!(e && nome && e.relacaoExClubes?.[nome]?.vetado);
+}
+
+function listarExClubesVetados(e = E) {
+  if (!e || !e.relacaoExClubes) return [];
+  const atual = e.clube && e.clubes?.[e.clube] ? e.clubes[e.clube].nome : null;
+  return Object.entries(e.relacaoExClubes)
+    .filter(([nome, rel]) => rel?.vetado && nome !== atual)
+    .map(([nome, rel]) => ({ nome, ...normalizarRelacaoEx(rel) }))
+    .sort((a, b) => a.moral - b.moral || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+function listarRelacoesExClubes(e = E) {
+  if (!e || !e.relacaoExClubes) return [];
+  const atual = e.clube && e.clubes?.[e.clube] ? e.clubes[e.clube].nome : null;
+  return Object.entries(e.relacaoExClubes)
+    .filter(([nome, rel]) => nome !== atual && rel && (rel.vetado || rel.moral !== 0 || rel.ultimoAto))
+    .map(([nome, rel]) => ({ nome, ...normalizarRelacaoEx(rel) }))
+    .sort((a, b) => Number(b.vetado) - Number(a.vetado) || a.moral - b.moral);
+}

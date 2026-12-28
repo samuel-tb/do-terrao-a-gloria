@@ -62,11 +62,8 @@ function aplicarPerdaTotal(motivo = 'Perda total', detalhes = null) {
   E.j.fortuna = Math.min(0, E.j.fortuna || 0); // perder tudo não apaga dívida
   fin.itens = {};
 
-  const totalPerdido = caixaPerdido + bensPerdidos;
-  const nomeReal = detalhes?.nomeReal || motivo;
-  const motivoDetalhado = detalhes?.motivoDetalhado || null;
-  const desfecho = detalhes?.desfecho || null;
-  const registro = { ano: E.ano, tipo: 'perda_total', motivo, nomeReal, motivoDetalhado, desfecho, caixaPerdido, bensPerdidos, totalPerdido, itensPerdidos };
+  const totalPerdido = caixaPerdido + bensPerdidos, nomeReal = detalhes?.nomeReal || motivo;
+  const registro = { ano: E.ano, tipo: 'perda_total', motivo, nomeReal, motivoDetalhado: detalhes?.motivoDetalhado || null, desfecho: detalhes?.desfecho || null, caixaPerdido, bensPerdidos, totalPerdido, itensPerdidos };
   fin.perdas.push(registro);
   if (!Array.isArray(fin.eventosAno._perdas)) fin.eventosAno._perdas = [];
   fin.eventosAno._perdas.push(registro);
@@ -116,11 +113,8 @@ function aplicarResgateSequestro(pct, motivo = 'Sequestro', detalhes = null) {
     }
   }
 
-  const totalPago = caixaPago + valorLiquidado;
-  const nomeReal = detalhes?.nomeReal || motivo;
-  const motivoDetalhado = detalhes?.motivoDetalhado || null;
-  const desfecho = detalhes?.desfecho || null;
-  const registro = { ano: E.ano, tipo: 'resgate', motivo, nomeReal, motivoDetalhado, desfecho, pct: frac, alvo, totalPago, caixaPago, valorLiquidado, itensLiquidados };
+  const totalPago = caixaPago + valorLiquidado, nomeReal = detalhes?.nomeReal || motivo;
+  const registro = { ano: E.ano, tipo: 'resgate', motivo, nomeReal, motivoDetalhado: detalhes?.motivoDetalhado || null, desfecho: detalhes?.desfecho || null, pct: frac, alvo, totalPago, caixaPago, valorLiquidado, itensLiquidados };
   fin.perdas.push(registro);
   if (!Array.isArray(fin.eventosAno._perdas)) fin.eventosAno._perdas = [];
   fin.eventosAno._perdas.push(registro);
@@ -133,6 +127,21 @@ function aplicarResgateSequestro(pct, motivo = 'Sequestro', detalhes = null) {
 
 const itemCatalogo = id => CATALOGO_FINANCAS.find(x => x.id === id) || null;
 const valorVendaItem = item => (item && item.vendavel ? Math.round(item.custo * (item.liquidez || 0)) : 0);
+const custoCompraItem = (item, qtd = 1) => (item && Number.isInteger(qtd) && qtd > 0 ? Math.round(item.custo * qtd) : 0);
+
+function limitesCompraItem(itemOrId, e = E) {
+  const item = typeof itemOrId === 'string' ? itemCatalogo(itemOrId) : itemOrId;
+  if (!item || !e?.j) return { maxQtd: 0, atual: 0, restante: 0, maxPorSaldo: 0, maxCompravel: 0, permiteMultiplo: false };
+  const fin = garantirFinancas(e);
+  const bloqueio = e.fase === 'fim' || e.banido || e.fimMotivo || e.motivoFim || e.encerradoPor || e.imprevistoFatal;
+  const atual = fin.itens[item.id] || 0, maxQtd = item.maxQtd || 1;
+  const feitoNoAno = !!(item.porTemporada && fin.eventosAno[item.id] === e.ano);
+  const restante = item.porTemporada ? (feitoNoAno ? 0 : 1) : Math.max(0, maxQtd - atual);
+  const caixa = Math.max(0, e.j.fortuna || 0);
+  const maxPorSaldo = item.custo > 0 ? Math.floor(caixa / item.custo) : restante;
+  const maxCompravel = bloqueio || feitoNoAno ? 0 : Math.min(restante, maxPorSaldo);
+  return { maxQtd, atual, restante, maxPorSaldo, maxCompravel, permiteMultiplo: !item.porTemporada && maxQtd > 1 };
+}
 
 function efeitosFinanceiros() {
   const ef = { lesao: 0, evolucao: 0, queda: 0, rende: 0, forma: 0, mid: 0, vest: 0, tec: 0, pub: 0, propostas: 0, negociar: 0, salOferta: 0 };
@@ -187,59 +196,57 @@ function listarItensFinancas(catId = null) {
   const vendaPorCat = { staff: 'Dispensar', patrimonio: 'Vender', negocios: 'Resgatar', legado: null };
 
   return CATALOGO_FINANCAS.filter(x => !catId || x.cat === catId).map(it => {
-    const qtd = fin.itens[it.id] || 0;
+    const lim = limitesCompraItem(it);
+    const qtd = lim.atual;
     const feitoNoAno = !!(it.porTemporada && fin.eventosAno[it.id] === E?.ano);
-    const atingiuLimite = !it.porTemporada && qtd >= (it.maxQtd || 1);
+    const atingiuLimite = !it.porTemporada && lim.restante <= 0;
     const saldoOk = (E?.j?.fortuna || 0) >= it.custo;
     let motivoBloqueio = null;
     if (bloqueioCarreira) motivoBloqueio = bloqueioCarreira;
     else if (feitoNoAno) motivoBloqueio = 'Já realizado nesta temporada';
-    else if (atingiuLimite) motivoBloqueio = it.maxQtd > 1 ? 'Limite de cotas atingido' : (it.cat === 'staff' ? 'Já contratado' : 'Já adquirido');
+    else if (atingiuLimite) motivoBloqueio = lim.maxQtd > 1 ? 'Limite de cotas atingido' : (it.cat === 'staff' ? 'Já contratado' : 'Já adquirido');
     else if (!saldoOk) motivoBloqueio = 'Saldo insuficiente';
 
     const vVenda = valorVendaItem(it);
     const podeVender = !bloqueioCarreira && qtd > 0 && !!(it.vendavel || it.dispensavel);
     return {
-      ...it,
-      qtd,
-      possui: qtd > 0,
-      feitoNoAno,
-      valorVenda: vVenda,
-      valorPosicao: vVenda * qtd,
+      ...it, qtd, possui: qtd > 0, feitoNoAno, valorVenda: vVenda, valorPosicao: vVenda * qtd,
+      restante: lim.restante, maxCompravel: lim.maxCompravel, permiteMultiplo: lim.permiteMultiplo,
       rendaEstimada: it.cat === 'negocios' && qtd > 0 ? Math.round(it.custo * qtd * taxaEstimadaNegocio(it)) : 0,
-      podeComprar: !motivoBloqueio,
-      motivoBloqueio,
-      podeVender,
+      podeComprar: !motivoBloqueio, motivoBloqueio, podeVender,
       acaoCompra: it.porTemporada ? 'Realizar' : (acaoPorCat[it.cat] || 'Comprar'),
-      acaoVenda: podeVender ? vendaPorCat[it.cat] : null,
-      jaAplicouImediato: !!fin.jaComprou[it.id]
+      acaoVenda: podeVender ? vendaPorCat[it.cat] : null, jaAplicouImediato: !!fin.jaComprou[it.id]
     };
   });
 }
 
-function comprarItem(id) {
+function comprarItem(id, qtd = 1) {
   const item = itemCatalogo(id);
   if (!E) return { ok: false, erro: 'Sem carreira ativa.' };
   if (E.fase === 'fim' || E.banido || E.fimMotivo || E.motivoFim || E.encerradoPor || E.imprevistoFatal) return { ok: false, erro: 'Carreira encerrada.' };
   if (!item) return { ok: false, erro: 'Item não encontrado.' };
 
-  const fin = garantirFinancas();
-  const atual = fin.itens[id] || 0;
-  if (item.porTemporada) {
-    if (fin.eventosAno[id] === E.ano) return { ok: false, erro: 'Já realizado nesta temporada.' };
-  } else if (atual >= (item.maxQtd || 1)) {
-    return { ok: false, erro: item.maxQtd > 1 ? 'Limite de cotas atingido.' : 'Você já possui este item.' };
-  }
-  if (E.j.fortuna < item.custo) return { ok: false, erro: 'Saldo insuficiente.' };
+  const fin = garantirFinancas(), lim = limitesCompraItem(item), atual = lim.atual;
+  if (item.porTemporada && fin.eventosAno[id] === E.ano) return { ok: false, erro: 'Já realizado nesta temporada.' };
+  if (!item.porTemporada && lim.restante <= 0) return { ok: false, erro: lim.maxQtd > 1 ? 'Limite de cotas atingido.' : 'Você já possui este item.' };
 
-  E.j.fortuna = Math.max(0, Math.round(E.j.fortuna - item.custo));
-  if (item.porTemporada) {
-    fin.eventosAno[id] = E.ano;
-    fin.beneficentes++;
-    fin.itens[id] = atual + 1;
+  let n;
+  if (qtd === 'max') {
+    if (lim.maxCompravel < 1) return { ok: false, erro: 'Saldo insuficiente.' };
+    n = lim.maxCompravel;
   } else {
-    fin.itens[id] = atual + 1;
+    n = typeof qtd === 'string' && qtd.trim() === '' ? NaN : Number(qtd);
+    if (!Number.isInteger(n) || n <= 0) return { ok: false, erro: 'Quantidade inválida.' };
   }
+  if (item.porTemporada && n > 1) return { ok: false, erro: 'Só pode realizar 1 vez por temporada.' };
+  if (n > lim.restante) return { ok: false, erro: 'Limite de cotas excedido.' };
+
+  const custoTotal = custoCompraItem(item, n);
+  if ((E.j.fortuna || 0) < custoTotal) return { ok: false, erro: 'Saldo insuficiente.' };
+
+  E.j.fortuna = Math.max(0, Math.round(E.j.fortuna - custoTotal));
+  if (item.porTemporada) { fin.eventosAno[id] = E.ano; fin.beneficentes++; }
+  fin.itens[id] = atual + n;
 
   // Bônus imediatos: em itens únicos/vendáveis só aplicam na 1ª compra (evita exploit de comprar/vender).
   const efeitos = { vest: 0, tec: 0, mid: 0, forma: 0, legado: 0 };
@@ -262,8 +269,7 @@ function comprarItem(id) {
   // Marcos de legado
   if (item.legadoPts) {
     if (item.porTemporada) {
-      const jaRegistrados = fin.marcos.filter(m => m.id === id).length;
-      if (jaRegistrados < (item.maxLegadoVezes || 5)) {
+      if (fin.marcos.filter(m => m.id === id).length < (item.maxLegadoVezes || 5)) {
         fin.marcos.push({ id, nome: `${item.marco || item.nome} (${E.ano})`, ano: E.ano, pts: item.legadoPts });
         efeitos.legado = item.legadoPts;
       }
@@ -274,7 +280,7 @@ function comprarItem(id) {
   }
 
   fin.jaComprou[id] = true;
-  return { ok: true, item, qtd: fin.itens[id], gasto: item.custo, efeitos, saldo: Math.round(E.j.fortuna) };
+  return { ok: true, item, qtd: fin.itens[id], qtdComprada: n, gasto: custoTotal, efeitos, saldo: Math.round(E.j.fortuna) };
 }
 
 function venderItem(id) {
@@ -283,8 +289,7 @@ function venderItem(id) {
   if (E.fase === 'fim' || E.banido || E.fimMotivo || E.motivoFim || E.encerradoPor || E.imprevistoFatal) return { ok: false, erro: 'Carreira encerrada.' };
   if (!item) return { ok: false, erro: 'Item não encontrado.' };
 
-  const fin = garantirFinancas();
-  const atual = fin.itens[id] || 0;
+  const fin = garantirFinancas(), atual = fin.itens[id] || 0;
   if (atual <= 0) return { ok: false, erro: 'Você não possui este item.' };
   if (!item.vendavel && !item.dispensavel) return { ok: false, erro: 'Este item não pode ser vendido.' };
 
@@ -292,15 +297,7 @@ function venderItem(id) {
   if (atual <= 1) delete fin.itens[id];
   else fin.itens[id] = atual - 1;
   E.j.fortuna = Math.round(E.j.fortuna + recebido);
-
-  return {
-    ok: true,
-    item,
-    qtdRestante: fin.itens[id] || 0,
-    recebido,
-    dispensado: !!item.dispensavel,
-    saldo: Math.round(E.j.fortuna)
-  };
+  return { ok: true, item, qtdRestante: fin.itens[id] || 0, recebido, dispensado: !!item.dispensavel, saldo: Math.round(E.j.fortuna) };
 }
 
 function simularRetornoNegocio(item, qtd) {
@@ -454,22 +451,10 @@ function resumoPatrimonial() {
   const pontosLegado = soma(fin.marcos, m => m.pts || 0);
 
   return {
-    caixa,
-    bens,
-    investimentos,
-    patrimonioTotal: caixa + bens + investimentos - (fin.agiota?.deve || 0),
-    salarioAnual,
-    rendaPassivaEstimada,
-    custoAnualStaff,
-    manutencaoAnual,
-    custoAnualTotal,
+    caixa, bens, investimentos, patrimonioTotal: caixa + bens + investimentos - (fin.agiota?.deve || 0),
+    salarioAnual, rendaPassivaEstimada, custoAnualStaff, manutencaoAnual, custoAnualTotal,
     saldoAnualEstimado: salarioAnual + rendaPassivaEstimada - custoAnualTotal,
-    staffAtivo,
-    bensPossuidos,
-    negociosPossuidos,
-    marcos: [...fin.marcos],
-    pontosLegado,
-    efeitosAtivos: efeitosFinanceiros()
+    staffAtivo, bensPossuidos, negociosPossuidos, marcos: [...fin.marcos], pontosLegado, efeitosAtivos: efeitosFinanceiros()
   };
 }
 

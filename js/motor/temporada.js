@@ -102,6 +102,7 @@ function simularPrimeiraMetade() {
 
   const t1 = somarComps(compsSem1);
   const nota1 = +(ag ? notaAgenda(ag) : calcularNota(t1, nivelLiga, efFin)).toFixed(2);
+  const jogosSem1 = ag && typeof compactarJogosAgenda === 'function' ? compactarJogosAgenda(ag, 1, c) : [];
 
   // Encerramento imediato de carreira ainda no 1º semestre
   if (encerradoPor) {
@@ -127,7 +128,7 @@ function simularPrimeiraMetade() {
       bolaDeOuroPosicao: null, copaMundoAno: ehAnoCopa1, copaCampeao: copaCampeao1,
       ovrAntes, ovr: ovr(), titulos: E.titulos.slice(titulosAntes), mov: null, financas: balanco,
       tabela: tab1.map(l => ({ n: clube(l.id).nome, p: l.pts, eu: l.id === c.id })),
-      jogosTabela: jogosLiga1, quadros: quadrosSem1,
+      jogosTabela: jogosLiga1, quadros: quadrosSem1, jogos: jogosSem1,
       parcialSem1: { jogos: t1.jogos, gols: t1.gols, ass: t1.ass, nota: nota1, clube: c.id, clubeNome: c.nome },
       clubeMeio: null,
       imprevistos,
@@ -144,6 +145,7 @@ function simularPrimeiraMetade() {
     E.hist.push(reg);
     if (typeof registrarIdolatriaTemporada === 'function') registrarIdolatriaTemporada(reg, c);
   if (typeof gerarFeedReacoes === 'function') reg.feed = gerarFeedReacoes(reg);
+  if (typeof gerarPostsPosPartida === 'function') gerarPostsPosPartida(E, reg);
   if (typeof avaliarDesafiosCarreira === 'function') reg.novosDesafios = avaliarDesafiosCarreira(!!encerradoPor);
   if (encerradoPor && typeof finalizarIdolatriaCarreira === 'function') finalizarIdolatriaCarreira();
   E.fase = 'resultado';
@@ -189,12 +191,14 @@ function simularPrimeiraMetade() {
     ligaRodadas: ag?.lg || null,
     grupoConti: ag?.conti || grupoConti1 || null,
     quadros: quadrosSem1,
+    partidas: jogosSem1,
     copaFora: !!ag?.copa.fora,
     nomes: ag?.nomes || null,
     sel: ag?.sel || null
   };
 
   if (typeof quitarSalariosSemestre === 'function') quitarSalariosSemestre(1, E.contrato.sal);
+  if (!ag && typeof gerarPostsPosPartida === 'function') gerarPostsPosPartida(E, E.parcial);
   gerarMercadoMeio(false);
   E.fase = 'meio';
   salvarEstado();
@@ -363,7 +367,8 @@ function simularSegundaMetade() {
   const t2 = somarComps(compsSem2Raw);
   const nota2 = ag ? notaAgenda(ag) : calcularNota(t2, nivelLiga, efFin);
   const t = somarComps(compsFinal);
-  const j1 = parcial?.jogos || 0, n1 = parcial?.nota || 0, j2 = t2.jogos;
+  const j1 = typeof parcial?.jogos === 'number' ? parcial.jogos : (parcial?.statsSem1?.jogos || 0);
+  const n1 = parcial?.nota || 0, j2 = t2.jogos;
   let nota = 0;
   if (j1 + j2 > 0) {
     if (j1 > 0 && j2 > 0) nota = (n1 * j1 + nota2 * j2) / (j1 + j2);
@@ -387,6 +392,11 @@ function simularSegundaMetade() {
   const imprevistosTodos = [...(parcial?.imprevistos || []), ...imprevistosSem2];
 
   const impFatal = imprevistosTodos.find(im => im.fatal) || ((encerradoPor?.falecido || encerradoPor?.fatal) ? encerradoPor : null);
+  const jogosSem1 = Array.isArray(parcial?.partidas) ? parcial.partidas : (Array.isArray(parcial?.jogos) ? parcial.jogos : []);
+  const jogosTemp = [
+    ...jogosSem1,
+    ...(ag && typeof compactarJogosAgenda === 'function' ? compactarJogosAgenda(ag, 2, c) : [])
+  ];
 
   const reg = {
     ano: E.ano, idade: j.idade, clube: c.nome, c1: c.c1, c2: c.c2, pais: c.pais, nacionalidade: nacionalidadeJogador(), liga: liga.nome, emprestimo: !!E.dono,
@@ -402,7 +412,8 @@ function simularSegundaMetade() {
       c, pais, liga, conf, ag, parcial, tabela, copa, doPais, sel, qCtx,
       resSuper: pfRes.resSuper, resSuperConti: pfRes.resSuperConti, resInter: pfRes.resInter, resMundial: pfRes.resMundial
     }) : [],
-    parcialSem1: parcial ? { jogos: parcial.jogos, gols: parcial.gols, ass: parcial.ass, nota: parcial.nota, clube: parcial.clube, clubeNome: parcial.clubeNome } : null,
+    jogos: jogosTemp,
+    parcialSem1: parcial ? { jogos: j1, gols: parcial.gols, ass: parcial.ass, nota: parcial.nota, clube: parcial.clube, clubeNome: parcial.clubeNome } : null,
     clubeMeio: (parcial && parcial.transferido) ? { de: parcial.clube, deNome: parcial.clubeNome, para: c.id, paraNome: c.nome } : null,
     imprevistos: imprevistosTodos,
     encerradoPor: encerradoPor || null,
@@ -458,6 +469,7 @@ function simularSegundaMetade() {
   }
   if (typeof registrarIdolatriaTemporada === 'function') registrarIdolatriaTemporada(reg, c);
   if (typeof gerarFeedReacoes === 'function') reg.feed = gerarFeedReacoes(reg);
+  if (typeof gerarPostsPosPartida === 'function') gerarPostsPosPartida(E, reg);
   if (typeof avaliarDesafiosCarreira === 'function') reg.novosDesafios = avaliarDesafiosCarreira(!!encerradoPor);
   if (encerradoPor && typeof finalizarIdolatriaCarreira === 'function') finalizarIdolatriaCarreira();
   E.fase = 'resultado';

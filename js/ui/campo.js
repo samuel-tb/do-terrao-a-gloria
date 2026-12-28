@@ -2,38 +2,15 @@
 // Encena uma partida já decidida: os lances têm minuto marcado e a bola chega ao gol na hora certa.
 // Usa física/colisão e IA tática de campo-fisica.js para evitar sobreposição e passes sem sentido.
 
-function coresSelecao(id) {
-  if (!id) return null;
-  if (!SELECOES[id]) {
-    const conv = typeof selecaoConvidada === 'function' ? selecaoConvidada(id) : null;
-    return conv ? { c1: conv.c1, c2: conv.c2 } : null;
-  }
-  if (id === 'BRA') return { c1: '#ffdf00', c2: '#009b3a' };
-  const cs = lerSelecao(id).flag.split('+')[0].split(':')[1].split(',');
-  return { c1: cs[0], c2: cs.find(x => x !== cs[0]) || (luz(cs[0]) > 0.5 ? '#14171a' : '#ffffff') };
-}
-function coresDoJogo(c, adv) {
-  const dist = (a, b) => { const x = hexParaRgb(a), y = hexParaRgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
-  const a = { fundo: c.c1, borda: c.c2 };
-  const opcoes = [[adv?.c1 || '#ffffff', adv?.c2 || '#14171a'], [adv?.c2 || '#14171a', adv?.c1 || '#ffffff'], ['#ffffff', '#14171a'], ['#14171a', '#ffffff']];
-  const [fundo, borda] = opcoes.find(o => dist(o[0], a.fundo) > 130) || opcoes[2];
-  return [a, { fundo, borda }].map(x => ({ ...x, txt: contraste(x.fundo) }));
-}
-function corGoleiro(cores, lado) {
-  const dist = (a, b) => { const x = hexParaRgb(a), y = hexParaRgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
-  const paleta = lado === 0 ? ['#f2a33a', '#35d0ba', '#e868b8', '#c8e64c'] : ['#35d0ba', '#e868b8', '#f2a33a', '#7da8ff'];
-  const escolhida = paleta.find(cor => cores.every(t => dist(cor, t.fundo) > 125)) || paleta[0];
-  return { fundo: escolhida, txt: contraste(escolhida) };
-}
-
 function criarCampo(canvas, cfg) {
   const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height, MX = W * 0.045, MY = H * 0.05, CW = W - MX * 2, CH = H - MY * 2;
   const px = x => MX + x * CW, py = y => MY + y * CH, dif = cfg.dif || 0;
   const acaso = (a, b) => a + Math.random() * (b - a);
   const coresGol = [corGoleiro(cfg.cores, 0), corGoleiro(cfg.cores, 1)];
+  const ehTipoImp = t => t === 'impedimento' || t === 'gol_anulado';
 
   let relogio = 0, tempo = cfg.min >= 45 ? 2 : 1;
-  let dono = null, voo = null, cron = 1.0, fase = 0, festa = 0, pausaRepor = 0, imuneDesarme = 0, ator = null;
+  let dono = null, voo = null, cron = 1.0, fase = 0, festa = 0, pausaRepor = 0, imuneDesarme = 0, ator = null, impedimento = null;
   let i = cfg.lances.findIndex(l => l.m > cfg.min);
   if (i < 0) i = cfg.lances.length;
   const bola = { x: 0.5, y: 0.5, z: 0, vx: 0, vy: 0, rastro: [] };
@@ -49,8 +26,18 @@ function criarCampo(canvas, cfg) {
 
   function saida(lado) {
     posicionarSaidaCampo(times, lado, paraCampo);
-    dono = { lado, k: 9 }; voo = null; fase = 0; festa = 0; ator = null; cron = 0.85; imuneDesarme = 1.0; pausaRepor = 0;
+    dono = { lado, k: 9 }; voo = null; fase = 0; festa = 0; ator = null; impedimento = null; cron = 0.85; imuneDesarme = 1.0; pausaRepor = 0;
     Object.assign(bola, { x: 0.5, y: 0.5, z: 0, vx: 0, vy: 0, rastro: [] });
+  }
+
+  function encerrarImpedimento() {
+    if (!impedimento) return;
+    const ladoDef = 1 - impedimento.lado;
+    const cobr = times[ladoDef][impedimento.cobradorK] || rivalMaisPerto(times[ladoDef], impedimento.posCobranca[0], impedimento.posCobranca[1]);
+    dono = { lado: ladoDef, k: cobr.k }; voo = null;
+    Object.assign(bola, { x: limitar(cobr.x, 0.03, 0.97), y: limitar(cobr.y, 0.04, 0.96), z: 0, vx: 0, vy: 0, rastro: [] });
+    pausaRepor = 0.25; cron = 0.72; imuneDesarme = 1.15;
+    impedimento = null;
   }
 
   function passar(alvo, dur, ponto = null, opts = {}) {
@@ -94,6 +81,7 @@ function criarCampo(canvas, cfg) {
   // desarme físico e interceptação de passe em voo (troca de posse orgânica)
   function checarDisputas(dt) {
     if (imuneDesarme > 0) imuneDesarme = Math.max(0, imuneDesarme - dt);
+    if (impedimento) return;
     const travadoParaLance = fase >= 2 || (fase === 1 && ator && dono && dono.lado === ator.lado);
 
     // 1. interceptação de passe comum no meio do caminho
@@ -133,7 +121,9 @@ function criarCampo(canvas, cfg) {
   // escolhe atores e geometria do lance sem nunca mandar o atacante recuar na cara do gol
   function prepararLance(l, resta) {
     if (festa > 0) { if (resta > 2.8) return false; festa = 0; saida(l.lado); }
+    if (impedimento) { if (resta > 2.8) return false; encerrarImpedimento(); }
     pausaRepor = 0;
+    const ehImp = ehTipoImp(l.t);
     const eu = l.eu && l.lado === 0;
     const excluiEu = k => cfg.jogou && l.lado === 0 && k === cfg.vaga;
     const livresFin = [7, 8, 9, 10].filter(k => !excluiEu(k));
@@ -144,10 +134,10 @@ function criarCampo(canvas, cfg) {
 
     const pFin = times[l.lado][final];
     const [finX, finY] = paraCampo(l.lado, pFin.x, pFin.y);
-    // jogada individual se o finalizador já tem a bola lá na frente e não precisa de assistência do usuário
-    const direto = !l.assEu && dono && dono.lado === l.lado && dono.k === final && finX >= 0.54;
+    // impedimento sempre exige passe em profundidade; demais lances podem ser jogada individual
+    const direto = !ehImp && !l.assEu && dono && dono.lado === l.lado && dono.k === final && finX >= 0.54;
 
-    const outrosPas = [6, 7, 8, 10].filter(k => k !== final && !excluiEu(k));
+    const outrosPas = [6, 7, 8, 10, 5].filter(k => k !== final && !excluiEu(k));
     const jaTem = dono && dono.lado === l.lado && dono.k !== final && dono.k !== 0 && !excluiEu(dono.k) ? dono.k : null;
     const passe = l.assEu ? cfg.vaga : jaTem || outrosPas.slice().sort((a, b) =>
       distEnt(times[l.lado][a], bola) - distEnt(times[l.lado][b], bola)
@@ -156,25 +146,32 @@ function criarCampo(canvas, cfg) {
     const pPas = times[l.lado][passe];
     const [pasX, pasY] = paraCampo(l.lado, pPas.x, pPas.y);
     const lateral = pasY < 0.5 ? -1 : 1;
-    // o armador NUNCA recua: avança de onde está até a zona de assistência (ou linha de fundo se já entrou)
-    const pxAlvo = limitar(Math.max(pasX + 0.02, 0.58), 0.58, Math.max(0.76, Math.min(0.86, pasX + 0.02)));
+    const linhaImp = ehImp ? acaso(0.71, 0.76) : null;
+    const pxAlvo = ehImp
+      ? limitar(Math.min(linhaImp - 0.10, Math.max(0.50, pasX + 0.02)), 0.50, linhaImp - 0.08)
+      : limitar(Math.max(pasX + 0.02, 0.58), 0.58, Math.max(0.76, Math.min(0.86, pasX + 0.02)));
     const pyAlvo = limitar(0.5 + lateral * acaso(0.18, 0.30), 0.14, 0.86);
-    // o finalizador sempre recebe à frente (ou na diagonal da grande área) para bater pro gol
-    const fxAlvo = direto
-      ? limitar(Math.max(finX + 0.07, 0.79), 0.79, 0.89)
-      : limitar(Math.max(pxAlvo + 0.04, acaso(0.79, 0.87)), 0.79, 0.89);
-    const fyAlvo = direto
-      ? limitar(finY + (0.5 - finY) * 0.45, 0.32, 0.68)
-      : limitar(0.5 - lateral * acaso(0.03, 0.14), 0.32, 0.68);
+    const fxAlvo = ehImp
+      ? limitar(linhaImp + acaso(0.065, 0.105), 0.78, 0.89)
+      : direto
+        ? limitar(Math.max(finX + 0.07, 0.79), 0.79, 0.89)
+        : limitar(Math.max(pxAlvo + 0.04, acaso(0.79, 0.87)), 0.79, 0.89);
+    const fyAlvo = ehImp
+      ? limitar(0.5 - lateral * acaso(0.04, 0.16), 0.28, 0.72)
+      : direto
+        ? limitar(finY + (0.5 - finY) * 0.45, 0.32, 0.68)
+        : limitar(0.5 - lateral * acaso(0.03, 0.14), 0.32, 0.68);
 
     const canto = Math.random() < 0.5 ? -1 : 1;
-    const alvo = l.t === 'gol'
+    const alvo = (l.t === 'gol' || l.t === 'gol_anulado')
       ? [1.022, 0.5 + canto * acaso(0.028, 0.046)]
-      : l.t === 'defesa'
-        ? [0.972, 0.5 + canto * acaso(0.025, 0.045)]
-        : [1.035, 0.5 + canto * acaso(0.085, 0.145)];
+      : l.t === 'impedimento'
+        ? [fxAlvo, fyAlvo]
+        : l.t === 'defesa'
+          ? [0.972, 0.5 + canto * acaso(0.025, 0.045)]
+          : [1.035, 0.5 + canto * acaso(0.085, 0.145)];
 
-    ator = { lado: l.lado, final, passe, direto, px: pxAlvo, py: pyAlvo, fx: fxAlvo, fy: fyAlvo, alvo, contrape: Math.random() < 0.45 };
+    ator = { lado: l.lado, final, passe, direto, px: pxAlvo, py: pyAlvo, fx: fxAlvo, fy: fyAlvo, alvo, contrape: Math.random() < 0.45, impTipo: ehImp ? l.t : null, linhaImp, snapImp: null };
     fase = direto ? 2 : 1;
     return true;
   }
@@ -182,6 +179,7 @@ function criarCampo(canvas, cfg) {
   // conduz o lance ensaiado até o minuto exato: 1 = recuperação/armação, 2 = último passe, 3 = chute
   function conduzirLance(l, resta) {
     if (fase === 0 && !prepararLance(l, resta)) return;
+    const ehImpSimples = l.t === 'impedimento';
 
     if (fase === 1) {
       const pPas = times[l.lado][ator.passe];
@@ -202,19 +200,23 @@ function criarCampo(canvas, cfg) {
       const pFin = times[l.lado][ator.final];
       const [fxC, fyC] = paraCampo(l.lado, ator.fx, ator.fy);
       const [axC, ayC] = paraCampo(l.lado, ...ator.alvo);
-      const durChute = limitar(distMetrica(fxC, fyC, axC, ayC) / VEL_CHUTE, 0.16, 0.42);
+      const durChute = ehImpSimples ? 0 : limitar(distMetrica(fxC, fyC, axC, ayC) / VEL_CHUTE, 0.16, 0.42);
       const durPasse = tempoPasse(distMetrica(bola.x, bola.y, pFin.x, pFin.y));
       const pronto = !voo && dono && dono.lado === l.lado;
-      if ((pronto && resta <= durPasse + SEG_DOMINIO + durChute) || resta <= Math.max(0.55, durChute + 0.35)) {
+      const gatilho = ehImpSimples ? durPasse + 0.16 : durPasse + SEG_DOMINIO + durChute;
+      const emerg = ehImpSimples ? 0.45 : Math.max(0.55, durChute + 0.35);
+      if ((pronto && resta <= gatilho) || resta <= emerg) {
         fase = 2;
+        if (ator.impTipo) ator.snapImp = registrarSnapshotImpedimento(times[1 - l.lado], pFin, l.lado, ator.linhaImp, paraCampo);
         if (!dono || dono.lado !== l.lado || dono.k !== ator.final) {
-          const dur = limitar(Math.min(durPasse, resta - durChute - 0.12), 0.14, 0.65);
+          const durLim = ehImpSimples ? Math.max(0.14, resta - 0.05) : Math.max(0.14, resta - durChute - 0.12);
+          const dur = limitar(Math.min(durPasse, durLim), 0.14, 0.7);
           passar({ lado: l.lado, k: ator.final }, dur, null, { deLado: l.lado, lead: [(fxC - pFin.x) * 0.35, (fyC - pFin.y) * 0.35] });
         }
       }
     }
 
-    if (fase === 2) {
+    if (fase === 2 && !ehImpSimples) {
       const [axC, ayC] = paraCampo(l.lado, ...ator.alvo);
       const durChute = limitar(distMetrica(bola.x, bola.y, axC, ayC) / VEL_CHUTE, 0.14, 0.45);
       const comFinalizador = !voo && dono && dono.lado === l.lado && dono.k === ator.final;
@@ -228,11 +230,28 @@ function criarCampo(canvas, cfg) {
     if (resta > 0) return;
     i++; fase = 0; voo = null;
     const [axC, ayC] = paraCampo(l.lado, ...ator.alvo);
-    bola.x = axC; bola.y = ayC; bola.z = 0;
     if (l.t === 'gol') {
+      bola.x = axC; bola.y = ayC; bola.z = 0;
       festa = 2.6; dono = null;
       bola.vx = (paraDireita(l.lado) ? 0.04 : -0.04); bola.vy = 0;
+    } else if (ehTipoImp(l.t)) {
+      const pFin = times[l.lado][ator.final];
+      const snap = ator.snapImp || registrarSnapshotImpedimento(times[1 - l.lado], pFin, l.lado, ator.linhaImp || 0.74, paraCampo);
+      const anulado = l.t === 'gol_anulado';
+      const posCobranca = anulado ? [snap.atacTelaX, snap.atacTelaY] : [limitar(pFin.x, 0.05, 0.95), limitar(pFin.y, 0.06, 0.94)];
+      const defs = times[1 - l.lado].slice(1, 5);
+      const cobr = rivalMaisPerto(defs, posCobranca[0], posCobranca[1]);
+      if (anulado) {
+        bola.x = axC; bola.y = ayC; bola.z = 0;
+        bola.vx = (paraDireita(l.lado) ? 0.04 : -0.04); bola.vy = 0;
+      } else {
+        bola.x = posCobranca[0]; bola.y = posCobranca[1]; bola.z = 0; bola.vx = 0; bola.vy = 0;
+      }
+      dono = null; ator = null;
+      const durImp = anulado ? 2.75 : 2.25;
+      impedimento = { ...snap, t: durImp, dur: durImp, anulado, var: !!l.var, posCobranca, cobradorK: cobr.k };
     } else {
+      bola.x = axC; bola.y = ayC; bola.z = 0;
       ator = null;
       dono = { lado: 1 - l.lado, k: 0 };
       pausaRepor = l.t === 'defesa' ? 0.75 : 0.55;
@@ -274,10 +293,17 @@ function criarCampo(canvas, cfg) {
       bola.x += (bxAlvo - bola.x) * Math.min(1, dt * 16);
       bola.y += (byAlvo - bola.y) * Math.min(1, dt * 16);
       bola.z = 0;
-    } else if (festa > 0) {
-      // bola desacelera suavemente no fundo da rede após o gol
-      bola.x = limitar(bola.x + bola.vx * dt, -0.024, 1.024);
-      bola.vx *= Math.pow(0.08, dt);
+    } else if (festa > 0 || (impedimento && impedimento.anulado)) {
+      if (impedimento && impedimento.anulado && impedimento.t <= 0.65) {
+        // reposiciona a bola suavemente no ponto do tiro livre indireto para reiniciar o jogo
+        bola.x += (impedimento.posCobranca[0] - bola.x) * Math.min(1, dt * 8);
+        bola.y += (impedimento.posCobranca[1] - bola.y) * Math.min(1, dt * 8);
+        bola.vx = 0; bola.vy = 0;
+      } else {
+        // bola desacelera suavemente no fundo da rede após o gol (ou gol anulado)
+        bola.x = limitar(bola.x + bola.vx * dt, -0.024, 1.024);
+        bola.vx *= Math.pow(0.08, dt);
+      }
     }
   }
 
@@ -306,13 +332,26 @@ function criarCampo(canvas, cfg) {
             // acelera para desarmar o rival e iniciar o lance sem teletransporte
             alvoTela = [bola.x, bola.y]; vel = 0.21; pressa = 6.5;
           }
+        } else if (ator.impTipo && fase === 1 && p.k >= 1 && p.k <= 4) {
+          // linha defensiva segura posição adiantada para caracterizar a linha de impedimento
+          x = limitar(1 - ator.linhaImp + (p.k === 1 || p.k === 4 ? 0.02 : 0), 0.20, 0.36);
+          vel = 0.14; pressa = 4.2;
         } else if (fase === 3 && p.k === 0) {
           // goleiro defensor reage ao chute: encaixa na defesa, falha/contrapé no gol
           const desvio = 0.5 - ator.alvo[1];
           const tipo = cfg.lances[i]?.t;
           x = 0.024;
-          y = tipo === 'defesa' ? 0.5 + desvio : tipo === 'gol' ? 0.5 + desvio * (ator.contrape ? -0.55 : 0.42) : 0.5 + desvio * 0.7;
+          y = tipo === 'defesa' ? 0.5 + desvio : (tipo === 'gol' || tipo === 'gol_anulado') ? 0.5 + desvio * (ator.contrape ? -0.55 : 0.42) : 0.5 + desvio * 0.7;
           vel = 0.36; pressa = 13;
+        }
+      }
+
+      // parada da jogada após marcação do impedimento: cobrador vai até a bola e os demais desaceleram
+      if (impedimento) {
+        if (p.lado === 1 - impedimento.lado && p.k === impedimento.cobradorK) {
+          alvoTela = impedimento.posCobranca; vel = 0.15; pressa = 4.6;
+        } else {
+          alvoTela = [p.x, p.y]; vel = 0.02; pressa = 2.0;
         }
       }
 
@@ -387,19 +426,20 @@ function criarCampo(canvas, cfg) {
 
   function passoSub(dt, minuto, segMin) {
     relogio += dt;
-    if (tempo === 1 && minuto >= 45) { tempo = 2; festa = 0; saida(1); }
+    if (tempo === 1 && minuto >= 45) { tempo = 2; festa = 0; impedimento = null; saida(1); }
     const l = cfg.lances[i], resta = l ? (l.m - minuto) * segMin : Infinity;
     if (festa > 0) { festa = Math.max(0, festa - dt); if (festa === 0) saida(ator ? 1 - ator.lado : 0); }
+    if (impedimento) { impedimento.t = Math.max(0, impedimento.t - dt); if (impedimento.t === 0) encerrarImpedimento(); }
     if (pausaRepor > 0) pausaRepor = Math.max(0, pausaRepor - dt);
 
     if (l && resta <= SEG_LANCE) conduzirLance(l, resta);
-    else if (dono && festa <= 0 && pausaRepor <= 0) {
+    else if (dono && festa <= 0 && !impedimento && pausaRepor <= 0) {
       // sob pressão próxima do marcador, o portador toca mais rápido em vez de esperar o bote
       const pDono = jogador(dono);
       const { pressao } = dono.k ? pressaoFrontal(pDono, times[1 - dono.lado], paraCampo) : { pressao: 0 };
       cron -= dt * (pressao > 0.45 ? 1.85 : 1);
       if (cron <= 0) decidirPasse();
-    } else if (!dono && !voo && festa <= 0 && !fase) {
+    } else if (!dono && !voo && festa <= 0 && !impedimento && !fase) {
       // salvaguarda: se a bola ficar solta sem dono nem voo, o jogador mais próximo assume
       const perto = rivalMaisPerto(todos, bola.x, bola.y);
       dono = { lado: perto.lado, k: perto.k }; cron = 0.45;
@@ -417,31 +457,10 @@ function criarCampo(canvas, cfg) {
     for (let s = 0; s < passos; s++) passoSub(sub, minuto - (dt - sub * (s + 1)) / segMin, segMin);
   }
 
-  function gramado() {
-    for (let f = 0; f < 12; f++) { ctx.fillStyle = f % 2 ? '#24803f' : '#1f7539'; ctx.fillRect(f * W / 12, 0, W / 12 + 1, H); }
-    ctx.strokeStyle = 'rgba(255,255,255,.82)'; ctx.lineWidth = 2.4;
-    ctx.strokeRect(MX, MY, CW, CH);
-    ctx.beginPath(); ctx.moveTo(W / 2, MY); ctx.lineTo(W / 2, H - MY); ctx.stroke();
-    ctx.beginPath(); ctx.arc(W / 2, H / 2, CH * 0.135, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.beginPath(); ctx.arc(W / 2, H / 2, 3.2, 0, Math.PI * 2); ctx.fill();
-    for (const s of [0, 1]) {
-      const cx = (x, w) => (s ? px(1) - x - w : px(0) + x);
-      const penX = s ? px(1) - CW * 0.105 : px(0) + CW * 0.105;
-      ctx.strokeRect(cx(0, CW * 0.157), py(0.204), CW * 0.157, CH * 0.592);
-      ctx.strokeRect(cx(0, CW * 0.052), py(0.365), CW * 0.052, CH * 0.27);
-      // marca do pênalti e meia-lua da grande área
-      ctx.beginPath(); ctx.arc(penX, H / 2, 2.8, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(penX, H / 2, CH * 0.135, s ? Math.PI - 0.65 : -0.65, s ? Math.PI + 0.65 : 0.65); ctx.stroke();
-      // balizas com rede suave
-      ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fillRect(cx(-MX * 0.62, MX * 0.62), py(0.444), MX * 0.62, CH * 0.112);
-      ctx.strokeRect(cx(-MX * 0.62, MX * 0.62), py(0.444), MX * 0.62, CH * 0.112);
-      ctx.fillStyle = 'rgba(255,255,255,.85)';
-    }
-  }
-
+  const dim = { W, H, MX, MY, CW, CH, px, py };
   function desenharCampo() {
-    gramado();
+    desenharGramadoCampo(ctx, dim);
+    if (impedimento) desenharImpedimentoCampo(ctx, impedimento, dim, relogio);
     const R = W * 0.0145;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const p of todos.slice().sort((a, b) => a.y - b.y)) {
@@ -465,21 +484,9 @@ function criarCampo(canvas, cfg) {
         ctx.strokeText(cfg.nome, x, ny); ctx.fillStyle = '#ffd84a'; ctx.fillText(cfg.nome, x, ny);
       }
     }
-    // rastro sutil no chute forte
-    if (bola.rastro.length > 1) {
-      for (let r = 0; r < bola.rastro.length; r++) {
-        const pt = bola.rastro[r], frac = (r + 1) / bola.rastro.length;
-        ctx.fillStyle = `rgba(255,255,255,${(frac * 0.32).toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(px(pt.x), py(pt.y), W * 0.0048 * frac, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-    const bx = px(bola.x), by = py(bola.y), rb = W * 0.0062, alt = bola.z * H;
-    ctx.fillStyle = `rgba(0,0,0,${Math.max(0.14, 0.36 - bola.z * 5).toFixed(2)})`;
-    ctx.beginPath(); ctx.ellipse(bx + 1.5 + alt * 0.25, by + 3 + alt * 0.15, rb * (1 + bola.z * 3), rb * 0.72, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#14171a'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(bx, by - alt, rb * (1 + bola.z * 7.5), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    desenharBolaCampo(ctx, bola, dim);
   }
 
   saida(tempo === 1 ? 0 : 1);
-  return { passo, desenhar: desenharCampo, estado: () => ({ bola: { ...bola }, fase, tempo, i, dono, times }) };
+  return { passo, desenhar: desenharCampo, estado: () => ({ bola: { ...bola }, fase, tempo, i, dono, impedimento, times }) };
 }

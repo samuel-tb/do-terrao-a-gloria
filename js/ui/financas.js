@@ -1,60 +1,25 @@
 // ===== TELAS: FINANÇAS, PATRIMÔNIO & BALANÇO =====
 // ---------- ajudantes locais de i18n e formatação ----------
-function _finInterp(texto, vars) {
-  if (!vars || typeof texto !== 'string') return texto;
-  return texto.replace(/\{(\w+)\}/g, (_, k) => (k in vars && vars[k] != null ? String(vars[k]) : `{${k}}`));
-}
+const _finInterp = (texto, vars) => (!vars || typeof texto !== 'string' ? texto : texto.replace(/\{(\w+)\}/g, (_, k) => (k in vars && vars[k] != null ? String(vars[k]) : `{${k}}`)));
 function _finTr(chave, fallback, vars) {
-  if (typeof t === 'function') {
-    const res = t(chave, vars);
-    if (res && res !== chave) return res;
-  }
+  if (typeof t === 'function') { const res = t(chave, vars); if (res && res !== chave) return res; }
   return _finInterp(fallback || chave, vars);
 }
-function _finTrHtml(chave, fallback, htmlVars) {
-  const base = _finTr(chave, fallback);
-  return esc(base).replace(/\{(\w+)\}/g, (_, k) => (htmlVars && k in htmlVars && htmlVars[k] != null ? String(htmlVars[k]) : `{${k}}`));
-}
+const _finTrHtml = (chave, fallback, htmlVars) => esc(_finTr(chave, fallback)).replace(/\{(\w+)\}/g, (_, k) => (htmlVars && k in htmlVars && htmlVars[k] != null ? String(htmlVars[k]) : `{${k}}`));
 function _finPl(n, chSing, chPlur, fbSing, fbPlur) {
   const v = Number(n) || 0;
-  if (typeof tPlural === 'function' && typeof t === 'function') {
-    const ch = Math.abs(v) === 1 ? chSing : chPlur;
-    if (t(ch) !== ch) return tPlural(v, chSing, chPlur);
-  }
+  if (typeof tPlural === 'function' && typeof t === 'function' && t(Math.abs(v) === 1 ? chSing : chPlur) !== (Math.abs(v) === 1 ? chSing : chPlur)) return tPlural(v, chSing, chPlur);
   return plural(v, fbSing, fbPlur);
 }
-function _finNum(n) {
-  return typeof formatarNumero === 'function' ? formatarNumero(n) : num(n);
-}
-function _finDin(v, opcoes, paisOuEstado = E) {
-  if (typeof formatarValorComEstimativa === 'function') {
-    return formatarValorComEstimativa(v, paisOuEstado, opcoes).texto;
-  }
-  if (typeof formatarMoeda === 'function') return formatarMoeda(v, paisOuEstado, opcoes);
-  return opcoes?.sinal ? reaisSinal(v) : reais(v);
-}
-function _finDinHtml(v, opcoes, paisOuEstado = E) {
-  if (typeof formatarValorComEstimativaHtml === 'function') {
-    return formatarValorComEstimativaHtml(v, paisOuEstado, opcoes);
-  }
-  return esc(_finDin(v, opcoes, paisOuEstado));
-}
-function _finZeroHtml(paisOuEstado = E) {
-  return _finDinHtml(0, undefined, paisOuEstado);
-}
+const finQtdSel = {};
+const _finNum = n => (typeof formatarNumero === 'function' ? formatarNumero(n) : num(n));
+const _finDin = (v, opcoes, p = E) => (typeof formatarValorComEstimativa === 'function' ? formatarValorComEstimativa(v, p, opcoes).texto : typeof formatarMoeda === 'function' ? formatarMoeda(v, p, opcoes) : (opcoes?.sinal ? reaisSinal(v) : reais(v)));
+const _finDinHtml = (v, opcoes, p = E) => (typeof formatarValorComEstimativaHtml === 'function' ? formatarValorComEstimativaHtml(v, p, opcoes) : esc(_finDin(v, opcoes, p)));
+const _finZeroHtml = (p = E) => _finDinHtml(0, undefined, p);
 function _finCarreiraEncerrada() {
   if (!E) return true;
   const reg = Array.isArray(E.hist) && E.hist.length ? E.hist[E.hist.length - 1] : null;
-  return !!(
-    E.fase === 'fim' ||
-    E.banido ||
-    E.fimMotivo ||
-    E.motivoFim ||
-    E.encerradoPor ||
-    E.imprevistoFatal ||
-    reg?.encerradoPor ||
-    reg?.imprevistoFatal
-  );
+  return !!(E.fase === 'fim' || E.banido || E.fimMotivo || E.motivoFim || E.encerradoPor || E.imprevistoFatal || reg?.encerradoPor || reg?.imprevistoFatal);
 }
 function _finMotivoCarreiraEncerrada() {
   if (E?.banido) return _finTr('fim.banidoTitulo', 'Banido do futebol');
@@ -66,34 +31,16 @@ function _finMotivoCarreiraEncerrada() {
   }
   return _finTr('financas.carreiraEncerrada', 'Carreira encerrada');
 }
-function _finPct(v) {
-  const val = Math.round(v * 1000) / 10;
-  const sinal = val > 0 ? '+' : '';
-  if (typeof obterInfoIdioma === 'function') {
-    try {
-      const info = obterInfoIdioma();
-      return `${sinal}${val.toLocaleString(info.locale, { maximumFractionDigits: 1 })}%`;
-    } catch { /* fallback abaixo */ }
-  }
-  return pct(v);
-}
 function _finTaxaPct(taxa) {
-  const val = Number(taxa) || 0;
-  const sinal = val > 0 ? '+' : '';
+  const val = Number(taxa) || 0, sinal = val > 0 ? '+' : '';
   if (typeof obterInfoIdioma === 'function') {
-    try {
-      const info = obterInfoIdioma();
-      return `${sinal}${val.toLocaleString(info.locale, { maximumFractionDigits: 1 })}%`;
-    } catch { /* fallback abaixo */ }
+    try { return `${sinal}${val.toLocaleString(obterInfoIdioma().locale, { maximumFractionDigits: 1 })}%`; } catch { /* fallback */ }
   }
   return `${sinal}${String(val).replace('.', ',')}%`;
 }
-function _finRep(k) {
-  return typeof tRep === 'function' ? tRep(k) : (NOMES_REP[k] || k);
-}
-function _finTradObj(obj) {
-  return obj && typeof tFinanca === 'function' ? tFinanca(obj) : obj;
-}
+const _finPct = v => (typeof obterInfoIdioma === 'function' ? _finTaxaPct(Math.round(v * 1000) / 10) : pct(v));
+const _finRep = k => (typeof tRep === 'function' ? tRep(k) : (NOMES_REP[k] || k));
+const _finTradObj = obj => (obj && typeof tFinanca === 'function' ? tFinanca(obj) : obj);
 function _finNomeNegocio(d) {
   if (!d) return '';
   if (d.id && typeof CATALOGO_FINANCAS !== 'undefined' && typeof tFinanca === 'function') {
@@ -108,6 +55,9 @@ function _finMotivo(raw, fallbackPadrao = '') {
   const mapa = {
     'Saldo insuficiente': () => _finTr('financas.semCaixa', 'Caixa insuficiente'),
     'Limite de cotas atingido': () => _finTr('financas.limiteAtingido', 'Limite atingido'),
+    'Limite de cotas excedido': () => _finTr('financas.limiteExcedido', 'Excede o limite de cotas'),
+    'Quantidade inválida': () => _finTr('financas.qtdInvalida', 'Quantidade inválida'),
+    'Só pode realizar 1 vez por temporada': () => _finTr('financas.umaVezAno', 'Apenas 1x por temporada'),
     'Já contratado': () => _finTr('financas.statusContratado', 'Contratado'),
     'Já adquirido': () => _finTr('financas.statusAdquirido', 'Adquirido'),
     'Você já possui este item': () => _finTr('financas.statusAdquirido', 'Adquirido'),
@@ -117,15 +67,47 @@ function _finMotivo(raw, fallbackPadrao = '') {
   };
   return mapa[norm] ? mapa[norm]() : raw;
 }
-function _finAcaoCompra(it) {
-  if (it.porTemporada || it.cat === 'legado') return _finTr('financas.btnRealizar', 'Realizar');
-  if (it.cat === 'staff') return _finTr('financas.btnContratar', 'Contratar');
-  if (it.cat === 'negocios') return _finTr('financas.btnInvestir', 'Investir');
-  return _finTr('financas.btnComprar', 'Comprar');
+const _finAcaoCompra = it => (it.porTemporada || it.cat === 'legado' ? _finTr('financas.btnRealizar', 'Realizar') : it.cat === 'staff' ? _finTr('financas.btnContratar', 'Contratar') : it.cat === 'negocios' ? _finTr('financas.btnInvestir', 'Investir') : _finTr('financas.btnComprar', 'Comprar'));
+const _finAcaoVenda = it => (it.cat === 'staff' ? _finTr('financas.btnDispensar', 'Dispensar') : _finTr('financas.btnVender', 'Vender'));
+const _finPresets = it => [1, 5, 10].filter(n => n <= (it.maxQtd || 1));
+function _finQtdAtual(it) {
+  const max = Math.max(1, it.maxCompravel || 0);
+  const salvo = Number(finQtdSel[it.id]);
+  const v = Number.isInteger(salvo) && salvo >= 1 ? Math.min(salvo, max) : 1;
+  finQtdSel[it.id] = v;
+  return v;
 }
-function _finAcaoVenda(it) {
-  if (it.cat === 'staff') return _finTr('financas.btnDispensar', 'Dispensar');
-  return _finTr('financas.btnVender', 'Vender');
+function _finSyncMulti(card, id, rawVal, atualizarInput = false) {
+  const box = card?.querySelector(`.fin-multi[data-fin-multi="${id}"]`);
+  const btn = card?.querySelector(`.fin-btn-comprar[data-v="${id}"]`);
+  if (!box || !btn) return;
+  const custo = Number(box.dataset.custo) || 0, max = Number(box.dataset.max) || 0, rest = Number(box.dataset.rest) || 0;
+  const inp = box.querySelector('.fin-qtd-input'), avisoEl = card.querySelector('.fin-qtd-aviso');
+  const txt = String(rawVal ?? '').trim(), n = txt === '' ? NaN : Number(txt);
+  const valido = Number.isInteger(n) && n >= 1 && n <= max;
+  if (atualizarInput && inp) inp.value = String(valido ? n : Math.max(1, Math.min(max, n || 1)));
+  if (valido) finQtdSel[id] = n;
+  btn.disabled = !valido;
+  const qSpan = btn.querySelector('.fin-btn-qtd'), tSpan = btn.querySelector('.fin-btn-total');
+  const qPrev = Number.isInteger(n) && n >= 1 ? n : 1;
+  if (qSpan) qSpan.textContent = `${qPrev}x`;
+  if (tSpan) tSpan.innerHTML = _finDinHtml(custo * qPrev);
+  const bDec = box.querySelector('[data-step="-1"]'), bInc = box.querySelector('[data-step="1"]');
+  if (bDec) bDec.disabled = !(Number.isInteger(n) && n > 1);
+  if (bInc) bInc.disabled = !(Number.isInteger(n) && n < max);
+  box.querySelectorAll('.fin-preset').forEach(b => {
+    const pv = b.dataset.preset === 'max' ? max : Number(b.dataset.preset);
+    b.classList.toggle('on', valido && n === pv && (b.dataset.preset !== 'max' || !box.querySelector(`.fin-preset[data-preset="${max}"]`)));
+  });
+  if (avisoEl) {
+    if (valido) { avisoEl.textContent = ''; avisoEl.hidden = true; }
+    else {
+      avisoEl.textContent = !txt || !Number.isInteger(n) || n < 1 ? _finTr('financas.qtdFaixa', 'Informe de 1 a {max}', { max })
+        : n > rest ? _finTr('financas.limiteRestante', 'Restam {n} cotas', { n: rest })
+        : _finTr('financas.maxSaldo', 'Máx. pelo caixa: {max}', { max });
+      avisoEl.hidden = false;
+    }
+  }
 }
 
 // ---------- aba finanças & patrimônio ----------
@@ -185,6 +167,22 @@ function abaFinancas() {
     if (it.vendavel) tags.push(`<span class="fin-tag">${_finTrHtml('financas.revenda', 'Revenda: {val} ({pct}%)', { val: _finDinHtml(it.valorVenda), pct: esc(String(Math.round(it.liquidez * 100))) })}</span>`);
     if (it.legadoPts) tags.push(`<span class="fin-tag fin-tag-ouro">${esc(_finTr('financas.legadoTag', '+{pts} Legado', { pts: it.legadoPts }))}</span>`);
 
+    const usaMulti = !!(it.permiteMultiplo && podeComprar && it.maxCompravel > 0);
+    const qtdSel = usaMulti ? _finQtdAtual(it) : 1;
+    const presets = usaMulti ? _finPresets(it) : [];
+    const maxAtivo = usaMulti && qtdSel === it.maxCompravel && !presets.includes(it.maxCompravel);
+    const blocoMulti = usaMulti ? `<div class="fin-multi" data-fin-multi="${esc(it.id)}" data-custo="${it.custo}" data-max="${it.maxCompravel}" data-rest="${it.restante}">
+        <div class="fin-stepper">
+          <button type="button" class="fin-step-btn" data-a="finQtdStep" data-v="${esc(it.id)}:-1" data-step="-1" aria-label="${esc(_finTr('financas.diminuirQtd', 'Diminuir quantidade'))}" ${qtdSel <= 1 ? 'disabled' : ''}>−</button>
+          <input type="number" class="fin-qtd-input" data-fin-qtd="${esc(it.id)}" min="1" max="${it.maxCompravel}" step="1" inputmode="numeric" value="${qtdSel}" aria-label="${esc(_finTr('financas.qtdAria', 'Quantidade para {nome}', { nome: it.nome }))}">
+          <button type="button" class="fin-step-btn" data-a="finQtdStep" data-v="${esc(it.id)}:1" data-step="1" aria-label="${esc(_finTr('financas.aumentarQtd', 'Aumentar quantidade'))}" ${qtdSel >= it.maxCompravel ? 'disabled' : ''}>+</button>
+        </div>
+        <div class="fin-presets">
+          ${presets.map(p => `<button type="button" class="fin-preset ${qtdSel === p ? 'on' : ''}" data-a="finQtd" data-v="${esc(it.id)}:${p}" data-preset="${p}" ${p > it.maxCompravel ? 'disabled' : ''}>${p}x</button>`).join('')}
+          <button type="button" class="fin-preset fin-preset-max ${maxAtivo ? 'on' : ''}" data-a="finQtd" data-v="${esc(it.id)}:max" data-preset="max">${esc(_finTr('financas.btnMax', 'Máx'))} (${it.maxCompravel})</button>
+        </div>
+      </div>` : '';
+
     return `<article class="fin-item ${it.possui ? 'possuido' : ''}">
       <div class="fin-item-topo">
         <div class="fin-item-tit">
@@ -198,9 +196,11 @@ function abaFinancas() {
       </div>
       <p class="fin-desc">${esc(it.desc)}</p>
       <div class="fin-tags">${tags.join('')}</div>
+      ${blocoMulti}
       <div class="fin-acoes">
-        <button class="btn-primario btn-sm" data-a="comprar" data-v="${esc(it.id)}" ${podeComprar ? '' : 'disabled'}>${esc(_finAcaoCompra(it))}</button>
+        <button class="btn-primario btn-sm fin-btn-comprar" data-a="comprar" data-v="${esc(it.id)}" ${podeComprar ? '' : 'disabled'}>${usaMulti ? `${esc(_finAcaoCompra(it))} <span class="fin-btn-qtd">${qtdSel}x</span> · <span class="fin-btn-total">${_finDinHtml(it.custo * qtdSel)}</span>` : esc(_finAcaoCompra(it))}</button>
         ${(it.possui && (it.vendavel || it.dispensavel)) ? `<button class="btn-sec btn-sm" data-a="vender" data-v="${esc(it.id)}" ${podeVender ? '' : 'disabled'}>${esc(_finAcaoVenda(it))}${it.vendavel ? ` (${_finDinHtml(it.valorVenda)})` : ''}</button>` : ''}
+        ${usaMulti ? `<span class="fin-qtd-aviso" hidden></span>` : ''}
         ${!podeComprar && motivoTrad && !(it.possui && it.maxQtd === 1) && !it.feitoNoAno ? `<span class="fin-motivo">${esc(motivoTrad)}</span>` : ''}
       </div>
     </article>`;
@@ -280,27 +280,14 @@ function renderPerdasFinanceiras(perdas) {
     </div>
     <div class="imprevistos-lista">
       ${ordenadas.map(p => {
-        const ehResgate = p.tipo === 'resgate';
-        const tipoCls = ehResgate ? 'sequestro' : 'assalto';
-        const rotuloTipo = ehResgate
-          ? _finTr('imprevisto.sequestroRotulo', 'Segurança · Sequestro')
-          : _finTr('imprevisto.assaltoRotulo', 'Segurança · Assalto');
-        const total = ehResgate
-          ? (p.totalPago ?? p.alvo ?? 0)
-          : (p.totalPerdido ?? ((p.caixaPerdido || 0) + (p.bensPerdidos || 0)));
-        const caixaVal = ehResgate ? (p.caixaPago || 0) : (p.caixaPerdido || 0);
-        const bensVal = ehResgate ? (p.valorLiquidado || 0) : (p.bensPerdidos || 0);
-        const tituloCard = p.nomeReal || p.motivo || rotuloTipo;
-        const cabItens = [];
-        if (total > 0) {
-          cabItens.push(`<span><b>${esc(_finTr('imprevisto.impactoFinanceiro', 'Impacto financeiro'))}:</b> ${_finDinHtml(-Math.abs(total), { sinal: true })}</span>`);
-        }
-        if (caixaVal > 0) {
-          cabItens.push(`<span><b>${esc(_finTr('hub.caixa', 'Caixa'))}:</b> ${_finDinHtml(-Math.abs(caixaVal), { sinal: true })}</span>`);
-        }
-        if (bensVal > 0) {
-          cabItens.push(`<span><b>${esc(_finTr('financas.bensNegocios', 'Bens & negócios'))}:</b> ${_finDinHtml(-Math.abs(bensVal), { sinal: true })}</span>`);
-        }
+        const ehResgate = p.tipo === 'resgate', tipoCls = ehResgate ? 'sequestro' : 'assalto';
+        const rotuloTipo = ehResgate ? _finTr('imprevisto.sequestroRotulo', 'Segurança · Sequestro') : _finTr('imprevisto.assaltoRotulo', 'Segurança · Assalto');
+        const total = ehResgate ? (p.totalPago ?? p.alvo ?? 0) : (p.totalPerdido ?? ((p.caixaPerdido || 0) + (p.bensPerdidos || 0)));
+        const caixaVal = ehResgate ? (p.caixaPago || 0) : (p.caixaPerdido || 0), bensVal = ehResgate ? (p.valorLiquidado || 0) : (p.bensPerdidos || 0);
+        const tituloCard = p.nomeReal || p.motivo || rotuloTipo, cabItens = [];
+        if (total > 0) cabItens.push(`<span><b>${esc(_finTr('imprevisto.impactoFinanceiro', 'Impacto financeiro'))}:</b> ${_finDinHtml(-Math.abs(total), { sinal: true })}</span>`);
+        if (caixaVal > 0) cabItens.push(`<span><b>${esc(_finTr('hub.caixa', 'Caixa'))}:</b> ${_finDinHtml(-Math.abs(caixaVal), { sinal: true })}</span>`);
+        if (bensVal > 0) cabItens.push(`<span><b>${esc(_finTr('financas.bensNegocios', 'Bens & negócios'))}:</b> ${_finDinHtml(-Math.abs(bensVal), { sinal: true })}</span>`);
         return `<article class="imprevisto-card imp-tipo-${tipoCls} imp-grav-alta">
           <div class="imprevisto-topo">
             <span class="imprevisto-badge">${esc(rotuloTipo)}</span>
@@ -356,23 +343,52 @@ function renderBalancoDetalhado(b) {
 }
 
 ACOES.catfin = v => { catFin = v; desenhar(false); };
-ACOES.comprar = id => {
+ACOES.finQtd = (v, el) => {
+  const [id, q] = String(v || '').split(':'), card = el?.closest('.fin-item');
+  const box = card?.querySelector(`.fin-multi[data-fin-multi="${id}"]`);
+  if (!box) return;
+  const max = Number(box.dataset.max) || 1;
+  _finSyncMulti(card, id, q === 'max' ? max : Number(q), true);
+};
+ACOES.finQtdStep = (v, el) => {
+  const [id, d] = String(v || '').split(':'), card = el?.closest('.fin-item');
+  const box = card?.querySelector(`.fin-multi[data-fin-multi="${id}"]`);
+  if (!box) return;
+  const max = Number(box.dataset.max) || 1, cur = Number(box.querySelector('.fin-qtd-input')?.value) || 1;
+  _finSyncMulti(card, id, Math.max(1, Math.min(max, cur + (Number(d) || 0))), true);
+};
+if (typeof app !== 'undefined' && app?.addEventListener) {
+  app.addEventListener('input', ev => {
+    const inp = ev.target?.closest?.('.fin-qtd-input');
+    if (inp) _finSyncMulti(inp.closest('.fin-item'), inp.dataset.finQtd, inp.value, false);
+  });
+  app.addEventListener('keydown', ev => {
+    const inp = ev.key === 'Enter' ? ev.target?.closest?.('.fin-qtd-input') : null;
+    const btn = inp?.closest('.fin-item')?.querySelector('.fin-btn-comprar');
+    if (btn && !btn.disabled) { ev.preventDefault(); ACOES.comprar(inp.dataset.finQtd, btn); }
+  });
+}
+ACOES.comprar = (id, el) => {
   if (_finCarreiraEncerrada()) {
     finMsg = { ok: false, texto: _finMotivoCarreiraEncerrada() };
     desenhar(false);
     return;
   }
-  const r = comprarItem(id);
+  const inp = el?.closest?.('.fin-item')?.querySelector(`.fin-qtd-input[data-fin-qtd="${id}"]`);
+  const qtd = inp ? inp.value : 1;
+  const r = comprarItem(id, qtd);
   if (r.ok) {
-    const itemTr = _finTradObj(r.item);
-    const extras = [];
+    const itemTr = _finTradObj(r.item), extras = [];
     if (r.efeitos.vest) extras.push(`${r.efeitos.vest > 0 ? '+' : ''}${r.efeitos.vest} ${_finRep('vest')}`);
     if (r.efeitos.tec) extras.push(`${r.efeitos.tec > 0 ? '+' : ''}${r.efeitos.tec} ${_finRep('tec')}`);
     if (r.efeitos.mid) extras.push(`${r.efeitos.mid > 0 ? '+' : ''}${r.efeitos.mid} ${_finRep('mid')}`);
     if (r.efeitos.legado) extras.push(_finTr('financas.legadoTag', '+{pts} Legado', { pts: r.efeitos.legado }));
-    const msgBase = _finTr('financas.msgComprado', '{nome} concluído por {val}.', { nome: itemTr.nome, val: _finDin(r.gasto) });
+    const msgBase = r.qtdComprada > 1
+      ? _finTr('financas.msgCompradoMulti', '{qtd}x {nome} concluído por {val}.', { qtd: r.qtdComprada, nome: itemTr.nome, val: _finDin(r.gasto) })
+      : _finTr('financas.msgComprado', '{nome} concluído por {val}.', { nome: itemTr.nome, val: _finDin(r.gasto) });
     const msgExtras = extras.length ? ' ' + _finTr('financas.efeitosImediatos', 'Efeitos imediatos: {lista}.', { lista: extras.join(', ') }) : '';
     finMsg = { ok: true, texto: msgBase + msgExtras };
+    if (typeof limitesCompraItem === 'function') finQtdSel[id] = Math.min(finQtdSel[id] || 1, Math.max(1, limitesCompraItem(id).maxCompravel));
   } else {
     finMsg = { ok: false, texto: _finMotivo(r.erro, _finTr('financas.operacaoErro', 'Não foi possível concluir a operação.')) };
   }
@@ -388,12 +404,9 @@ ACOES.vender = id => {
   const r = venderItem(id);
   if (r.ok) {
     const itemTr = _finTradObj(r.item);
-    finMsg = {
-      ok: true,
-      texto: r.dispensado
-        ? _finTr('financas.msgDispensado', '{nome} dispensado da sua equipe.', { nome: itemTr.nome })
-        : _finTr('financas.msgVendido', '{nome} vendido por {val}. Caixa atualizado: {saldo}.', { nome: itemTr.nome, val: _finDin(r.recebido), saldo: _finDin(r.saldo) })
-    };
+    finMsg = { ok: true, texto: r.dispensado
+      ? _finTr('financas.msgDispensado', '{nome} dispensado da sua equipe.', { nome: itemTr.nome })
+      : _finTr('financas.msgVendido', '{nome} vendido por {val}. Caixa atualizado: {saldo}.', { nome: itemTr.nome, val: _finDin(r.recebido), saldo: _finDin(r.saldo) }) };
   } else {
     finMsg = { ok: false, texto: _finMotivo(r.erro, _finTr('financas.vendaErro', 'Não foi possível concluir a venda.')) };
   }
@@ -431,19 +444,11 @@ function blocoDividaFinancas() {
 
 ACOES.dividaParcial = () => {
   if (_finCarreiraEncerrada() || !!E.agenda?.aoVivo) return;
-  const caixaDisp = Math.max(0, Math.floor(E?.j?.fortuna || 0));
-  const pago = pagarAgiota(caixaDisp);
+  const pago = pagarAgiota(Math.max(0, Math.floor(E?.j?.fortuna || 0)));
   if (pago > 0) {
     const rest = agiotaAtivo()?.deve || 0;
-    finMsg = {
-      ok: true,
-      texto: rest > 0
-        ? _finTr('divida.msgAbateu', 'Você abateu {val} da dívida com o agiota. Restam {rest}.', { val: _finDin(pago), rest: _finDin(rest) })
-        : _finTr('divida.msgQuitou', 'Dívida com o agiota quitada.')
-    };
-  } else {
-    finMsg = { ok: false, texto: _finMotivo('Saldo insuficiente') };
-  }
+    finMsg = { ok: true, texto: rest > 0 ? _finTr('divida.msgAbateu', 'Você abateu {val} da dívida com o agiota. Restam {rest}.', { val: _finDin(pago), rest: _finDin(rest) }) : _finTr('divida.msgQuitou', 'Dívida com o agiota quitada.') };
+  } else finMsg = { ok: false, texto: _finMotivo('Saldo insuficiente') };
   salvar();
   desenhar(false);
 };

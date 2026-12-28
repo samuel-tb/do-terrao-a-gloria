@@ -300,8 +300,9 @@ function aplicarPartida(ag, r) {
     }
   }
 
-  const { lances, def, des, sofridos, ...curto } = r;
+  const { lances, ...curto } = r;
   ag.hist.push(curto);
+  if (typeof gerarPostsPosPartida === 'function') gerarPostsPosPartida(E, r);
   ag.i++; ag.prox = null; ag.aoVivo = null;
   if (!daSelecao) ag.feitos++; // lesão e suspensão contam em jogos do clube
   acontecimentos(ag);
@@ -366,19 +367,32 @@ function concluirAgenda(ag) {
 }
 
 // ---------- ações ----------
-function jogarProxima() {
+function jogarProxima(autoFechar = false) {
   const ag = E.agenda, jogo = proximaPartida(ag);
   if (jogo) aplicarPartida(ag, ag.aoVivo?.r || prepararPartida(ag, jogo));
-  return fecharAgendaSePronta();
+  return autoFechar ? fecharAgendaSePronta() : !!E.agenda?.completa;
 }
-function jogarMes() {
+function jogarMes(autoFechar = false) {
   const mes = proximaPartida()?.mes;
-  while (E.agenda && proximaPartida()?.mes === mes) jogarProxima();
-  return fecharAgendaSePronta();
+  while (E.agenda && proximaPartida()?.mes === mes) jogarProxima(false);
+  return autoFechar ? fecharAgendaSePronta() : !!E.agenda?.completa;
 }
 function jogarRestoAgenda() {
-  while (E.agenda && proximaPartida()) jogarProxima();
+  while (E.agenda && proximaPartida()) jogarProxima(false);
   return fecharAgendaSePronta();
+}
+function compactarJogosAgenda(ag, sem, c) {
+  if (!ag?.hist?.length) return [];
+  return ag.hist.map(r => {
+    if (!r) return null;
+    const { lances, escalacao, ...limpo } = r;
+    return {
+      ...limpo,
+      sem: r.sem || sem || ag.metade || 1,
+      clubeId: r.clubeId || c?.id || ag.clube || null,
+      clubeNome: r.clubeNome || c?.nome || null
+    };
+  }).filter(Boolean);
 }
 function comecarAoVivo(tempo) {
   const ag = E.agenda, jogo = proximaPartida(ag);

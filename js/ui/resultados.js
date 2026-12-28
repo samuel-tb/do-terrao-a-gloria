@@ -260,6 +260,7 @@ function painelResultado(h) {
     </div>` : ''}
 
     ${_resImprevistos(listaImprevistos, h.pais || E)}
+    ${typeof bannerLeiDoEx === 'function' ? bannerLeiDoEx() : ''}
     ${escandaloHtml}
 
     <div class="kpi-strip">
@@ -289,6 +290,8 @@ function painelResultado(h) {
       </table>
     </div>
     ${_resLegenda()}
+
+    ${typeof blocoRetrospectivaTemporada === 'function' ? blocoRetrospectivaTemporada(h, { escopo: `fim-${h.ano}`, aberto: true }) : ''}
 
     ${blocoFinancasTemporada(h.financas)}
     ${typeof blocoFeedSocial === 'function' ? blocoFeedSocial(h.feed) : ''}

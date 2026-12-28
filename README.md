@@ -18,7 +18,8 @@ Não precisa instalar nada: é só abrir no navegador que roda direto e salva so
 - **Evolução de verdade:** seu overall muda conforme idade, potencial, treino e minutos jogados. Pular cedo demais pra um gigante geralmente te coloca no banco.
 - **Estatísticas e sala de troféus:** números separados por competição e todos os títulos e prêmios individuais (artilharia, Bola de Prata, Bola de Ouro, etc.).
 - **Bastidores e esquemas:** mais de 100 situações fora de campo que mexem com vestiário, treinador e mídia. Tem desde proposta de pirâmide feita por colega de elenco até esquema de apostas — paga bem, mas pode render gancho, título cassado ou banimento.
-- **Vida fora de campo:** staff particular, imóveis, negócios e projetos no bairro onde você começou. Se a conta ficar negativa, entra dívida bancária (15% ao ano) e até agiota (30% por semestre), que pode acabar bem mal.
+- **Rede social e Lei do Ex:** aba própria com a torcida elogiando ou pegando no seu pé depois dos jogos, comentários sobre a fase do time e notícias e fofocas de transferências e bastidores do mundo da bola. Marcar contra um ex-clube também tem peso: provocar ou respeitar muda o clima nas duas torcidas e pode até fechar as portas pra uma volta.
+- **Vida fora de campo:** staff particular, imóveis, negócios (dá pra comprar vários de uma vez) e projetos no bairro onde você começou. Se a conta ficar negativa, entra dívida bancária (15% ao ano) e até agiota (30% por semestre), que pode acabar bem mal.
 - **11 idiomas, tema claro/escuro e pôster final** pra baixar o resumo da carreira em PNG.
 
 ## Modos de velocidade
@@ -33,7 +34,7 @@ Dá pra escolher na hora de criar o jogador e mudar quando quiser:
 | **Geração Locadora** | Um mês |
 | **Geração Radinho de Pilha** | Jogo a jogo |
 
-No **Radinho de Pilha** dá pra assistir à partida com os jogadores se mexendo no campo e o relógio correndo de 0' a 90' (5 min no padrão, 3 min no rápido, ou só o resultado direto). Também entram jogo a jogo as convocações de seleção, Supercopas, Recopa, Copa Intercontinental e Copa do Mundo de Clubes.
+No **Radinho de Pilha** dá pra assistir à partida com os jogadores se mexendo no campo, impedimentos, gols anulados pelo VAR e o relógio correndo de 0' a 90' (5 min no padrão, 3 min no rápido, ou só o resultado direto). Também entram jogo a jogo as convocações de seleção, Supercopas, Recopa, Copa Intercontinental e Copa do Mundo de Clubes.
 
 ## Salvamento
 

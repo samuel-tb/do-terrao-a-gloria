@@ -28,17 +28,17 @@ function abaCarreira() {
       <table>
         <thead><tr><th>${esc(_resTr('carreira.ano', 'Ano'))}</th><th>${esc(_resTr('carreira.clube', 'Clube'))}</th><th>${esc(_resTr('comum.ovr', 'OVR'))}</th>${cs.map(k => `<th><abbr title="${esc(k[2])}">${esc(k[1])}</abbr></th>`).join('')}<th>${esc(_resTr('comum.nota', 'Nota'))}</th></tr></thead>
         <tbody>
-          ${[...E.hist].reverse().map(h => `<tr>
+          ${[...E.hist].reverse().map((h, revIdx) => { const idx = E.hist.length - 1 - revIdx; return `<tr>
             <td><b>${temporada(h.ano, h.pais)}</b><small>${esc(_resPl(h.idade, 'comum.ano', 'comum.anos', 'ano', 'anos'))}</small></td>
             <td>
-              <span class="clube-linha">${escudoInline(h.clube)}<b>${esc(h.clube)}</b>${h.titulos.length ? `<span class="mini-tacas">${h.titulos.length} ★</span>` : ''}</span>
+              <span class="clube-linha">${escudoInline(h.clube)}<b>${esc(h.clube)}</b>${h.titulos.length ? `<span class="mini-tacas">${h.titulos.length} ★</span>` : ''}${h.jogos?.length && typeof abrirModalRetrospectiva === 'function' ? `<button type="button" class="btn-retro-mini" data-a="retroModal" data-v="hist-${idx}">${esc(_resTr('retro.verJogos', 'Jogos ({n})', { n: h.jogos.length }))}</button>` : ''}</span>
               <small>${h.pos}º · ${esc(_resComp(h.liga))}${h.emprestimo ? ` · ${esc(_resTr('carreira.emprestado', 'emprestado'))}` : ''}${h.clubeMeio ? ` · ${esc(_resTr('resultado.sem1Curto', '1º sem: {clube}', { clube: h.clubeMeio.deNome }))} → ${esc(h.clubeMeio.paraNome)}` : ''}${h.saida ? ` · → ${esc(h.saida.para)}${h.saida.taxa ? ' (' + _resValMercHtml(h.saida.taxa, _resPaisClube(h.saida.para, h.pais)) + ')' : ''}` : ''}</small>
               ${(h.clubeMeio || (h.imprevistos && h.imprevistos.length)) ? `<div class="hist-tags">${h.clubeMeio ? `<span class="hist-tag hist-tag-meio">${esc(_resTr('carreira.doisClubesNoAno', '2 clubes no ano'))}</span>` : ''}${(h.imprevistos || []).map(im => `<span class="hist-tag hist-tag-imp" title="${esc(im.titulo || im.nomeReal || '')}">${esc(_resImprevistoCurto(im))}</span>`).join('')}</div>` : ''}
             </td>
             <td data-l="${esc(_resTr('comum.ovr', 'OVR'))}"><span class="ovr-mini ${_resOvrCls(h.ovr)}" data-ovr-faixa="${_resOvrFaixa(h.ovr)}">${h.ovr}</span></td>
             ${cs.map(k => `<td data-l="${esc(k[1])}">${_resNum(h.t[k[0]])}</td>`).join('')}
             <td data-l="${esc(_resTr('comum.nota', 'Nota'))}"><span class="nota-pill ${notaClasse(h.nota)}">${_resNota(h.nota)}</span></td>
-          </tr>`).join('')}
+          </tr>`; }).join('')}
         </tbody>
         <tfoot>
           <tr><td colspan="3">${esc(_resTr('carreira.totalClubes', 'Total em Clubes'))}</td>${cs.map(k => `<td data-l="${esc(k[1])}">${_resNum(tot[k[0]])}</td>`).join('')}<td></td></tr>

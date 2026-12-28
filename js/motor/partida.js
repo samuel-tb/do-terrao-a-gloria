@@ -95,12 +95,28 @@ function montarLances(r, nomes, nomesAdv) {
   for (let i = r.gols + r.ass; i < r.gp; i++) { const m = minutoLivre(usados, 3); lances.push({ m, t: 'gol', lado: 0, autor: outro(m) }); }
   for (let i = 0; i < r.gc; i++) { const m = minutoLivre(usados, 3); lances.push({ m, t: 'gol', lado: 1, autor: adv(m) }); }
 
-  // chances que não entram: dão vida ao jogo e mostram as suas defesas, se você for goleiro
-  const cabem = Math.max(0, 14 - lances.length);
+  // chances que não entram: defesas, impedimentos (com possível gol anulado) e chutes para fora
+  const probMeu = limitar(0.5 + (r.dif || 0) * 0.022, 0.18, 0.86);
+  const cabem = Math.max(0, 17 - lances.length);
   const minhasDefesas = r.jogou && ehGoleiro() ? Math.min(r.def, 7, cabem) : 0;
   for (let i = 0; i < minhasDefesas; i++) { const m = minutoLivre(usados, 3); lances.push({ m, t: 'defesa', lado: 1, eu: true, autor: adv(m) }); }
-  const extras = Math.min(cabem - minhasDefesas, 3 + Math.floor(rnd() * 3));
-  const probMeu = limitar(0.5 + (r.dif || 0) * 0.022, 0.18, 0.86);
+
+  // lances de impedimento (~2 por jogo em média), incluindo gols anulados sem alterar o placar
+  const probMeuImp = limitar(0.5 + (r.dif || 0) * 0.022, 0.22, 0.78);
+  const qtdImp = Math.min(Math.max(0, 17 - lances.length), limitar(poisson(2.1), 0, 4));
+  let anulados = 0;
+  for (let i = 0; i < qtdImp; i++) {
+    const lado = rnd() < probMeuImp ? 0 : 1;
+    const eu = lado === 0 && r.jogou && !ehGoleiro() && rnd() < limitar(0.12 + POSICOES[E.j.pos].g * 0.9, 0.05, 0.45);
+    const m = minutoLivre(usados, eu ? desde : 3, eu ? ateEu : 89);
+    const ehAnulado = anulados < 2 && rnd() < 0.22;
+    if (ehAnulado) anulados++;
+    const item = { m, t: ehAnulado ? 'gol_anulado' : 'impedimento', lado, eu, autor: eu ? E.j.nome : lado ? adv(m) : outro(m) };
+    if (ehAnulado && rnd() < 0.48) item.var = true;
+    lances.push(item);
+  }
+
+  const extras = Math.min(Math.max(0, 17 - lances.length), 3 + Math.floor(rnd() * 3));
   for (let i = 0; i < extras; i++) {
     const lado = ehGoleiro() && r.jogou ? 0 : (rnd() < probMeu ? 0 : 1);
     const eu = lado === 0 && r.jogou && !ehGoleiro() && rnd() < 0.15 + POSICOES[E.j.pos].g;

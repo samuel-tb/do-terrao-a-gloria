@@ -246,3 +246,181 @@ function escolherPasse(p, colegas, rivais, paraCampo, souEu, dif = 0) {
   }
   return melhor;
 }
+
+// ===== CORES DE UNIFORMES E AUXILIARES DE IMPEDIMENTO =====
+function coresSelecao(id) {
+  if (!id) return null;
+  if (!SELECOES[id]) {
+    const conv = typeof selecaoConvidada === 'function' ? selecaoConvidada(id) : null;
+    return conv ? { c1: conv.c1, c2: conv.c2 } : null;
+  }
+  if (id === 'BRA') return { c1: '#ffdf00', c2: '#009b3a' };
+  const cs = lerSelecao(id).flag.split('+')[0].split(':')[1].split(',');
+  return { c1: cs[0], c2: cs.find(x => x !== cs[0]) || (luz(cs[0]) > 0.5 ? '#14171a' : '#ffffff') };
+}
+function coresDoJogo(c, adv) {
+  const dist = (a, b) => { const x = hexParaRgb(a), y = hexParaRgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+  const a = { fundo: c.c1, borda: c.c2 };
+  const opcoes = [[adv?.c1 || '#ffffff', adv?.c2 || '#14171a'], [adv?.c2 || '#14171a', adv?.c1 || '#ffffff'], ['#ffffff', '#14171a'], ['#14171a', '#ffffff']];
+  const [fundo, borda] = opcoes.find(o => dist(o[0], a.fundo) > 130) || opcoes[2];
+  return [a, { fundo, borda }].map(x => ({ ...x, txt: contraste(x.fundo) }));
+}
+function corGoleiro(cores, lado) {
+  const dist = (a, b) => { const x = hexParaRgb(a), y = hexParaRgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+  const paleta = lado === 0 ? ['#f2a33a', '#35d0ba', '#e868b8', '#c8e64c'] : ['#35d0ba', '#e868b8', '#f2a33a', '#7da8ff'];
+  const escolhida = paleta.find(cor => cores.every(t => dist(cor, t.fundo) > 125)) || paleta[0];
+  return { fundo: escolhida, txt: contraste(escolhida) };
+}
+
+// mede a linha do penúltimo defensor e o ponto do atacante no instante do passe em profundidade
+function registrarSnapshotImpedimento(defensores, atacante, ladoAtaque, linhaAlvo, paraCampo) {
+  const xsDef = defensores.map(d => paraCampo(ladoAtaque, d.x, d.y)[0]).sort((a, b) => b - a);
+  const penultimo = xsDef[1] ?? linhaAlvo;
+  const [axAtq, ayAtq] = paraCampo(ladoAtaque, atacante.x, atacante.y);
+  const linhaAtq = limitar(Math.min(penultimo, Math.max(0.56, axAtq - 0.032)), 0.56, 0.84);
+  const atacAtq = limitar(Math.max(axAtq, linhaAtq + 0.038), 0.60, 0.92);
+  const [linhaTelaX] = paraCampo(ladoAtaque, linhaAtq, 0.5);
+  const [atacTelaX, atacTelaY] = paraCampo(ladoAtaque, atacAtq, limitar(ayAtq, 0.1, 0.9));
+  const [fundoTelaX] = paraCampo(ladoAtaque, 1, 0.5);
+  return {
+    lado: ladoAtaque,
+    linhaTelaX: limitar(linhaTelaX, 0.06, 0.94),
+    atacTelaX: limitar(atacTelaX, 0.06, 0.94),
+    atacTelaY: limitar(atacTelaY, 0.08, 0.92),
+    fundoTelaX
+  };
+}
+
+// desenha linha tracejada de impedimento, zona adiantada, destaque no atacante e bandeira do assistente
+function desenharImpedimentoCampo(ctx, imp, dim, relogio) {
+  if (!imp || imp.t <= 0) return;
+  const { W, H, MX, MY, CW, CH, px, py } = dim;
+  const decorrido = imp.dur - imp.t;
+  const alpha = Math.min(1, decorrido / 0.16) * Math.min(1, imp.t / 0.35);
+  if (alpha <= 0.01) return;
+
+  const lx = px(imp.linhaTelaX);
+  const ax = px(imp.atacTelaX);
+  const ay = py(imp.atacTelaY);
+  const fx = px(imp.fundoTelaX);
+  const corAtq = imp.anulado ? '#ff4d4f' : '#fbbf24';
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // zona de impedimento suavemente destacada entre a linha defensiva e a linha de fundo
+  const zMin = Math.min(lx, fx), zLarg = Math.abs(fx - lx);
+  ctx.fillStyle = imp.anulado ? 'rgba(239, 68, 68, 0.13)' : 'rgba(251, 191, 36, 0.11)';
+  ctx.fillRect(zMin, MY, zLarg, CH);
+
+  // faixa entre a linha do último defensor e o atacante adiantado
+  const gapMin = Math.min(lx, ax), gapLarg = Math.abs(ax - lx);
+  ctx.fillStyle = imp.anulado ? 'rgba(239, 68, 68, 0.24)' : 'rgba(251, 191, 36, 0.22)';
+  ctx.fillRect(gapMin, MY, gapLarg, CH);
+
+  // linha tracejada do penúltimo defensor (azul/ciano VAR)
+  ctx.lineWidth = 2.8;
+  ctx.setLineDash([10, 7]);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.beginPath(); ctx.moveTo(lx, MY); ctx.lineTo(lx, H - MY); ctx.stroke();
+
+  // linha tracejada do atacante adiantado (vermelho/âmbar)
+  ctx.strokeStyle = corAtq;
+  ctx.beginPath(); ctx.moveTo(ax, MY); ctx.lineTo(ax, H - MY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // anel pulsante no ponto da infração do atacante
+  const R = W * 0.0145;
+  const pulso = 1.65 + Math.sin(relogio * 9) * 0.18;
+  ctx.strokeStyle = corAtq;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(ax, ay, R * pulso, 0, Math.PI * 2); ctx.stroke();
+
+  // bandeirinha do assistente erguida na lateral mais próxima do lance
+  const topo = imp.atacTelaY < 0.5;
+  const bx = limitar(lx, MX + 36, W - MX - 36);
+  const by = topo ? MY - 2 : H - MY + 2;
+  const balanco = Math.sin(relogio * 12) * 0.14;
+  ctx.save();
+  ctx.translate(bx, by);
+  ctx.rotate(balanco);
+  const dirV = topo ? 1 : -1;
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, dirV * 24); ctx.stroke();
+  // pano quadriculado amarelo/laranja da bandeira
+  ctx.fillStyle = '#facc15';
+  ctx.strokeStyle = '#14171a';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, dirV * 24);
+  ctx.lineTo(20, dirV * 18);
+  ctx.lineTo(0, dirV * 11);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.moveTo(0, dirV * 24);
+  ctx.lineTo(10, dirV * 21);
+  ctx.lineTo(0, dirV * 17.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // etiqueta discreta na linha de impedimento
+  const rotulo = imp.anulado ? (imp.var ? 'VAR · IMPEDIMENTO' : 'GOL ANULADO') : 'IMPEDIMENTO';
+  ctx.font = `800 ${Math.round(W * 0.013)}px sans-serif`;
+  const tw = ctx.measureText(rotulo).width + 16;
+  const th = 22;
+  const tagX = limitar(lx - tw / 2, MX + 6, W - MX - tw - 6);
+  const tagY = topo ? MY + 28 : H - MY - 28 - th;
+  ctx.fillStyle = 'rgba(10, 20, 40, 0.88)';
+  ctx.strokeStyle = corAtq;
+  ctx.lineWidth = 1.6;
+  ctx.fillRect(tagX, tagY, tw, th);
+  ctx.strokeRect(tagX, tagY, tw, th);
+  ctx.fillStyle = corAtq;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(rotulo, tagX + tw / 2, tagY + th / 2 + 0.5);
+
+  ctx.restore();
+}
+
+function desenharGramadoCampo(ctx, dim) {
+  const { W, H, MX, MY, CW, CH, px, py } = dim;
+  for (let f = 0; f < 12; f++) { ctx.fillStyle = f % 2 ? '#24803f' : '#1f7539'; ctx.fillRect(f * W / 12, 0, W / 12 + 1, H); }
+  ctx.strokeStyle = 'rgba(255,255,255,.82)'; ctx.lineWidth = 2.4;
+  ctx.strokeRect(MX, MY, CW, CH);
+  ctx.beginPath(); ctx.moveTo(W / 2, MY); ctx.lineTo(W / 2, H - MY); ctx.stroke();
+  ctx.beginPath(); ctx.arc(W / 2, H / 2, CH * 0.135, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.beginPath(); ctx.arc(W / 2, H / 2, 3.2, 0, Math.PI * 2); ctx.fill();
+  for (const s of [0, 1]) {
+    const cx = (x, w) => (s ? px(1) - x - w : px(0) + x);
+    const penX = s ? px(1) - CW * 0.105 : px(0) + CW * 0.105;
+    ctx.strokeRect(cx(0, CW * 0.157), py(0.204), CW * 0.157, CH * 0.592);
+    ctx.strokeRect(cx(0, CW * 0.052), py(0.365), CW * 0.052, CH * 0.27);
+    ctx.beginPath(); ctx.arc(penX, H / 2, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(penX, H / 2, CH * 0.135, s ? Math.PI - 0.65 : -0.65, s ? Math.PI + 0.65 : 0.65); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fillRect(cx(-MX * 0.62, MX * 0.62), py(0.444), MX * 0.62, CH * 0.112);
+    ctx.strokeRect(cx(-MX * 0.62, MX * 0.62), py(0.444), MX * 0.62, CH * 0.112);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+  }
+}
+
+function desenharBolaCampo(ctx, bola, dim) {
+  const { W, H, px, py } = dim;
+  if (bola.rastro.length > 1) {
+    for (let r = 0; r < bola.rastro.length; r++) {
+      const pt = bola.rastro[r], frac = (r + 1) / bola.rastro.length;
+      ctx.fillStyle = `rgba(255,255,255,${(frac * 0.32).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(px(pt.x), py(pt.y), W * 0.0048 * frac, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  const bx = px(bola.x), by = py(bola.y), rb = W * 0.0062, alt = bola.z * H;
+  ctx.fillStyle = `rgba(0,0,0,${Math.max(0.14, 0.36 - bola.z * 5).toFixed(2)})`;
+  ctx.beginPath(); ctx.ellipse(bx + 1.5 + alt * 0.25, by + 3 + alt * 0.15, rb * (1 + bola.z * 3), rb * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#14171a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(bx, by - alt, rb * (1 + bola.z * 7.5), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}

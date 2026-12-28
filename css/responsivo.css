@@ -3,19 +3,20 @@
 ======================================================== */
 @media (max-width: 1020px) {
   .workspace { grid-template-columns: 1fr; }
-  .dossie { position: static; grid-template-columns: 1fr 1fr; }
+  .dossie { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .desk-criar { grid-template-columns: 1fr; }
   .coluna-previa { position: static; max-width: 340px; margin: 0 auto; width: 100%; }
 }
 
 @media (max-width: 680px) {
+  body { overflow-x: clip; }
   .barra-tema,
   body.inicio .barra-tema,
   body.sorteio .barra-tema {
     padding: .38rem var(--lado);
     gap: .36rem;
   }
-  .barra-util-grupo { gap: .36rem; }
+  .barra-util-grupo { gap: .36rem; max-width: 100%; }
   .btn-tema,
   .btn-voltar-inicio { min-height: 34px; padding: .28rem .62rem; font-size: .7rem; }
   select.seletor-idioma,
@@ -44,15 +45,24 @@
     border-top: 2px solid var(--pes-ciano); border-bottom: 0;
     box-shadow: 0 -4px 18px rgba(4, 10, 24, .42);
   }
-  .abas-inner { padding: 0 0 env(safe-area-inset-bottom); gap: 0; }
-  .aba-btn {
-    flex: 1; justify-content: center; flex-direction: column; gap: .18rem;
-    padding: .56rem .2rem; font-size: .86rem; border-inline-end: 0;
+  .abas-inner {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%; overflow: visible; padding: 0 0 env(safe-area-inset-bottom); gap: 0;
   }
-  .aba-badge { font-size: .63rem; padding: .12rem .3rem; }
+  .aba-btn {
+    min-width: 0; width: 100%; justify-content: center; flex-direction: column; gap: .18rem;
+    padding: .5rem .12rem .46rem; font-size: .72rem; letter-spacing: .02em; border-inline-end: 0;
+  }
+  .aba-rot { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.05; }
+  .aba-badge:not(.aba-badge-alerta) { display: none; }
+  .aba-badge-alerta {
+    position: absolute; top: .22rem; right: calc(50% - 1.18rem);
+    min-width: 1.08rem; height: 1.08rem; padding: 0 .26rem; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center; font-size: .62rem; line-height: 1;
+  }
   .aba-btn.on::after { top: 0; bottom: auto; }
 
-  .heroi-inner { grid-template-columns: auto 1fr; gap: .8rem; padding-block: .92rem; }
+  .heroi-inner { grid-template-columns: auto minmax(0, 1fr); gap: .8rem; padding-block: .92rem; }
   .heroi-camisa { display: none; }
   .ovr-escudo.grande { width: 4.7rem; height: 5.5rem; }
   .ovr-escudo.grande strong { font-size: 2.85rem; }
@@ -60,13 +70,16 @@
 
   .painel { padding: 0 1rem 1rem; }
   .painel-cab { margin: 0 -1rem .9rem; padding: .62rem 1rem; }
+  .secao-topo { flex-wrap: wrap; gap: .55rem .75rem; }
+  .secao-topo > div { min-width: 0; }
+  .clube-badge-duplo { max-width: 100%; }
   .nacionalidade-preview { padding: .22rem .42rem; gap: .42rem; }
   .bandeira-nacionalidade { width: 1.85rem; height: 1.32rem; }
   .imprevisto-cabecalho-detalhe { flex-direction: column; align-items: flex-start; gap: .25rem; }
 
   .dossie, .campos-duplos, .focos, .fin-fluxo-linha, .fin-res-grid, .meio-resumo-grid, .bola-ouro-podio { grid-template-columns: 1fr; }
-  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
-  .estante { grid-template-columns: repeat(2, 1fr); }
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .estante { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .btn-xl { width: 100%; text-align: center; }
 
   /* histórico responsivo vira ficha por temporada */
@@ -74,7 +87,7 @@
   .historia .tabela-wrap { border: 0; background: transparent; box-shadow: none; }
   .historia table, .historia tbody, .historia tfoot { display: block; }
   .historia tr {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem;
     padding: .78rem; margin-bottom: .6rem; border-radius: var(--r-sm);
     background: var(--grad-painel-2); border: 1px solid var(--borda-metal);
   }
@@ -85,4 +98,13 @@
   .historia td[colspan] { grid-column: 1 / -1; }
   .historia td[colspan]:not(:first-child) { display: none; }
   .historia td[data-l]::before { content: attr(data-l); display: block; font: 700 .68rem/1 var(--mono); color: var(--muted); text-transform: uppercase; }
+}
+
+@media (max-width: 420px) {
+  .painel-jogo { padding: .82rem .72rem; }
+}
+
+@media (max-width: 380px) {
+  .aba-btn { font-size: .66rem; letter-spacing: .01em; padding: .46rem .08rem .42rem; }
+  .aba-ico { width: .96rem; height: .96rem; }
 }

@@ -151,17 +151,113 @@
 .confronto-tag.fregues { border-color: var(--desce-borda); color: var(--desce); background: var(--desce-dim); }
 
 .lei-ex-box {
-  margin: .8rem 0;
-  padding: .85rem 1rem;
-  border: 1.5px solid var(--ouro-borda);
-  border-radius: 8px;
-  background: var(--ouro-dim);
-  color: var(--txt);
-  display: flex;
-  flex-direction: column;
-  gap: .65rem;
+  margin: .8rem 0; padding: .9rem 1rem; border: 1.5px solid var(--ouro-borda);
+  border-radius: 8px; background: var(--ouro-dim); color: var(--txt);
+  display: flex; flex-direction: column; gap: .6rem;
 }
-.lei-ex-box p { margin: .2rem 0 0; font-size: .9rem; }
+.lei-ex-cab, .lei-ex-res-topo, .ex-vetado-topo, .ex-rel-cab {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
+}
+.lei-ex-box p { margin: 0; font-size: .9rem; }
+.lei-ex-opcoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.lei-ex-btn {
+  text-align: left; padding: .6rem .7rem; border-radius: 7px; border: 1.5px solid var(--borda-forte);
+  background: var(--card); color: var(--txt); cursor: pointer; display: flex; flex-direction: column; gap: .25rem;
+  transition: border-color .15s, transform .08s;
+}
+.lei-ex-btn:hover { border-color: var(--pes-ciano); transform: translateY(-1px); }
+.lei-ex-btn.provocar { border-color: var(--desce-borda); }
+.lei-ex-btn.respeito { border-color: var(--sobe-borda); }
+.lei-ex-btn b { font-size: .85rem; }
+.lei-ex-btn small { font-size: .74rem; line-height: 1.3; color: var(--muted); }
+
+.lei-ex-res {
+  margin: .8rem 0; padding: .85rem 1rem; border-radius: 8px; border: 1.5px solid var(--borda-forte);
+  background: var(--card-2); color: var(--txt); display: flex; flex-direction: column; gap: .6rem;
+}
+.lei-ex-res.veto { border-color: var(--desce-borda); }
+.lei-ex-res.ok { border-color: var(--sobe-borda); }
+.lei-ex-res-topo { align-items: flex-start; flex-wrap: nowrap; }
+.lei-ex-res-topo > div { min-width: 0; flex: 1; }
+.lei-ex-res-topo strong { display: block; font-size: .96rem; margin-top: .1rem; }
+button.lei-ex-fechar,
+:root[data-tema="escuro"] button.lei-ex-fechar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--borda-forte);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--txt-2);
+  box-shadow: none;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+}
+button.lei-ex-fechar:hover:not(:disabled),
+:root[data-tema="escuro"] button.lei-ex-fechar:hover:not(:disabled) {
+  border-color: var(--pes-ciano);
+  color: var(--txt);
+  box-shadow: none;
+}
+.lei-ex-reacoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.lei-ex-lado {
+  padding: .55rem .7rem; border-radius: 6px; background: var(--card); border: 1px solid var(--borda);
+  display: flex; flex-direction: column; gap: .25rem;
+}
+.lei-ex-lado b { font-size: .8rem; display: flex; align-items: center; gap: .35rem; }
+.lei-ex-lado p { margin: 0; font-size: .82rem; line-height: 1.35; color: var(--txt-2); }
+.lei-ex-deltas { display: flex; flex-wrap: wrap; gap: .35rem; }
+.lei-ex-delta, .ex-badge {
+  font-size: .73rem; font-weight: 700; padding: .16rem .48rem; border-radius: 999px;
+  border: 1px solid var(--borda-forte); background: var(--card); color: var(--txt);
+}
+.lei-ex-delta.sobe { border-color: var(--sobe-borda); color: var(--sobe); background: var(--sobe-dim); }
+.lei-ex-delta.desce, .ex-badge.veto { border-color: var(--desce-borda); color: var(--desce); background: var(--desce-dim); }
+.lei-ex-status {
+  padding: .5rem .65rem; border-radius: 6px; font-size: .8rem; display: flex; flex-direction: column; gap: .15rem;
+  border: 1px solid var(--borda-forte); background: var(--card);
+}
+.lei-ex-status.veto { border-color: var(--desce-borda); background: var(--desce-dim); }
+.lei-ex-status.ok { border-color: var(--sobe-borda); background: var(--sobe-dim); }
+.lei-ex-status span { color: var(--txt-2); }
+
+.ex-rel-lateral { margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--borda); display: flex; flex-direction: column; gap: .5rem; }
+.ex-rel-cab { font-size: .8rem; font-weight: 700; color: var(--txt-2); }
+.ex-rel-resumo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+.ex-rel-resumo li { display: flex; justify-content: space-between; align-items: center; gap: .4rem; font-size: .78rem; }
+.ex-vetados-bloco { margin-top: 1rem; }
+.ex-vetados-lista { display: flex; flex-direction: column; gap: .6rem; margin-top: .5rem; }
+.ex-vetado-card {
+  padding: .7rem .8rem; border-radius: 8px; border: 1px solid var(--desce-borda);
+  background: var(--card-2); color: var(--txt); display: flex; flex-direction: column; gap: .5rem;
+}
+.ex-vetado-clube { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.ex-vetado-clube div { display: flex; flex-direction: column; line-height: 1.2; }
+.ex-vetado-clube small { font-size: .74rem; color: var(--muted); }
+.ex-vetado-prog { display: flex; flex-direction: column; gap: .25rem; font-size: .76rem; }
+.ex-moral.sobe { color: var(--sobe); font-weight: 700; }
+.ex-moral.desce { color: var(--desce); font-weight: 700; }
+.ex-recon-acoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.ex-vetados-lista.compacto .ex-recon-acoes { grid-template-columns: 1fr; }
+.ex-recon-btn {
+  text-align: left; padding: .48rem .58rem; border-radius: 6px; border: 1px solid var(--borda-forte);
+  background: var(--card); color: var(--txt); cursor: pointer; display: flex; flex-direction: column; gap: .15rem;
+}
+.ex-recon-btn:hover:not(:disabled) { border-color: var(--pes-ciano); }
+.ex-recon-btn:disabled { opacity: .55; cursor: not-allowed; }
+.ex-recon-btn b { font-size: .78rem; }
+.ex-recon-btn small { font-size: .7rem; color: var(--muted); line-height: 1.25; }
+.ex-cooldown-msg { margin: 0; font-size: .76rem; }
 
 /* ===== SAVE PORTÁTIL (INÍCIO & LATERAL) ===== */
 .painel.save-import-inicio {
@@ -382,9 +478,11 @@
     width: 100%;
   }
   .save-textarea { font-size: 16px; }
-  .lei-ex-box { padding: .75rem .85rem; }
-  .lei-ex-box .acoes { display: flex; flex-direction: column; gap: .45rem; }
-  .lei-ex-box .acoes button { width: 100%; min-height: 44px; }
+  .lei-ex-box, .lei-ex-res { padding: .75rem .85rem; }
+  button.lei-ex-fechar,
+  :root[data-tema="escuro"] button.lei-ex-fechar { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+  .lei-ex-opcoes, .lei-ex-reacoes, .ex-recon-acoes { grid-template-columns: 1fr; }
+  .lei-ex-btn, .ex-recon-btn { width: 100%; min-height: 44px; }
   .rival-pill { flex: 1 1 140px; }
   .confronto-tags { flex-wrap: wrap; }
 }

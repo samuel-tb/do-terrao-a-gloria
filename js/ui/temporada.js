@@ -2,6 +2,8 @@
 // ---------- tela principal ----------
 function telaCarreira() {
   garantirFinancas();
+  if (typeof garantirRedeSocial === 'function') garantirRedeSocial(E);
+  if (aba === 'social' && typeof marcarRedeSocialLida === 'function') marcarRedeSocialLida(E);
   const j = E.j, c = meuClube(), papelRaw = situacaoNoElenco(chanceDeJogar(), j.ovr - c.f);
   const papelTxt = _tempPapel(papelRaw);
   const conti = E.conti[c.id] ? CONTINENTAIS[PAISES[c.pais].conf][E.conti[c.id]] : '';
@@ -19,6 +21,15 @@ function telaCarreira() {
   const ovrVal = ovr();
   const nacAtual = _tempNacionalidadeAtual();
   const paisClubeNome = _tempPais(c.pais, PAISES[c.pais]?.nome);
+
+  const badgeSocial = typeof badgeRedeSocial === 'function' ? badgeRedeSocial(E) : '';
+  const abasNav = [
+    ['temporada', _tempTr('abas.temporada', 'Temporada'), faseLabel, false],
+    ['financas', _tempTr('abas.financas', 'Finanças'), _tempDin(pat.caixa, E), false],
+    ['social', _tempTr('abas.social', 'Social'), badgeSocial, true],
+    ['carreira', _tempTr('abas.carreira', 'Carreira'), E.hist.length ? _tempPl(E.hist.length, 'comum.ano', 'comum.anos', 'ano', 'anos') : '', false],
+    ['trofeus', _tempTr('abas.trofeus', 'Troféus'), String(E.titulos.length), false]
+  ];
 
   app.innerHTML = `
   <header class="heroi">
@@ -50,12 +61,7 @@ function telaCarreira() {
 
   <nav class="abas-bar" aria-label="${esc(_tempTr('abas.navAria', 'Navegação da carreira'))}">
     <div class="abas-inner">
-      ${[
-        ['temporada', _tempTr('abas.temporada', 'Temporada'), faseLabel],
-        ['financas', _tempTr('abas.financas', 'Finanças'), _tempDin(pat.caixa, E)],
-        ['carreira', _tempTr('abas.carreira', 'Carreira'), E.hist.length ? _tempPl(E.hist.length, 'comum.ano', 'comum.anos', 'ano', 'anos') : ''],
-        ['trofeus', _tempTr('abas.trofeus', 'Troféus'), String(E.titulos.length)]
-      ].map(([k, rot, b]) => `<button data-a="aba" data-v="${k}" class="aba-btn ${aba === k ? 'on' : ''}" aria-pressed="${aba === k}"><span>${esc(rot)}</span>${b ? `<i class="aba-badge">${esc(b)}</i>` : ''}</button>`).join('')}
+      ${abasNav.map(([k, rot, b, alerta]) => `<button data-a="aba" data-v="${k}" class="aba-btn ${aba === k ? 'on' : ''}" aria-pressed="${aba === k}">${typeof iconeAbaNav === 'function' ? iconeAbaNav(k) : ''}<span class="aba-rot">${esc(rot)}</span>${b ? `<i class="aba-badge${alerta ? ' aba-badge-alerta' : ''}">${esc(b)}</i>` : ''}</button>`).join('')}
     </div>
   </nav>
 
@@ -63,13 +69,18 @@ function telaCarreira() {
     <div class="principal">
       ${falhaAoSalvar ? `<div class="alerta-box" role="alert">${esc(_vel('falhaSalvar'))}</div>` : ''}
       ${aviso ? `<div class="aviso" role="status">${esc(aviso)}</div>` : ''}
-      ${aba === 'financas' ? abaFinancas() : aba === 'carreira' ? abaCarreira() : aba === 'trofeus' ? abaTrofeus() : abaTemporada()}
+      ${aba === 'financas' ? abaFinancas() : aba === 'social' ? (typeof telaRedeSocial === 'function' ? telaRedeSocial() : '') : aba === 'carreira' ? abaCarreira() : aba === 'trofeus' ? abaTrofeus() : abaTemporada()}
     </div>
     ${lateral(pat)}
   </div>`;
   aviso = '';
 }
-ACOES.aba = v => { aba = v; if (v !== 'financas') finMsg = null; desenhar(false); };
+ACOES.aba = v => {
+  aba = v;
+  if (v !== 'financas') finMsg = null;
+  if (v === 'social' && typeof marcarRedeSocialLida === 'function') { marcarRedeSocialLida(E); salvar(); }
+  desenhar(false);
+};
 
 function lateral(pat = resumoPatrimonial()) {
   const j = E.j, c = meuClube();

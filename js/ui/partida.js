@@ -12,21 +12,54 @@ function textoLance(l) {
     if (l.lado) return _vel('lance.golRival', v);
     return l.eu ? _vel('lance.golEu', v) : l.assEu ? _vel('lance.golAss', { nome: l.autor, eu: E.j.nome }) : _vel('lance.gol', v);
   }
+  if (l.t === 'gol_anulado') {
+    if (l.var) {
+      if (l.lado) return _tempTr('vel.lance.golAnuladoVarRival', 'Alívio! Gol do adversário ({nome}) anulado pelo VAR por impedimento.', v);
+      return l.eu
+        ? _tempTr('vel.lance.golAnuladoVarEu', 'Gol anulado pelo VAR! {nome} manda para a rede, mas estava impedido no passe.', v)
+        : _tempTr('vel.lance.golAnuladoVar', 'Gol anulado pelo VAR! {nome} balança a rede, mas o impedimento é confirmado.', v);
+    }
+    if (l.lado) return _tempTr('vel.lance.golAnuladoRival', 'Não valeu! {nome} marca, mas o gol adversário é anulado por impedimento.', v);
+    return l.eu
+      ? _tempTr('vel.lance.golAnuladoEu', 'Gol anulado! {nome} marca, mas o assistente já levantava a bandeira por impedimento.', v)
+      : _tempTr('vel.lance.golAnulado', 'Gol anulado! {nome} empurra para o gol, mas o bandeirinha marca impedimento.', v);
+  }
+  if (l.t === 'impedimento') {
+    if (l.lado) return _tempTr('vel.lance.impRival', 'Impedimento do adversário! {nome} é flagrado adiantado pela bandeirinha.', v);
+    return l.eu
+      ? _tempTr('vel.lance.impEu', 'Impedimento! {nome} recebe adiantado nas costas da zaga e o assistente ergue a bandeira.', v)
+      : _tempTr('vel.lance.imp', 'Impedimento no ataque! {nome} estava à frente da linha defensiva.', v);
+  }
   if (l.t === 'defesa') return l.lado && l.eu ? _vel('lance.minhaDefesa', { nome: E.j.nome }) : _vel('lance.defesa', v);
   return _vel('lance.fora', v);
 }
+function badgeLanceHtml(l) {
+  if (l.t === 'gol_anulado') {
+    const lbl = l.var
+      ? _tempTr('vel.badge.golAnuladoVar', 'VAR · GOL ANULADO')
+      : _tempTr('vel.badge.golAnulado', 'GOL ANULADO');
+    return `<em class="nar-badge nar-anulado">${esc(lbl)}</em>`;
+  }
+  if (l.t === 'impedimento') {
+    return `<em class="nar-badge nar-imp">${esc(_tempTr('vel.badge.impedimento', 'IMPEDIMENTO'))}</em>`;
+  }
+  return '';
+}
 function narracao(r, min) {
-  const itens = r.lances.filter(l => l.m <= min).map(l => ({ m: l.m, txt: textoLance(l), cls: l.t === 'gol' ? (l.lado ? 'contra' : 'gol') : '' }));
+  const itens = r.lances.filter(l => l.m <= min).map(l => ({
+    m: l.m, txt: textoLance(l), badge: badgeLanceHtml(l),
+    cls: l.t === 'gol' ? (l.lado ? 'contra' : 'gol') : l.t === 'gol_anulado' ? 'anulado' : l.t === 'impedimento' ? 'impedimento' : ''
+  }));
   const subs = Array.isArray(r.escalacao?.subs) ? r.escalacao.subs.filter(s => s.min <= min) : [];
   let temSubEntrou = false;
   for (const s of subs) {
     if (s.tipoUsuario === 'entrou') temSubEntrou = true;
     const raw = _tempTr('esc.subLinha', "{min}' · Sai {sai}, entra {entra}", { min: s.min, sai: s.sai, entra: s.entra });
-    itens.push({ m: s.min, txt: raw.replace(/^\d+'\s*·\s*/, ''), cls: s.ehUsuario ? 'eu' : 'marco' });
+    itens.push({ m: s.min, txt: raw.replace(/^\d+'\s*·\s*/, ''), badge: '', cls: s.ehUsuario ? 'eu' : 'marco' });
   }
-  if (r.entrou && min >= r.entrou && !temSubEntrou) itens.push({ m: r.entrou, txt: _vel('lance.entrou', { nome: E.j.nome }), cls: 'eu' });
-  if (min >= 45) itens.push({ m: 45, txt: _vel('intervalo'), cls: 'marco' });
-  return itens.sort((a, b) => b.m - a.m).map(x => `<li class="${x.cls}"><b>${minutoTxt(x.m)}</b><span>${esc(x.txt)}</span></li>`).join('') || `<li><b>0'</b><span>${esc(_vel('comeco'))}</span></li>`;
+  if (r.entrou && min >= r.entrou && !temSubEntrou) itens.push({ m: r.entrou, txt: _vel('lance.entrou', { nome: E.j.nome }), badge: '', cls: 'eu' });
+  if (min >= 45) itens.push({ m: 45, txt: _vel('intervalo'), badge: '', cls: 'marco' });
+  return itens.sort((a, b) => b.m - a.m).map(x => `<li class="${x.cls}"><b>${minutoTxt(x.m)}</b><span>${x.badge}${esc(x.txt)}</span></li>`).join('') || `<li><b>0'</b><span>${esc(_vel('comeco'))}</span></li>`;
 }
 
 function statusJogadorAoVivo(r, min) {
@@ -129,7 +162,29 @@ function montarAoVivo() {
   const campo = criarCampo(canvas, {
     lances: r.lances, min: av.min, minuto: () => av.min, jogou: r.jogou, entrou: r.entrou, vaga: VAGA_POSICAO[E.j.pos],
     dif: r.dif || 0, nome: E.j.nome, cores: coresDoJogo(coresSelecao(r.time?.id) || meuClube(), E.clubes[r.adv.id] || clubeExtraEstadual(r.adv.id) || clubeExtraEstadual(r.adv.nome) || coresSelecao(r.adv.id)),
-    aoLance: l => { if (l.t === 'gol') { el('av-faixa').textContent = _vel('gol'); el('av-faixa').className = `faixa-gol mostra ${l.lado ? 'contra' : ''}`; faixaAte = 2.2; } }
+    aoLance: l => {
+      const fx = el('av-faixa');
+      if (!fx) return;
+      if (l.t === 'gol') {
+        fx.textContent = _vel('gol');
+        fx.className = `faixa-gol mostra ${l.lado ? 'contra' : ''}`;
+        faixaAte = 2.2;
+      } else if (l.t === 'gol_anulado') {
+        const tit = _tempTr('vel.golAnulado', 'GOL ANULADO');
+        const sub = l.var
+          ? _tempTr('vel.golAnuladoSubVar', 'IMPEDIMENTO · CONFIRMADO PELO VAR')
+          : _tempTr('vel.golAnuladoSub', 'IMPEDIMENTO · BANDEIRA ERGUIDA');
+        fx.innerHTML = `<span>${esc(tit)}</span><small>${esc(sub)}</small>`;
+        fx.className = `faixa-gol mostra anulado ${l.lado ? 'rival' : 'meu'}`;
+        faixaAte = 2.75;
+      } else if (l.t === 'impedimento') {
+        const tit = _tempTr('vel.impedimento', 'IMPEDIMENTO!');
+        const sub = _tempTr('vel.impedimentoSub', '{nome} · bandeira erguida', { nome: l.autor });
+        fx.innerHTML = `<span>${esc(tit)}</span><small>${esc(sub)}</small>`;
+        fx.className = `faixa-gol mostra impedimento ${l.lado ? 'rival' : 'meu'}`;
+        faixaAte = 2.25;
+      }
+    }
   });
   const painel = () => {
     const g = golsAte(r, 0, av.min), s = golsAte(r, 1, av.min);
@@ -187,7 +242,7 @@ ACOES.aoVivo = v => {
   const av = E.agenda.aoVivo;
   if (!av) return;
   if (v === 'pausa') { pausarAoVivo(!aoVivoPausado); salvar(); return; }
-  if (v === 'fim') { if (typeof fecharModalEscalacao === 'function') fecharModalEscalacao(); jogarProxima(); salvar(); desenhar(); return; }
+  if (v === 'fim') { if (typeof fecharModalEscalacao === 'function') fecharModalEscalacao(); jogarProxima(false); salvar(); desenhar(true); return; }
   if (v === 'pular') { av.min = 90; salvar(); desenhar(false); return; }
   av.tempo = v; definirTempoJogo(v); salvar();
   for (const b of app.querySelectorAll('.ao-vivo-acoes [aria-pressed]')) {

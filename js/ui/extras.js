@@ -64,6 +64,7 @@ function cardIdolatriaLateral(c) {
     </div>
     ${desObj ? `<div class="desafio-ativo-box ${desGanho ? 'ok' : ''}"><span>${desGanho ? '🏅 Desafio concluído:' : '🎯 Desafio ativo:'}</span><b>${esc(desObj.nome)}</b></div>` : ''}
     ${E.atrasoSalario && E.atrasoSalario.clube === c.nome && E.atrasoSalario.mesesRestantes > 0 ? `<div class="desafio-ativo-box"><span>💸 Salário atrasado (${E.atrasoSalario.mesesRestantes} ${E.atrasoSalario.mesesRestantes === 1 ? 'mês' : 'meses'}):</span><b>${E.atrasoSalario.jogando ? 'Jogando sem receber' : 'Em greve (fora de campo)'}</b></div>` : ''}
+    ${blocoExClubesLateral()}
   </section>`;
 }
 
@@ -123,16 +124,129 @@ function tagConfrontoExtra(jogo) {
   return tags.length ? `<div class="confronto-tags">${tags.join('')}</div>` : '';
 }
 
+function _fmtDinExtras(v) {
+  return typeof _tempDin === 'function' ? _tempDin(v, E) : reais(v);
+}
+
+function _rotuloMoralEx(moral) {
+  if (moral <= -40) return { txt: 'Hostil', cls: 'desce' };
+  if (moral < 0) return { txt: 'Ressentida', cls: 'desce' };
+  if (moral >= 20) return { txt: 'Carinhosa', cls: 'sobe' };
+  return { txt: 'Neutra', cls: 'neutro' };
+}
+
+function cardResultadoLeiDoEx() {
+  const r = E?.ultimoResultadoLeiDoEx;
+  if (!r) return '';
+  const fmtD = (rot, val, sufixo = '') => val
+    ? `<span class="lei-ex-delta ${val > 0 ? 'sobe' : 'desce'}">${esc(rot)} <b>${val > 0 ? '+' : ''}${String(val).replace('.', ',')}${sufixo}</b></span>` : '';
+  const deltas = [
+    fmtD(`Idolatria (${r.clubeAtual})`, r.deltaIdolatriaAtual),
+    fmtD(`Ex-torcida (${r.clubeEx})`, r.deltaMoralEx),
+    fmtD('Mídia', r.deltaMid),
+    fmtD('Vestiário', r.deltaVest),
+    fmtD('Técnico', r.deltaTec),
+    r.custo ? `<span class="lei-ex-delta desce">Doação <b>-${esc(_fmtDinExtras(r.custo))}</b></span>` : ''
+  ].filter(Boolean).join('');
+  const statusFaixa = r.reconciliou
+    ? `<div class="lei-ex-status ok"><b>✅ Portas reabertas no ${esc(r.clubeEx)}!</b><span>A torcida retirou o veto e o clube pode voltar a te procurar no mercado.</span></div>`
+    : r.vetado
+      ? `<div class="lei-ex-status veto"><b>🚫 Retorno ao ${esc(r.clubeEx)} vetado · Reconquista ${r.pontosReconquista}/${r.metaReconquista}</b><span>Para voltar ao clube, reconquiste a torcida na barra lateral, no mercado ou não comemore ao marcar contra eles.</span></div>`
+      : '';
+  return `<div class="lei-ex-res ${r.reconciliou ? 'ok' : r.vetado ? 'veto' : ''}" role="status">
+    <div class="lei-ex-res-topo">
+      <div><span class="sub-etiqueta">${r.tipo === 'reconquista' ? '🤝 Reconquista da Torcida' : '⚡ Repercussão da Lei do Ex'}</span><strong>${esc(r.titulo)}</strong></div>
+      <button type="button" class="lei-ex-fechar" data-a="fecharLeiEx" aria-label="Fechar resumo">×</button>
+    </div>
+    <div class="lei-ex-reacoes">
+      <div class="lei-ex-lado"><b>${escudoInline(r.clubeAtual, 'mini')} Torcida atual (${esc(r.clubeAtual)})</b><p>${esc(r.torcidaAtualReacao)}</p></div>
+      <div class="lei-ex-lado"><b>${escudoInline(r.clubeEx, 'mini')} Ex-torcida (${esc(r.clubeEx)})</b><p>${esc(r.torcidaExReacao)}</p></div>
+    </div>
+    ${deltas ? `<div class="lei-ex-deltas">${deltas}</div>` : ''}
+    ${statusFaixa}
+  </div>`;
+}
+
 function bannerLeiDoEx() {
   const pend = E?.leiDoExPendente;
-  if (!pend) return '';
+  if (!pend) return cardResultadoLeiDoEx();
+  const rel = typeof obterRelacaoExClube === 'function' ? obterRelacaoExClube(pend.clube, false) : null;
+  const vetado = !!rel?.vetado;
   return `<div class="lei-ex-box">
-    <div><span class="sub-etiqueta">⚡ Lei do Ex em ação!</span>
-    <p>Você marcou <b>${plural(pend.gols, 'gol', 'gols')}</b> contra seu ex-clube, o <b>${esc(pend.clube)}</b>. Como você reage?</p></div>
-    <div class="acoes">
-      <button type="button" class="btn-primario" data-a="leiDoEx" data-v="comemorar">Comemorar provocando</button>
-      <button type="button" class="btn-sec" data-a="leiDoEx" data-v="respeito">Levantar as mãos (respeito)</button>
+    <div class="lei-ex-cab">
+      <span class="sub-etiqueta">⚡ Lei do Ex em ação!</span>
+      ${vetado ? `<span class="ex-badge veto">🚫 Retorno vetado · ${rel.pontosReconquista}/${rel.metaReconquista}</span>` : ''}
     </div>
+    <p>Você marcou <b>${plural(pend.gols, 'gol', 'gols')}</b> contra seu ex-clube, o <b>${esc(pend.clube)}</b>. Como você reage?</p>
+    <div class="lei-ex-opcoes">
+      <button type="button" class="lei-ex-btn provocar" data-a="leiDoEx" data-v="comemorar">
+        <b>Comemorar provocando</b><small>Corre para a arquibancada, vibra forte e aponta para o escudo.</small>
+      </button>
+      <button type="button" class="lei-ex-btn contido" data-a="leiDoEx" data-v="contido">
+        <b>Comemoração contida</b><small>Apenas abraça os companheiros e volta rápido para o meio-campo.</small>
+      </button>
+      <button type="button" class="lei-ex-btn respeito" data-a="leiDoEx" data-v="respeito">
+        <b>Levantar as mãos (respeito)</b><small>Não comemora e ergue as mãos em sinal de respeito ao ex-clube.</small>
+      </button>
+    </div>
+  </div>`;
+}
+
+function blocoReconquistaEx(lista, { compacto = false } = {}) {
+  if (!Array.isArray(lista) || !lista.length) return '';
+  const custoDoa = typeof custoReconquistaDoacao === 'function' ? custoReconquistaDoacao() : 40000;
+  const temSaldo = (E?.j?.fortuna || 0) >= custoDoa;
+  return `<div class="ex-vetados-lista ${compacto ? 'compacto' : ''}">${lista.map(r => {
+    const pct = Math.min(100, Math.round((r.pontosReconquista / r.metaReconquista) * 100));
+    const emCooldown = r.cooldownAno === E?.ano;
+    const moralInfo = _rotuloMoralEx(r.moral);
+    const dis = emCooldown ? 'disabled' : '';
+    const disDoa = emCooldown || !temSaldo ? 'disabled' : '';
+    return `<article class="ex-vetado-card">
+      <div class="ex-vetado-topo">
+        <div class="ex-vetado-clube">${escudoInline(r.nome, 'mini')}<div><b>${esc(r.nome)}</b><small>${esc(r.motivo || 'Torcida hostil após provocação')}</small></div></div>
+        <span class="ex-badge veto">🚫 Vetado · ${r.pontosReconquista}/${r.metaReconquista}</span>
+      </div>
+      <div class="ex-vetado-prog">
+        <div class="rep-linha"><span>Reconquista da torcida</span><span class="ex-moral ${moralInfo.cls}">Clima: ${esc(moralInfo.txt)} (${r.moral})</span></div>
+        <div class="rep-barra"><span style="width:${pct}%"></span></div>
+      </div>
+      ${emCooldown
+        ? `<p class="dica ex-cooldown-msg">Ação anual já realizada em ${E.ano}. Você também avança (+2) se marcar e não comemorar contra o ${esc(r.nome)}.</p>`
+        : `<div class="ex-recon-acoes">
+            <button type="button" class="ex-recon-btn" data-a="reconquistarEx" data-v="desculpas" data-clube="${esc(r.nome)}" ${dis}><b>Pedir desculpas</b><small>+1 reconquista · -idolatria atual/mídia</small></button>
+            <button type="button" class="ex-recon-btn" data-a="reconquistarEx" data-v="doacao" data-clube="${esc(r.nome)}" ${disDoa}><b>Doar p/ base (${esc(_fmtDinExtras(custoDoa))})</b><small>${temSaldo ? '+2 reconquista · sem atrito atual' : 'Caixa insuficiente'}</small></button>
+            <button type="button" class="ex-recon-btn" data-a="reconquistarEx" data-v="elogio" data-clube="${esc(r.nome)}" ${dis}><b>Elogiar na imprensa</b><small>+1 reconquista · -idolatria/técnico</small></button>
+          </div>`}
+    </article>`;
+  }).join('')}</div>`;
+}
+
+function blocoExClubesLateral() {
+  if (typeof listarRelacoesExClubes !== 'function') return '';
+  const rels = listarRelacoesExClubes();
+  if (!rels.length) return '';
+  const vetados = rels.filter(r => r.vetado);
+  const outros = rels.filter(r => !r.vetado).slice(0, 3);
+  return `<div class="ex-rel-lateral">
+    <div class="ex-rel-cab"><span>⚡ Ex-Clubes</span>${vetados.length ? `<span class="ex-badge veto">${vetados.length} ${vetados.length === 1 ? 'vetado' : 'vetados'}</span>` : ''}</div>
+    ${vetados.length ? blocoReconquistaEx(vetados, { compacto: true }) : ''}
+    ${outros.length ? `<ul class="ex-rel-resumo">${outros.map(r => {
+      const m = _rotuloMoralEx(r.moral);
+      return `<li><span>${escudoInline(r.nome, 'mini')} ${esc(r.nome)}</span><span class="ex-moral ${m.cls}">${esc(m.txt)} (${r.moral > 0 ? '+' : ''}${r.moral})</span></li>`;
+    }).join('')}</ul>` : ''}
+  </div>`;
+}
+
+function blocoExClubesMercado() {
+  const vetados = typeof listarExClubesVetados === 'function' ? listarExClubesVetados() : [];
+  const cardRes = E?.ultimoResultadoLeiDoEx?.tipo === 'reconquista' ? cardResultadoLeiDoEx() : '';
+  if (!vetados.length && !cardRes) return '';
+  return `<div class="bloco-sub ex-vetados-bloco">
+    ${cardRes}
+    ${vetados.length ? `<h3>🚫 Ex-clubes com torcida hostil (retorno vetado)</h3>
+    <p class="dica">Esses clubes não enviam propostas enquanto a torcida estiver contra você. Reconquiste a arquibancada para reabrir as portas.</p>
+    ${blocoReconquistaEx(vetados)}` : ''}
   </div>`;
 }
 
@@ -172,6 +286,20 @@ ACOES.desafio = (v, b) => {
 ACOES.leiDoEx = v => {
   const msg = resolverLeiDoEx(v);
   if (msg) aviso = msg;
+  salvar();
+  desenhar(false);
+};
+
+ACOES.fecharLeiEx = () => {
+  fecharResultadoLeiDoEx();
+  salvar();
+  desenhar(false);
+};
+
+ACOES.reconquistarEx = (v, b) => {
+  const clubeNome = b?.dataset?.clube || '';
+  const res = executarReconquistaEx(clubeNome, v);
+  if (res?.msg) aviso = res.msg;
   salvar();
   desenhar(false);
 };
