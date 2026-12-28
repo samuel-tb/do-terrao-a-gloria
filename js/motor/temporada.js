@@ -45,16 +45,17 @@ function simularPrimeiraMetade() {
   const ganhou = (nome, forma, l) => { if (l.jogos > 0) titulo(nome, forma, false); else l.fase = 'Campeão (sem jogar)'; };
 
   // Estadual (resolvido na 1ª metade no Brasil)
-  let estadual = null;
+  let estadual = null, estSnap = null;
   if (temEstadualPara(c)) {
     const rivais = ag ? ag.est.times : montarTimesEstadual(c.uf);
-    const mmEst = ag ? resultadoChave(ag.est.chave) : mataMata(rivais, 4), r = mmEst.parou[c.id];
+    const mmEst = ag ? resultadoChave(ag.est.chave) : mataMata(rivais, 4, { tipo: 'estadual' }), r = mmEst.parou[c.id];
     const fase = r ? nomeFase(r.restavam) : '1ª fase';
     const advEst = adversarioMataMata(mmEst, c.id, rivais);
     const lEst = ag ? linhaAgenda(ag, 'estadual', ESTADUAIS[c.uf], fase, advEst?.nome) : jogarCompeticao(ctx, ESTADUAIS[c.uf], 8 + (r ? r.rodadas * 2 : 0), nivelLiga - 4, fase, 0.12, advEst?.nome);
     if (r?.restavam === 1) ganhou(ESTADUAIS[c.uf], 'copa', lEst);
     lEst._tipo = 'estadual';
     compsSem1.push(lEst);
+    estSnap = { nome: ESTADUAIS[c.uf], mm: mmEst, times: rivais, tabObj: ag?.est ? _qTabelaEstadual(ag.est) : null };
     estadual = {
       nome: ESTADUAIS[c.uf],
       ganho: r?.restavam === 1,
@@ -87,14 +88,17 @@ function simularPrimeiraMetade() {
   compsSem1.push(lCopa1);
 
   // Continental (primeira metade da fase de grupos, se o clube disputar)
-  let jogosConti1 = 0;
+  let jogosConti1 = 0, grupoConti1 = null;
   const contiNivel1 = E.conti[c.id] || null;
   if (contiNivel1 && conf[contiNivel1]) {
     jogosConti1 = 3;
     const lConti1 = ag ? linhaAgenda(ag, 'conti', conf[contiNivel1], 'Fase de grupos') : jogarCompeticao(ctx, conf[contiNivel1], jogosConti1, nivelLiga + 2, 'Fase de grupos');
     lConti1._tipo = 'conti';
     compsSem1.push(lConti1);
+    if (!ag && typeof criarGrupoConti === 'function') { grupoConti1 = criarGrupoConti(contiNivel1, c.id); while (grupoConti1.dia < 3) rodarGrupo(grupoConti1); }
   }
+  const quadrosSem1 = typeof montarQuadrosMeio === 'function'
+    ? montarQuadrosMeio({ c, pais, liga, conf, ag, tab1, jogosLiga1, estSnap, grupoConti: ag?.conti || grupoConti1 }) : [];
 
   const t1 = somarComps(compsSem1);
   const nota1 = +(ag ? notaAgenda(ag) : calcularNota(t1, nivelLiga, efFin)).toFixed(2);
@@ -123,7 +127,7 @@ function simularPrimeiraMetade() {
       bolaDeOuroPosicao: null, copaMundoAno: ehAnoCopa1, copaCampeao: copaCampeao1,
       ovrAntes, ovr: ovr(), titulos: E.titulos.slice(titulosAntes), mov: null, financas: balanco,
       tabela: tab1.map(l => ({ n: clube(l.id).nome, p: l.pts, eu: l.id === c.id })),
-      jogosTabela: jogosLiga1,
+      jogosTabela: jogosLiga1, quadros: quadrosSem1,
       parcialSem1: { jogos: t1.jogos, gols: t1.gols, ass: t1.ass, nota: nota1, clube: c.id, clubeNome: c.nome },
       clubeMeio: null,
       imprevistos,
@@ -183,12 +187,14 @@ function simularPrimeiraMetade() {
     tab1,
     // continuação do semestre nos modos detalhados
     ligaRodadas: ag?.lg || null,
-    grupoConti: ag?.conti || null,
+    grupoConti: ag?.conti || grupoConti1 || null,
+    quadros: quadrosSem1,
     copaFora: !!ag?.copa.fora,
     nomes: ag?.nomes || null,
     sel: ag?.sel || null
   };
 
+  if (typeof quitarSalariosSemestre === 'function') quitarSalariosSemestre(1, E.contrato.sal);
   gerarMercadoMeio(false);
   E.fase = 'meio';
   salvarEstado();
@@ -262,10 +268,12 @@ function simularSegundaMetade() {
     if (clubeId && E.clubes[clubeId]) titulosClubesAno.push({ id: clubeId, nome: nomeTorneio, tipo, pesoRep });
   };
 
-  // ligas do mundo todo (tabela completa da temporada)
-  const tabelas = {};
+  // ligas do mundo todo (tabela completa da temporada; reaproveita a da agenda pós-finais)
+  const pf = ag?.posFinais || null;
+  const tabelas = pf?.tabelas || {};
   for (const pp in PAISES) PAISES[pp].ligas.forEach((lg, div) => {
-    const tab = ag && pp === c.pais && div === c.div ? tabelaAgenda(ag) : simularLiga(Object.values(E.clubes).filter(x => x.pais === pp && x.div === div), lg.jogos);
+    const tab = tabelas[pp + div]
+      || (ag && pp === c.pais && div === c.div ? tabelaAgenda(ag) : simularLiga(Object.values(E.clubes).filter(x => x.pais === pp && x.div === div), lg.jogos));
     tabelas[pp + div] = tab;
     if (tab[0]) registrarCamp(tab[0].id, lg.nome, 'liga', div === 0 ? 5 : 3);
   });
@@ -282,20 +290,23 @@ function simularSegundaMetade() {
   if (pos === 1) ganhou(liga.nome, 'liga', lLigaFinal);
 
   // copas nacionais de todos os países (para reputação dinâmica global) + campanha do jogador
-  let copa = null;
+  let copa = pf?.copa || null;
   for (const pp in PAISES) {
-    const clubesPais = Object.values(E.clubes).filter(x => x.pais === pp);
-    const caiuCedo = pp === c.pais && !transferido && parcial?.copaFora; // eliminado ainda no 1º semestre
-    const resCopa = ag && pp === c.pais
-      ? resultadoChave(ag.copa.chave)
-      : mataMata(caiuCedo ? clubesPais.filter(x => x.id !== c.id) : clubesPais, 6);
+    let resCopa = pf?.copasPais?.[pp] || null;
+    if (!resCopa) {
+      const clubesPais = Object.values(E.clubes).filter(x => x.pais === pp);
+      const caiuCedo = pp === c.pais && !transferido && parcial?.copaFora;
+      resCopa = ag && pp === c.pais
+        ? resultadoChave(ag.copa.chave)
+        : mataMata(caiuCedo ? clubesPais.filter(x => x.id !== c.id) : clubesPais, 6, { tipo: 'copa', pais: pp });
+    }
     registrarCamp(resCopa.campeao, PAISES[pp].copa, 'copa', 3);
     if (pp === c.pais) copa = resCopa;
   }
   const doPais = Object.values(E.clubes).filter(x => x.pais === c.pais);
   const rc = copa.parou[c.id];
   const advCopa = adversarioMataMata(copa, c.id, doPais);
-  const totalCopa = rc ? rc.rodadas + 1 : 1;
+  const totalCopa = rc ? 1 + jogosDisputadosMata(copa.participantes?.length || doPais.length, rc.rodadas, { tipo: 'copa', pais: c.pais }) : 1;
   const faseCopa = rc ? nomeFase(rc.restavam) : '1ª fase';
   const jogosCopa2 = !transferido && parcial
     ? Math.max(0, totalCopa - (parcial.copaJogos1 || 0))
@@ -307,32 +318,27 @@ function simularSegundaMetade() {
   compsFinal.push(lCopaFinal);
   if (rc?.restavam === 1) ganhou(pais.copa, 'copa', lCopaFinal);
 
-  // supercopa nacional: campeão da liga contra o da copa
-  if (c.div === 0 && (pos === 1 || copa.campeao === c.id)) {
-    const rival = pos === 1 && copa.campeao !== c.id ? clube(copa.campeao) : clube(tabelas[c.pais + 0][pos === 1 ? 1 : 0].id);
-    const venceu = rnd() < logistica((c.fs - rival.fs) / 6);
-    const l = jogarSem2(pais.supercopa, 1, nivelLiga, venceu ? 'Campeão' : 'Vice', 0, venceu ? null : rival.nome);
-    compsFinal.push(l);
-    if (venceu) ganhou(pais.supercopa, 'escudo', l);
-  }
-
-  // continentais
-  const camp = {};
+  // continentais (reaproveita resultados da agenda pós-finais quando disponíveis)
+  const qCtx = { conti: {} };
+  const camp = pf?.camp ? { ...pf.camp } : {};
   let craqueConti = null;
   for (const cf in CONTINENTAIS) for (const nivel of ['A', 'B', 'C']) {
     const cc = CONTINENTAIS[cf]; if (!cc[nivel]) continue;
     const grupoMeu = ag?.conti?.nivel === nivel && cf === pais.conf ? ag.conti : null;
-    const times = grupoMeu ? grupoMeu.times : Object.keys(E.conti).filter(id => E.conti[id] === nivel && PAISES[clube(id).pais].conf === cf).map(clube);
-    if (nivel === 'A' && !grupoMeu) EXTRAS[cf].forEach((t, i) => times.push({ id: cf + i, nome: t.split('|')[0], fs: +t.split('|')[1] + normal(0, 1.5) }));
-    const r = grupoMeu ? resultadoChave(grupoMeu.chave) : mataMata(times, 5.5);
-    camp[cf + nivel] = times.find(t => t.id === r.campeao);
+    const salvo = pf?.contiRes?.[cf + nivel] || null;
+    const times = salvo ? salvo.times : (grupoMeu ? grupoMeu.times : Object.keys(E.conti).filter(id => E.conti[id] === nivel && PAISES[clube(id).pais].conf === cf).map(clube));
+    if (nivel === 'A' && !grupoMeu && !salvo) times.push(...montarTimesExtrasConti(cf));
+    const r = salvo ? salvo.mm : (grupoMeu ? resultadoChave(grupoMeu.chave) : mataMata(times, 5.5, { tipo: 'conti', conf: cf }));
+    if (!camp[cf + nivel]) camp[cf + nivel] = times.find(t => t.id === r.campeao);
+    if (cf === pais.conf) qCtx.conti[cf + nivel] = { nome: cc[nivel], mm: r, times, grupo: grupoMeu };
     registrarCamp(r.campeao, cc[nivel], 'continental', nivel === 'A' ? 7 : nivel === 'B' ? 5 : 4);
     if (E.conti[c.id] === nivel && cf === pais.conf) {
       const x = r.parou[c.id] || { restavam: 32, rodadas: 0 };
       const nv = soma(times, t => t.fs) / times.length;
       const advConti = adversarioMataMata(r, c.id, times);
       const faseConti = grupoMeu && !grupoMeu.passou ? 'Fase de grupos' : nomeFase(x.restavam);
-      const totalConti = 6 + Math.max(0, x.rodadas - 1) * 2;
+      const tamMataConti = Math.max(2, Math.floor((r.participantes?.length || times.length) / 2));
+      const totalConti = 6 + jogosDisputadosMata(tamMataConti, Math.max(0, x.rodadas - 1), { tipo: 'conti', conf: cf });
       const mesmoConti = !transferido && parcial && parcial.contiNivel1 === nivel && contiComp1;
       const jogosConti2 = mesmoConti
         ? Math.max(0, totalConti - (parcial.contiJogos1 || 0))
@@ -347,35 +353,11 @@ function simularSegundaMetade() {
     }
   }
   const venceuA = camp[pais.conf + 'A']?.id === c.id, venceuB = camp[pais.conf + 'B']?.id === c.id;
-  if (conf.S && (venceuA || venceuB)) {
-    const rival = camp[pais.conf + (venceuA ? 'B' : 'A')], v = rnd() < logistica((c.fs - rival.fs) / 6);
-    const l = jogarSem2(conf.S, pais.conf === 'UEFA' ? 1 : 2, nivelLiga + 4, v ? 'Campeão' : 'Vice', 0, v ? null : rival?.nome);
-    compsFinal.push(l);
-    if (v) ganhou(conf.S, 'escudo', l);
-  }
-  // Copa Intercontinental (simulada todos os anos para registrar campeão mundial no histórico)
-  const timesInter = ['UEFA', 'CONMEBOL', 'CONCACAF', 'AFC'].map(k => camp[k + 'A']).filter(Boolean);
-  const mmInter = timesInter.length >= 2 ? mataMata(timesInter, 6) : null;
-  if (mmInter) registrarCamp(mmInter.campeao, 'Copa Intercontinental', 'mundial', 6);
-  if (venceuA && mmInter && mmInter.parou[c.id]) {
-    const r = mmInter.parou[c.id];
-    const advInter = adversarioMataMata(mmInter, c.id, timesInter);
-    const l = jogarSem2('Copa Intercontinental', r.rodadas, 80, nomeFase(r.restavam), 0, advInter?.nome);
-    compsFinal.push(l);
-    if (r.restavam === 1) ganhou('Copa Intercontinental', 'mundial', l);
-  }
-  if (E.ano % 4 === 1) { // Copa do Mundo de Clubes: 2029, 2033...
-    const cota = { UEFA: 14, CONMEBOL: 8, CONCACAF: 5, AFC: 5 };
-    const times = Object.keys(cota).flatMap(k => Object.values(E.clubes).filter(x => PAISES[x.pais].conf === k && x.div === 0).sort((a, b) => b.f - a.f).slice(0, cota[k]));
-    const mmMundial = mataMata(times, 5.5), r = mmMundial.parou[c.id];
-    registrarCamp(mmMundial.campeao, 'Copa do Mundo de Clubes', 'mundial', 8);
-    if (r) {
-      const advMundial = adversarioMataMata(mmMundial, c.id, times);
-      const l = jogarSem2('Copa do Mundo de Clubes', 3 + r.rodadas - 1, 80, nomeFase(r.restavam), 0, advMundial?.nome);
-      compsFinal.push(l);
-      if (r.restavam === 1) ganhou('Copa do Mundo de Clubes', 'mundial', l);
-    }
-  }
+
+  // Pós-finais: Supercopa Nacional, Recopa/Supercopa UEFA, Intercontinental (4 taças) e Mundial de Clubes (32 times)
+  const pfRes = resolverPosFinaisTemporada({
+    c, pais, conf, nivelLiga, tabelas, copa, camp, ag, jogarSem2, ganhou, registrarCamp, compsFinal, qCtx
+  });
 
   // Consolidação da temporada inteira (sem1 + sem2)
   const t2 = somarComps(compsSem2Raw);
@@ -416,6 +398,10 @@ function simularSegundaMetade() {
     copaCampeao: sel.copaCampeao || null,
     ovrAntes, titulos: E.titulos.slice(titulosAntes), mov: null, financas: balanco,
     tabela: tabela.map(l => ({ n: clube(l.id).nome, p: l.pts, eu: l.id === c.id })),
+    quadros: typeof montarQuadrosFim === 'function' ? montarQuadrosFim({
+      c, pais, liga, conf, ag, parcial, tabela, copa, doPais, sel, qCtx,
+      resSuper: pfRes.resSuper, resSuperConti: pfRes.resSuperConti, resInter: pfRes.resInter, resMundial: pfRes.resMundial
+    }) : [],
     parcialSem1: parcial ? { jogos: parcial.jogos, gols: parcial.gols, ass: parcial.ass, nota: parcial.nota, clube: parcial.clube, clubeNome: parcial.clubeNome } : null,
     clubeMeio: (parcial && parcial.transferido) ? { de: parcial.clube, deNome: parcial.clubeNome, para: c.id, paraNome: c.nome } : null,
     imprevistos: imprevistosTodos,
@@ -428,27 +414,16 @@ function simularSegundaMetade() {
   investigar(reg);
   if (E.banido || encerradoPor?.tipo === 'banido') {
     E.banido = true;
+    const txtBan = 'A investigação comprovou seu envolvimento em esquemas fora das regras. Você foi banido definitivamente do futebol.';
     const fimBan = encerradoPor || E.fimMotivo || {
-      tipo: 'banido',
-      titulo: 'Banido do futebol',
-      nomeReal: 'Banimento definitivo por fraude esportiva',
+      tipo: 'banido', titulo: 'Banido do futebol', nomeReal: 'Banimento definitivo por fraude esportiva',
       motivo: 'Envolvimento comprovado em esquemas irregulares investigados pela entidade esportiva.',
-      desfecho: 'Banimento permanente do futebol profissional.',
-      texto: 'A investigação comprovou seu envolvimento em esquemas fora das regras. Você foi banido definitivamente do futebol.',
-      descricao: 'A investigação comprovou seu envolvimento em esquemas fora das regras. Você foi banido definitivamente do futebol.',
-      falecido: false,
-      fatal: false,
-      encerraCarreira: true
+      desfecho: 'Banimento permanente do futebol profissional.', texto: txtBan, descricao: txtBan,
+      falecido: false, fatal: false, encerraCarreira: true
     };
-    E.fimMotivo = fimBan;
-    E.motivoFim = fimBan;
-    E.encerradoPor = fimBan;
-    reg.encerradoPor = fimBan;
-    reg.motivoFim = fimBan;
+    E.fimMotivo = E.motivoFim = E.encerradoPor = reg.encerradoPor = reg.motivoFim = fimBan;
   } else if (encerradoPor) {
-    E.fimMotivo = encerradoPor;
-    E.motivoFim = encerradoPor;
-    E.encerradoPor = encerradoPor;
+    E.fimMotivo = E.motivoFim = E.encerradoPor = encerradoPor;
     if (impFatal) E.imprevistoFatal = impFatal;
   }
 

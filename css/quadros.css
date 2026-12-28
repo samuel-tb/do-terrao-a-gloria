@@ -1,0 +1,484 @@
+/* ========================================================
+   QUADROS: TABELAS, GRUPOS E CHAVEAMENTOS — PES 2012 HUD
+======================================================== */
+.quadros-painel {
+  margin-top: 1.1rem;
+  border: 1px solid var(--borda-metal);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  overflow: hidden;
+  box-shadow: var(--sombra-hud);
+}
+.quadros-painel > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .65rem;
+  padding: .72rem .95rem;
+  cursor: pointer;
+  list-style: none;
+  background: var(--grad-cab-hud);
+  color: #eef5ff;
+  border-bottom: 2px solid var(--pes-ciano);
+}
+.quadros-painel > summary::-webkit-details-marker { display: none; }
+.quadros-painel > summary:hover {
+  background: linear-gradient(180deg, #1d3f7a 0%, #0e2347 100%);
+}
+.quadros-painel > summary h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #eef5ff;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.quadros-painel > summary small {
+  color: #a7c5e8;
+  font: 600 .74rem/1 var(--mono);
+  white-space: nowrap;
+}
+
+.quadros-miolo {
+  padding: .82rem .95rem .98rem;
+}
+
+/* ABAS / PILLS DE COMPETIÇÕES */
+.quadros-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding-bottom: .72rem;
+  margin-bottom: .78rem;
+  border-bottom: 1px solid var(--borda-forte);
+}
+.quadro-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .42rem .72rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--borda-metal);
+  background: var(--grad-btn);
+  color: var(--txt);
+  font: 600 .8rem/1.15 var(--corpo);
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, background .15s, color .15s;
+}
+.quadro-aba:hover {
+  border-color: var(--pes-ciano);
+  box-shadow: 0 0 0 1px var(--pes-ciano-glow);
+}
+.quadro-aba.on {
+  background: var(--grad-cab-hud);
+  color: #f4f8ff;
+  border-color: var(--pes-ciano);
+  box-shadow: inset 0 -2px 0 var(--pes-ciano), 0 2px 8px rgba(8, 22, 52, .22);
+}
+.quadro-aba .trofeu-inline {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+}
+.quadro-aba .bandeira {
+  width: 1.25em;
+  height: .88em;
+  flex: none;
+}
+.quadro-aba-dot {
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  flex: none;
+  background: var(--muted);
+}
+.quadro-aba-dot.vivo { background: var(--sobe); box-shadow: 0 0 6px var(--sobe); }
+.quadro-aba-dot.ouro { background: var(--ouro); box-shadow: 0 0 6px var(--ouro); }
+.quadro-aba.on .quadro-aba-dot.vivo { background: #3dd685; }
+.quadro-aba.on .quadro-aba-dot.ouro { background: #f0be2e; }
+
+/* CABEÇALHO DO QUADRO ATIVO */
+.quadro-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem .85rem;
+  margin-bottom: .72rem;
+}
+.quadro-cab-tit {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+}
+.quadro-cab-tit h4 {
+  font: 800 1.18rem/1.05 var(--topo);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--txt);
+}
+.quadro-cab-tit .trofeu-inline { width: 1.35rem; height: 1.35rem; flex: none; }
+.quadro-cab-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.quadro-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .2rem .5rem;
+  border-radius: var(--r-sm);
+  font: 700 .7rem/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  background: var(--card-2);
+  color: var(--txt-2);
+  border: 1px solid var(--borda-forte);
+}
+.quadro-status.st-vivo {
+  background: var(--sobe-dim);
+  color: var(--sobe);
+  border-color: var(--sobe-borda);
+}
+.quadro-status.st-ouro {
+  background: var(--ouro-dim);
+  color: var(--ouro);
+  border-color: var(--ouro-borda);
+}
+.quadro-campeao-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+  padding: .22rem .56rem;
+  border-radius: var(--r-sm);
+  background: var(--ouro-dim);
+  border: 1px solid var(--ouro-borda);
+  color: var(--ouro);
+  font: 700 .76rem/1.15 var(--corpo);
+}
+.quadro-campeao-pill .escudo-inline,
+.quadro-campeao-pill .escudo.escudo-inline { width: 1.1rem; height: 1.1rem; }
+.quadro-campeao-pill .bandeira { width: 1.25rem; height: .88rem; }
+
+.quadro-subtitulo {
+  margin: .85rem 0 .4rem;
+  font: 700 .76rem/1.1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--pes-azul);
+}
+.quadro-subtitulo:first-child { margin-top: 0; }
+:root[data-tema="escuro"] .quadro-subtitulo { color: var(--pes-ciano); }
+
+/* TABELA DE CLASSIFICAÇÃO / GRUPO */
+.quadro-tabela-wrap { margin-top: .2rem; }
+.tabela-quadro th,
+.tabela-quadro td { padding: .44rem .52rem; font-size: .84rem; }
+.tabela-quadro .col-pos {
+  width: 2.5rem;
+  text-align: right;
+  font: 700 .8rem/1 var(--mono);
+  color: var(--muted);
+  border-inline-start: 4px solid transparent;
+}
+.tabela-quadro .col-clube { text-align: left; min-width: 10.5rem; }
+.tabela-quadro .col-num {
+  text-align: right;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tabela-quadro .col-pts { font-weight: 700; color: var(--txt); }
+.tabela-quadro .clube-linha {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  min-width: 0;
+}
+.tabela-quadro .escudo-inline,
+.tabela-quadro .escudo.escudo-inline { width: 1.22rem; height: 1.22rem; flex: none; }
+.tabela-quadro .bandeira { width: 1.35rem; height: .94rem; flex: none; }
+.tabela-quadro tr.z-camp .col-pos { border-inline-start-color: var(--zona-camp); color: var(--ouro); }
+.tabela-quadro tr.z-contiA .col-pos,
+.tabela-quadro tr.z-sobe .col-pos,
+.tabela-quadro tr.z-classif .col-pos { border-inline-start-color: var(--sobe); }
+.tabela-quadro tr.z-contiB .col-pos { border-inline-start-color: var(--info); }
+.tabela-quadro tr.z-contiC .col-pos { border-inline-start-color: var(--zona-contiC); }
+.tabela-quadro tr.z-cai .col-pos { border-inline-start-color: var(--desce); }
+.tabela-quadro tr.eu td {
+  background: color-mix(in srgb, var(--pes-ciano) 18%, var(--card));
+  font-weight: 700;
+  color: var(--txt);
+}
+.tabela-quadro tr.eu .col-pos { color: var(--pes-azul); }
+:root[data-tema="escuro"] .tabela-quadro tr.eu .col-pos { color: var(--pes-ciano); }
+.tabela-quadro td.sg-pos { color: var(--sobe); }
+.tabela-quadro td.sg-neg { color: var(--desce); }
+.quadros-miolo .classif-legenda i { flex: none; }
+
+/* CHAVEAMENTO MATA-MATA */
+.chave-dica {
+  font-size: .75rem;
+  color: var(--muted);
+  margin: 0 0 .42rem;
+}
+.chave-scroll {
+  overflow-x: auto;
+  padding: .35rem .15rem .55rem;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+.chave-colunas {
+  display: flex;
+  align-items: stretch;
+  gap: .95rem;
+  min-width: max-content;
+}
+.chave-fase {
+  display: flex;
+  flex-direction: column;
+  width: 222px;
+  flex: none;
+}
+.chave-fase-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  padding: .38rem .58rem;
+  margin-bottom: .55rem;
+  border-radius: var(--r-sm);
+  background: var(--grad-cab-hud);
+  color: #eef5ff;
+  border-bottom: 2px solid var(--pes-ciano);
+  font: 700 .72rem/1.1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.chave-fase.eh-final .chave-fase-cab {
+  border-bottom-color: var(--pes-ouro);
+}
+.chave-fase-tit {
+  display: inline-flex; align-items: center; gap: .36rem; min-width: 0;
+}
+.chave-fase-tit .trofeu-inline { width: 1.05rem; height: 1.05rem; flex: none; }
+.chave-fase.eh-inter { width: 244px; }
+.chave-direto-final {
+  margin: -.25rem 0 .48rem; padding: .24rem .48rem; border-radius: var(--r-sm);
+  background: var(--ouro-dim); border: 1px solid var(--ouro-borda); color: var(--ouro);
+  font: 700 .66rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .03em; text-align: center;
+}
+.chave-meta-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .28rem .42rem;
+  padding: .28rem .52rem; border-top: 1px solid var(--borda);
+  background: var(--card-2); font: 600 .68rem/1.15 var(--mono); color: var(--txt-2);
+}
+.chave-perna b { color: var(--txt); font-weight: 700; font-variant-numeric: tabular-nums; }
+.chave-tag {
+  padding: .08rem .32rem; border-radius: var(--r-sm);
+  background: var(--bg-2); border: 1px solid var(--borda-forte); color: var(--txt-2);
+  font: 700 .63rem/1.1 var(--mono); text-transform: uppercase; letter-spacing: .03em;
+}
+.chave-tag-neutro { background: var(--info-dim); color: var(--info); border-color: var(--info-borda); }
+.chave-tag-agr { background: var(--sobe-dim); color: var(--sobe); border-color: var(--sobe-borda); margin-inline-start: auto; }
+.mundial-subabas { display: flex; flex-wrap: wrap; gap: .4rem; margin: .15rem 0 .7rem; }
+.mundial-subaba {
+  padding: .36rem .72rem; border-radius: var(--r-sm); cursor: pointer;
+  border: 1px solid var(--borda-metal); background: var(--grad-btn); color: var(--txt);
+  font: 700 .76rem/1.1 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+}
+.mundial-subaba.on {
+  background: var(--grad-cab-hud); color: #f4f8ff; border-color: var(--pes-ciano);
+  box-shadow: inset 0 -2px 0 var(--pes-ciano);
+}
+.mundial-grupos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .72rem; }
+.mundial-grupo-card {
+  border: 1px solid var(--borda-metal); border-radius: var(--r-sm);
+  background: var(--card); overflow: hidden; box-shadow: var(--sombra-hud);
+}
+.mundial-grupo-card.tem-eu { border-color: var(--pes-ciano); box-shadow: 0 0 0 1px var(--pes-ciano-glow), var(--sombra-hud); }
+.mundial-grupo-cab {
+  display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+  padding: .34rem .58rem; background: var(--grad-cab-hud); color: #eef5ff;
+  border-bottom: 2px solid var(--pes-ciano);
+}
+.mundial-grupo-cab h5 { margin: 0; font: 700 .74rem/1.1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #eef5ff; }
+.tabela-grupo-mini th, .tabela-grupo-mini td { padding: .34rem .36rem; font-size: .78rem; }
+.tabela-grupo-mini .col-clube { min-width: 7.4rem; }
+.chave-jogos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: .58rem;
+}
+.chave-jogo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--borda-metal);
+  background: var(--grad-painel);
+  box-shadow: var(--sombra-hud);
+  overflow: hidden;
+}
+.chave-jogo.tem-eu {
+  border-color: var(--pes-ciano);
+  box-shadow: 0 0 0 1px var(--pes-ciano-glow), var(--sombra-hud);
+}
+.chave-jogo.eh-final {
+  border-color: var(--ouro-borda);
+}
+.chave-lado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .45rem;
+  padding: .42rem .55rem;
+  font-size: .82rem;
+  color: var(--txt);
+  border-inline-start: 3px solid transparent;
+}
+.chave-lado + .chave-lado {
+  border-top: 1px solid var(--borda);
+}
+.chave-lado-nome {
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+  min-width: 0;
+}
+.chave-lado-nome > span:not(.eu-tag) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chave-lado-nome .escudo-inline,
+.chave-lado-nome .escudo.escudo-inline { width: 1.1rem; height: 1.1rem; flex: none; }
+.chave-lado-nome .bandeira { width: 1.25rem; height: .86rem; flex: none; }
+.chave-lado.eu {
+  background: color-mix(in srgb, var(--pes-ciano) 16%, var(--card));
+}
+.chave-lado.vencedor {
+  font-weight: 700;
+  border-inline-start-color: var(--sobe);
+  background: color-mix(in srgb, var(--sobe-dim) 62%, var(--card));
+}
+.chave-lado.vencedor.eu {
+  background: color-mix(in srgb, var(--pes-ciano) 22%, var(--sobe-dim));
+}
+.chave-jogo.eh-final .chave-lado.vencedor {
+  border-inline-start-color: var(--ouro);
+  background: color-mix(in srgb, var(--ouro-dim) 78%, var(--card));
+}
+.chave-lado.eliminado {
+  opacity: .7;
+}
+.chave-lado.indefinido {
+  color: var(--muted);
+  font-style: italic;
+}
+.chave-placar {
+  display: inline-flex;
+  align-items: center;
+  gap: .22rem;
+  font: 700 .84rem/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.chave-lado.vencedor .chave-placar { color: var(--sobe); }
+.chave-jogo.eh-final .chave-lado.vencedor .chave-placar { color: var(--ouro); }
+.chave-pen {
+  display: inline-block;
+  padding: .08rem .26rem;
+  border-radius: var(--r-sm);
+  font: 700 .64rem/1 var(--mono);
+  background: var(--info-dim);
+  color: var(--info);
+  border: 1px solid var(--info-borda);
+}
+
+/* CARD DE CAMPEÃO NO FINAL DO CHAVEAMENTO */
+.chave-campeao-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 175px;
+  flex: none;
+}
+.chave-campeao-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: .4rem;
+  padding: .8rem .75rem;
+  border-radius: var(--r-sm);
+  background: linear-gradient(180deg, var(--ouro-dim) 0%, color-mix(in srgb, var(--ouro-dim) 65%, var(--card)) 100%);
+  border: 1px solid var(--ouro-borda);
+  border-top: 3px solid var(--ouro);
+  box-shadow: var(--sombra-hud);
+}
+.chave-campeao-card small {
+  font: 700 .68rem/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ouro);
+}
+.chave-campeao-card strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  font-size: .92rem;
+  color: var(--txt);
+}
+.chave-campeao-card .escudo-inline,
+.chave-campeao-card .escudo.escudo-inline { width: 1.35rem; height: 1.35rem; }
+.chave-campeao-card .bandeira { width: 1.5rem; height: 1.04rem; }
+
+/* DUELO ÚNICO CENTRALIZADO */
+.chave-colunas.eh-duelo {
+  justify-content: center;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.chave-colunas.eh-duelo .chave-fase {
+  width: min(360px, 100%);
+}
+
+.quadro-vazio {
+  padding: .85rem .95rem;
+  border-radius: var(--r-sm);
+  background: var(--card-2);
+  border: 1px dashed var(--borda-forte);
+  color: var(--muted);
+  font-size: .86rem;
+  text-align: center;
+}
+
+/* RTL */
+html[dir="rtl"] .tabela-quadro .col-clube { text-align: right; }
+html[dir="rtl"] .tabela-quadro .col-pos,
+html[dir="rtl"] .tabela-quadro .col-num { text-align: left; }
+
+/* MOBILE */
+@media (max-width: 680px) {
+  .quadros-miolo { padding: .7rem .65rem .85rem; }
+  .quadros-abas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: .58rem;
+    scrollbar-width: thin;
+  }
+  .quadro-aba { flex: none; padding: .38rem .62rem; font-size: .77rem; }
+  .tabela-quadro th,
+  .tabela-quadro td { padding: .38rem .38rem; font-size: .79rem; }
+  .tabela-quadro .col-clube { min-width: 8.6rem; }
+  .chave-fase { width: 200px; }
+  .chave-fase.eh-inter { width: 218px; }
+  .chave-lado { padding: .38rem .46rem; font-size: .78rem; }
+  .mundial-grupos-grid { grid-template-columns: 1fr; }
+}

@@ -3,10 +3,13 @@
 // Quando a última partida termina, simularTemporada() fecha o semestre com o que aconteceu em campo.
 
 const JOGOS_GRUPO_ESTADUAL = 8;
-const COMPS_AGENDA = ['estadual', 'liga', 'copa', 'conti'];
+const COMPS_AGENDA = ['estadual', 'liga', 'copa', 'conti', 'supercopa', 'superConti', 'inter', 'mundial'];
 const calendarioEuropeu = pais => ['UEFA', 'AFC'].includes(PAISES[pais].conf) && pais !== 'JAP';
 const mesesDoSemestre = (pais, metade) => calendarioEuropeu(pais)
   ? (metade === 1 ? [7, 8, 9, 10, 11] : [0, 1, 2, 3, 4])
+  : (metade === 1 ? [0, 1, 2, 3, 4, 5] : [6, 7, 8, 9, 10, 11]);
+const ordemMesesSalario = (pais, metade) => calendarioEuropeu(pais)
+  ? (metade === 1 ? [6, 7, 8, 9, 10, 11] : [0, 1, 2, 3, 4, 5])
   : (metade === 1 ? [0, 1, 2, 3, 4, 5] : [6, 7, 8, 9, 10, 11]);
 const nomeRodadaMata = restam => (restam === 2 ? 'Final' : nomeFase(restam));
 
@@ -23,13 +26,17 @@ function criarAgenda() {
   const timesLiga = Object.values(E.clubes).filter(x => x.pais === c.pais && x.div === c.div);
   const nivelLiga = soma(timesLiga, x => x.f) / timesLiga.length;
   const mesmoClube = !!ant && ant.clube === c.id, metadeLiga = Math.floor(liga.jogos / 2);
+  const nomesElenco = typeof obterRegistroElencoMundo === 'function'
+    ? obterRegistroElencoMundo({ timeId: c.id, clubeNome: c.nome, pais: c.pais, ehSelecao: false })
+        .jogadores.filter(x => x && x.pos !== 'GOL' && (!E.j?.nome || x.nome.toLowerCase() !== E.j.nome.trim().toLowerCase())).map(x => x.nome)
+    : null;
   const ag = {
     metade, clube: c.id, nivelLiga, ovrAntes: ovr(), i: 0, prox: null, feitos: 0, ausencias: 0,
     fora: 0, foraMotivo: null, somaNotas: 0, qtdNotas: 0,
     st: Object.fromEntries(COMPS_AGENDA.map(k => [k, criarTotais()])),
-    hist: [], avisos: [], imprevistos: [], lesao: null, encerradoPor: null, completa: false, aoVivo: null,
-    nomes: (mesmoClube && ant.nomes) || Array.from({ length: 9 }, () => sobrenomeDe(c.pais)),
-    lg: null, est: null, copa: null, conti: null
+    hist: [], avisos: [], desfechos: [], imprevistos: [], lesao: null, lesaoAtual: null, encerradoPor: null, completa: false, aoVivo: null,
+    nomes: (nomesElenco && nomesElenco.length) ? nomesElenco : ((mesmoClube && ant.nomes) || Array.from({ length: 9 }, () => sobrenomeDe(c.pais))),
+    lg: null, est: null, copa: null, conti: null, posFinais: null, posFinaisIniciado: false
   };
 
   // liga: continua a tabela do 1º semestre ou monta uma equivalente
@@ -51,14 +58,18 @@ function criarAgenda() {
 
   if (temEstadual) {
     const rivais = montarTimesEstadual(c.uf);
-    ag.est = { times: rivais, pts: Object.fromEntries(rivais.map(x => [x.id, 0])), jogos: 0, chave: null };
-    slots.push(...espalhar(JOGOS_GRUPO_ESTADUAL, 0, 0.28, { k: 'estadual' }), ...espalhar(rodadasMata(rivais.length) * 2, 0.29, 0.42, { k: 'estadual', mata: true }));
+    ag.est = { times: rivais, pts: Object.fromEntries(rivais.map(x => [x.id, 0])), tab: Object.fromEntries(rivais.map(x => [x.id, linhaTabela()])), jogos: 0, chave: null };
+    const nEstMata = totalJogosMataMata(rivais.length, { tipo: 'estadual' });
+    slots.push(...espalhar(JOGOS_GRUPO_ESTADUAL, 0, 0.28, { k: 'estadual' }), ...espalhar(nEstMata, 0.29, 0.42, { k: 'estadual', mata: true }));
   }
 
   // copa nacional: fase preliminar no 1º semestre, mata-mata no 2º
   ag.copa = { fora: !!(mesmoClube && ant.copaFora), chave: null };
   if (metade === 1) slots.push({ t: 0.72, k: 'copa' });
-  else if (!ag.copa.fora) slots.push(...espalhar(rodadasMata(Object.values(E.clubes).filter(x => x.pais === c.pais).length), 0.04, 0.94, { k: 'copa', mata: true }));
+  else if (!ag.copa.fora) {
+    const nCopa = totalJogosMataMata(Object.values(E.clubes).filter(x => x.pais === c.pais).length, { tipo: 'copa', pais: c.pais });
+    slots.push(...espalhar(nCopa, 0.04, 0.94, { k: 'copa', mata: true }));
+  }
 
   // continental: três jogos do grupo em cada semestre e o mata-mata no fim
   const nivel = E.conti[c.id];
@@ -67,7 +78,11 @@ function criarAgenda() {
     if (!g) { g = criarGrupoConti(nivel, c.id); if (metade === 2) while (g.dia < 3) rodarGrupo(g); }
     ag.conti = g;
     slots.push(...espalhar(3, metade === 1 ? 0.35 : 0, metade === 1 ? 0.95 : 0.3, { k: 'conti' }));
-    if (metade === 2) slots.push(...espalhar(Math.max(0, (rodadasMata(g.times.length) - 1) * 2 - 1), 0.32, 1, { k: 'conti', mata: true }));
+    if (metade === 2) {
+      const nMataConti = Math.max(2, Math.floor(maiorPotenciaDe2(g.times.length) / 2));
+      const qtdMataConti = totalJogosMataMata(nMataConti, { tipo: 'conti', conf: pais.conf });
+      slots.push(...espalhar(qtdMataConti, 0.32, 1, { k: 'conti', mata: true }));
+    }
   }
 
   slots.push(...criarAgendaSelecao(ag, calendarioEuropeu(c.pais)));
@@ -81,73 +96,125 @@ function criarAgenda() {
   const les = rolarLesaoSemestre(E.j, efFin);
   if (les.lesao) {
     const jogos = Math.max(1, Math.round((1 - les.disponivel) * certos));
-    ag.lesaoMarcada = { em: Math.floor(rnd() * (certos - jogos + 1)), jogos, texto: les.lesao };
+    const m = les.lesao.match(/(\d+)\s*m[eê]s/);
+    const meses = m ? +m[1] : Math.max(1, Math.round((1 - les.disponivel) * 5));
+    ag.lesaoMarcada = { em: Math.floor(rnd() * Math.max(1, certos - jogos + 1)), jogos, meses, texto: les.lesao };
   }
   ag.imprevistoEm = Math.floor(rnd() * certos);
 
   E.agenda = ag; E.fase = 'agenda'; E.ofertas = null;
   acontecimentos(ag);
   proximaPartida(ag);
+  if (ag.prox) {
+    const idx = ordemMesesSalario(c.pais, metade).indexOf(ag.prox.mes);
+    ag.mesSal = idx >= 0 ? idx : 0;
+  }
   return ag;
+}
+
+function registrarDesfecho(ag, d, r = null) {
+  if (!ag) return null;
+  if (!ag.desfechos) ag.desfechos = [];
+  if (ag.desfechos.some(x => x.k === d.k && x.nome === d.nome)) return null;
+  const item = {
+    k: d.k, nome: d.nome, status: d.status, fase: d.fase ?? null, para: d.para ?? null,
+    jogo: d.jogo ?? ag.hist.length,
+    mes: d.mes ?? ag.prox?.mes ?? ag.slots[ag.i]?.mes ?? ag.hist[ag.hist.length - 1]?.mes ?? null
+  };
+  ag.desfechos.push(item);
+  if (r) r.desfecho = { ...item };
+  return item;
 }
 
 // ---------- próxima partida ----------
 function resolverSlot(ag, s) {
   if (s.k === 'sel') return partidaSelecao(ag, s);
-  const c = meuClube(), base = { k: s.k, mes: s.mes }, id = c.id;
+  if (typeof ehCompPosFinal === 'function' && ehCompPosFinal(s.k)) return resolverSlotPosFinal(ag, s);
+  const c = meuClube(), base = { k: s.k, comp: s.k, mes: s.mes }, id = c.id;
   const time = x => ({ id: x.id, nome: x.nome, fs: x.fs });
-  const mata = (ch, nome, nivel, pernas) => {
+  const mata = (ch, nome, nivel, meta) => {
     if (!vivoNaChave(ch, id)) return null;
-    const restam = ch.vivos.length, rival = rivalNaChave(ch, id), [nomeR, fs] = ch.t[rival], unico = pernas === 1 || (s.k === 'conti' && restam === 2);
-    if (ch.perna === 0) ch.casa = rnd() < 0.5;
+    const restam = ch.vivos.length, rival = rivalNaChave(ch, id), [nomeR, fs] = ch.t[rival];
+    const regra = regraFaseMata({ ...(meta || ch.meta || {}), tam: restam });
+    const unico = !!regra.unico, neutro = !!regra.neutro;
+    if (ch.perna === 0) ch.casa = neutro ? true : rnd() < 0.5;
+    const decide = unico || ch.perna === 1;
+    const casa = neutro ? true : (ch.perna === 0 ? ch.casa : !ch.casa);
+    const ida = (!unico && ch.perna === 1 && ch.ida) ? { pro: ch.ida.gp, contra: ch.ida.gc } : null;
     return {
-      ...base, nome, nivel, adv: { id: rival, nome: nomeR || clube(rival)?.nome || '?', fs }, casa: ch.perna === 0 ? ch.casa : !ch.casa,
-      decide: unico || ch.perna === 1, saldo: ch.saldo, rot: { fase: nomeRodadaMata(restam), perna: unico ? null : ch.perna + 1 }
+      ...base, nome, nivel, adv: { id: rival, nome: nomeR || clube(rival)?.nome || '?', fs }, casa, neutro,
+      decide, saldo: ch.saldo,
+      rot: {
+        fase: nomeRodadaMata(restam), perna: unico ? null : ch.perna + 1,
+        num: unico ? 1 : ch.perna + 1, total: unico ? 1 : 2,
+        unico, neutro, taca: restam === 2 ? nome : null, ida,
+        ...(decide ? { decisiva: true } : {})
+      }
     };
   };
 
   if (s.k === 'liga') {
+    const liga = ligaDe(c);
     for (let r = ag.lg.prox; r < ag.lg.fim; r++) {
       const par = jogosDaRodada(ag.lg, r).find(x => x.includes(id));
-      if (par) return { ...base, nome: ligaDe(c).nome, nivel: ag.nivelLiga, adv: time(clube(par[0] === id ? par[1] : par[0])), casa: par[0] === id, rodada: r, rot: { rodada: ag.lg.tab[id].j + 1 } };
+      if (par) {
+        const num = ag.lg.tab[id].j + 1;
+        const rot = { fase: 'Pontos corridos', rodada: num, totalRodadas: liga.jogos, perna: null, num, total: liga.jogos, unico: false, neutro: false, taca: null, ida: null };
+        if (ag.metade === 2) {
+          const est = estadoTituloLiga(ag.lg, id, liga.jogos);
+          const jaCamp = (ag.desfechos || []).some(d => d.k === 'liga' && d.status === 'campeao');
+          if (est.ultima) rot.ultima = true;
+          if (!jaCamp && est.valeTitulo) { rot.valeTitulo = true; rot.decisiva = true; }
+        }
+        return { ...base, nome: liga.nome, nivel: ag.nivelLiga, adv: time(clube(par[0] === id ? par[1] : par[0])), casa: par[0] === id, neutro: false, rodada: r, rot };
+      }
     }
     return null;
   }
   if (s.k === 'estadual') {
     const e = ag.est, nome = ESTADUAIS[c.uf], nivel = ag.nivelLiga - 4;
-    if (!s.mata) return { ...base, nome, nivel, adv: time(sorteia(e.times.filter(x => x.id !== id))), casa: e.jogos % 2 === 0, rot: { fase: '1ª fase', jogo: e.jogos + 1 } };
-    if (!e.chave) e.chave = chaveEstadual(e, id);
-    return mata(e.chave, nome, nivel, 2);
+    if (!s.mata) return { ...base, nome, nivel, adv: time(sorteia(e.times.filter(x => x.id !== id))), casa: e.jogos % 2 === 0, neutro: false, rot: { fase: '1ª fase', jogo: e.jogos + 1, perna: null, num: e.jogos + 1, total: JOGOS_GRUPO_ESTADUAL, unico: false, neutro: false, taca: null, ida: null } };
+    if (!e.chave) {
+      e.chave = chaveEstadual(e, id);
+      if (!e.passou) registrarDesfecho(ag, { k: 'estadual', nome, status: 'eliminado', fase: '1ª fase', para: null, mes: s.mes });
+    }
+    return mata(e.chave, nome, nivel, { tipo: 'estadual' });
   }
   if (s.k === 'copa') {
     const nome = PAISES[c.pais].copa, doPais = Object.values(E.clubes).filter(x => x.pais === c.pais);
     if (!s.mata) {
       const fracos = doPais.filter(x => x.id !== id).sort((a, b) => a.f - b.f);
-      return { ...base, nome, nivel: ag.nivelLiga, adv: time(sorteia(fracos.slice(0, Math.max(4, Math.ceil(fracos.length / 4))))), casa: true, decide: true, saldo: 0, rot: { fase: '1ª fase', perna: null } };
+      return { ...base, nome, nivel: ag.nivelLiga, adv: time(sorteia(fracos.slice(0, Math.max(4, Math.ceil(fracos.length / 4))))), casa: true, neutro: false, decide: true, saldo: 0, rot: { fase: '1ª fase', perna: null, num: 1, total: 1, unico: true, neutro: false, taca: null, ida: null, decisiva: true } };
     }
-    if (!ag.copa.chave) ag.copa.chave = criarChave(doPais.map(time), id);
-    return mata(ag.copa.chave, nome, ag.nivelLiga, 1);
+    const metaCopa = { tipo: 'copa', pais: c.pais };
+    if (!ag.copa.chave) ag.copa.chave = criarChave(doPais.map(time), id, null, metaCopa);
+    return mata(ag.copa.chave, nome, ag.nivelLiga, metaCopa);
   }
-  const g = ag.conti, nome = CONTINENTAIS[PAISES[c.pais].conf][g.nivel];
+  const g = ag.conti, confId = PAISES[c.pais].conf, nome = CONTINENTAIS[confId][g.nivel];
   const nivel = ag.metade === 1 ? ag.nivelLiga + 2 : soma(g.times, x => x.fs) / g.times.length;
   if (!s.mata) {
     const adv = g.times.find(x => x.id === g.ids[g.dia % 3 + 1]);
-    return { ...base, nome, nivel, adv: time(adv), casa: g.dia % 2 === 0, rot: { fase: 'Fase de grupos', jogo: g.dia + 1 } };
+    return { ...base, nome, nivel, adv: time(adv), casa: g.dia % 2 === 0, neutro: false, rot: { fase: 'Fase de grupos', jogo: g.dia + 1, perna: null, num: g.dia + 1, total: 6, unico: false, neutro: false, taca: null, ida: null } };
   }
-  return mata(g.chave, nome, nivel, 2);
-}
-// os melhores da 1ª fase formam a chave do estadual
-function chaveEstadual(e) {
-  return criarChave(e.times, null, [...e.times].sort((a, b) => e.pts[b.id] - e.pts[a.id] || b.fs - a.fs));
+  return mata(g.chave, nome, nivel, { tipo: 'conti', conf: confId });
 }
 
 function proximaPartida(ag = E.agenda) {
   if (!ag || ag.completa) return null;
-  while (!ag.prox && ag.i < ag.slots.length) {
-    ag.prox = resolverSlot(ag, ag.slots[ag.i]);
-    if (!ag.prox) ag.i++;
+  let nova = false;
+  const buscar = () => {
+    while (!ag.prox && ag.i < ag.slots.length) {
+      ag.prox = resolverSlot(ag, ag.slots[ag.i]);
+      if (ag.prox) nova = true;
+      else ag.i++;
+    }
+  };
+  buscar();
+  if (!ag.prox && ag.metade === 2 && !ag.encerradoPor && !ag.posFinaisIniciado && typeof enfileirarPosFinais === 'function') {
+    if (enfileirarPosFinais(ag)) buscar();
   }
   if (!ag.prox) concluirAgenda(ag);
+  else if ((nova || !ag.prox.escalacao) && typeof prepararEscalacaoProx === 'function') prepararEscalacaoProx(ag, ag.prox);
   return ag.prox;
 }
 
@@ -160,30 +227,77 @@ function aplicarPartida(ag, r) {
     for (const k of ['gols', 'ass', 'des', 'def', 'sg', 'sofridos']) s[k] += r[k];
     ag.somaNotas += r.nota; ag.qtdNotas++;
   }
-  if (r.ausente) { ag.ausencias++; ag.fora = Math.max(0, ag.fora - 1); }
+  if (r.ausente) {
+    ag.ausencias++;
+    ag.fora = Math.max(0, ag.fora - 1);
+    if (ag.lesaoAtual) {
+      ag.lesaoAtual.restante = ag.foraMotivo === 'lesao' ? ag.fora : Math.max(0, ag.lesaoAtual.restante - 1);
+      if (ag.lesaoAtual.restante <= 0) ag.lesaoAtual = null;
+    }
+    if (ag.fora === 0) ag.foraMotivo = null;
+  }
 
   if (!daSelecao) {
     if (typeof registrarConfrontoRival === 'function') registrarConfrontoRival(jogo.adv.nome, r.gp, r.gc, r.jogou ? r.gols : 0, r.jogou ? r.ass : 0);
     if (r.leiDoEx && r.jogou && r.gols > 0) E.leiDoExPendente = { clube: jogo.adv.nome, gols: r.gols };
   }
   if (daSelecao) aplicarPartidaSelecao(ag, jogo, r);
-  else if (r.k === 'liga') rodarLiga(ag.lg, jogo.rodada + 1, { id, rodada: jogo.rodada, gp: r.gp, gc: r.gc });
-  else if (jogo.decide !== undefined && r.rot.perna !== undefined) {
-    if (r.k === 'copa' && !ag.slots[ag.i].mata) { if (!r.passou) ag.copa.fora = true; }
-    else {
+  else if (typeof ehCompPosFinal === 'function' && ehCompPosFinal(r.k)) aplicarPartidaPosFinal(ag, jogo, r);
+  else if (r.k === 'liga') {
+    rodarLiga(ag.lg, jogo.rodada + 1, { id, rodada: jogo.rodada, gp: r.gp, gc: r.gc });
+    if (ag.metade === 2) {
+      const est = estadoTituloLiga(ag.lg, id, ligaDe(clube(id)).jogos);
+      if (est.campeaoConfirmado) {
+        registrarDesfecho(ag, { k: 'liga', nome: jogo.nome, status: 'campeao', fase: 'Campeão', para: null, mes: jogo.mes }, r);
+      } else if (est.encerrou) {
+        const liderNome = est.lider ? clube(est.lider)?.nome || null : null;
+        registrarDesfecho(ag, { k: 'liga', nome: jogo.nome, status: est.pos === 2 ? 'vice' : 'fim', fase: est.pos + 'º lugar', para: liderNome, mes: jogo.mes }, r);
+      }
+    }
+  } else if (jogo.decide !== undefined && r.rot.perna !== undefined) {
+    if (r.k === 'copa' && !ag.slots[ag.i].mata) {
+      ag.copa.pre = {
+        a: jogo.casa ? id : jogo.adv.id, b: jogo.casa ? jogo.adv.id : id,
+        ga: jogo.casa ? r.gp : r.gc, gb: jogo.casa ? r.gc : r.gp,
+        advNome: jogo.adv.nome, passou: !!r.passou,
+        pen: r.gp === r.gc ? (r.passou === jogo.casa ? [5, 4] : [4, 5]) : null
+      };
+      if (!r.passou) {
+        ag.copa.fora = true;
+        registrarDesfecho(ag, { k: 'copa', nome: jogo.nome, status: 'eliminado', fase: '1ª fase', para: jogo.adv.nome, mes: jogo.mes }, r);
+      }
+    } else {
       const ch = (r.k === 'estadual' ? ag.est : ag[r.k]).chave;
-      if (jogo.decide) avancarChave(ch, id, r.passou);
-      else { ch.saldo += r.gp - r.gc; ch.perna = 1; }
+      if (jogo.decide) {
+        const restavam = ch.vivos.length;
+        const plMeu = (!jogo.rot?.unico && ch.ida)
+          ? { gp: ch.ida.gp + r.gp, gc: ch.ida.gc + r.gc, ida: ch.ida, volta: { gp: r.gp, gc: r.gc, casa: jogo.casa }, pen: r.pen }
+          : { gp: r.gp, gc: r.gc, pen: r.pen };
+        avancarChave(ch, id, r.passou, 5.5, plMeu);
+        if (r.passou && restavam === 2) registrarDesfecho(ag, { k: r.k, nome: jogo.nome, status: 'campeao', fase: 'Campeão', para: null, mes: jogo.mes }, r);
+        else if (!r.passou) registrarDesfecho(ag, { k: r.k, nome: jogo.nome, status: restavam === 2 ? 'vice' : 'eliminado', fase: nomeFase(restavam), para: jogo.adv.nome, mes: jogo.mes }, r);
+      } else { ch.saldo += r.gp - r.gc; ch.perna = 1; ch.ida = { gp: r.gp, gc: r.gc, casa: jogo.casa }; }
     }
   } else if (r.k === 'estadual') {
     const e = ag.est; e.jogos++;
+    if (!e.tab) e.tab = Object.fromEntries(e.times.map(x => [x.id, { pts: e.pts[x.id] || 0, j: Math.max(0, e.jogos - 1), v: 0, e: 0, d: 0, gp: 0, gc: 0 }]));
     for (const x of e.times) {
       const [a, b] = x.id === id ? [r.gp, r.gc] : placarRapido(x.fs, sorteia(e.times).fs);
-      e.pts[x.id] += a > b ? 3 : a === b ? 1 : 0;
+      const pts = a > b ? 3 : a === b ? 1 : 0;
+      e.pts[x.id] += pts;
+      const lx = e.tab[x.id];
+      if (lx) { lx.j++; lx.gp += a; lx.gc += b; lx.pts += pts; if (a > b) lx.v++; else if (a < b) lx.d++; else lx.e++; }
+    }
+    if (e.jogos >= JOGOS_GRUPO_ESTADUAL && !e.chave) {
+      e.chave = chaveEstadual(e, id);
+      if (!e.passou) registrarDesfecho(ag, { k: 'estadual', nome: jogo.nome, status: 'eliminado', fase: '1ª fase', para: null, mes: jogo.mes }, r);
     }
   } else if (r.k === 'conti') {
     rodarGrupo(ag.conti, r);
-    if (ag.conti.dia === 6) fecharGrupo(ag.conti, id);
+    if (ag.conti.dia === 6) {
+      const fg = fecharGrupo(ag.conti, id, { tipo: 'conti', conf: PAISES[clube(id).pais].conf });
+      if (!fg.passou) registrarDesfecho(ag, { k: 'conti', nome: jogo.nome, status: 'eliminado', fase: 'Fase de grupos', para: fg.liderNome, mes: jogo.mes }, r);
+    }
   }
 
   const { lances, def, des, sofridos, ...curto } = r;
@@ -192,6 +306,15 @@ function aplicarPartida(ag, r) {
   if (!daSelecao) ag.feitos++; // lesão e suspensão contam em jogos do clube
   acontecimentos(ag);
   proximaPartida(ag);
+  if (ag.prox && typeof creditarSalarioMeses === 'function') {
+    const ord = ordemMesesSalario(clube(ag.clube).pais, ag.metade);
+    const idxAnt = ag.mesSal != null ? ag.mesSal : ord.indexOf(jogo.mes);
+    const idxNovo = ord.indexOf(ag.prox.mes);
+    if (idxNovo > idxAnt && idxAnt >= 0) {
+      creditarSalarioMeses(idxNovo - idxAnt, ag.metade);
+      ag.mesSal = idxNovo;
+    }
+  }
   return r;
 }
 
@@ -200,8 +323,11 @@ function acontecimentos(ag) {
   const les = ag.lesaoMarcada;
   if (les && ag.feitos >= les.em) {
     ag.lesao = les.texto; ag.lesaoMarcada = null;
+    const mes = ag.slots[ag.i]?.mes ?? ag.prox?.mes ?? ag.hist[ag.hist.length - 1]?.mes ?? null;
+    const ate = ag.feitos + les.jogos;
     if (les.jogos >= ag.fora) { ag.fora = les.jogos; ag.foraMotivo = 'lesao'; }
-    ag.avisos.push({ tipo: 'lesao', texto: les.texto, em: ag.feitos });
+    ag.lesaoAtual = { texto: les.texto, em: ag.feitos, ate, jogos: les.jogos, meses: les.meses || null, mes, restante: ag.foraMotivo === 'lesao' ? ag.fora : les.jogos };
+    ag.avisos.push({ tipo: 'lesao', texto: les.texto, em: ag.feitos, ate, mes, jogos: les.jogos, meses: les.meses || null });
   }
   if (ag.imprevistoEm !== null && ag.feitos >= ag.imprevistoEm) sortearImprevistoAgenda(ag);
 }
@@ -222,18 +348,20 @@ function concluirAgenda(ag) {
   if (ag.imprevistoEm !== null) sortearImprevistoAgenda(ag);
   if (ag.sel) concluirSelecao(ag);
   rodarLiga(ag.lg, ag.lg.fim);
-  if (ag.est) resultadoChave(ag.est.chave ??= chaveEstadual(ag.est));
+  if (ag.est) resultadoChave(ag.est.chave ??= chaveEstadual(ag.est, ag.clube));
   if (ag.metade === 2) {
+    const cAg = clube(ag.clube);
     if (!ag.copa.chave) {
-      const times = Object.values(E.clubes).filter(x => x.pais === clube(ag.clube).pais && !(ag.copa.fora && x.id === ag.clube));
-      ag.copa.chave = criarChave(times, null);
+      const times = Object.values(E.clubes).filter(x => x.pais === cAg.pais && !(ag.copa.fora && x.id === ag.clube));
+      ag.copa.chave = criarChave(times, null, null, { tipo: 'copa', pais: cAg.pais });
     }
     resultadoChave(ag.copa.chave);
     if (ag.conti) {
       while (ag.conti.dia < 6) rodarGrupo(ag.conti);
-      if (!ag.conti.chave) fecharGrupo(ag.conti, ag.clube);
+      if (!ag.conti.chave) fecharGrupo(ag.conti, ag.clube, { tipo: 'conti', conf: PAISES[cAg.pais].conf });
       resultadoChave(ag.conti.chave);
     }
+    if (typeof concluirPosFinais === 'function') concluirPosFinais(ag);
   }
 }
 

@@ -30,14 +30,14 @@ function seletorDesafios(atual) {
 
 function blocoImportarSaveInicio() {
   return `<details class="painel save-import-inicio">
-    <summary class="save-summary"><b>Já tem um save?</b><span>Importar carreira por código ou arquivo JSON</span></summary>
+    <summary class="save-summary"><span class="save-summary-txt"><b>Já tem um save?</b><span class="save-summary-sub">Importar carreira por código ou arquivo JSON</span></span></summary>
     <div class="save-import-body">
       <textarea id="inp-import-save" class="save-textarea" rows="3" placeholder="Cole aqui o código DTG1:... ou o conteúdo JSON do save"></textarea>
       <div class="save-acoes">
         <button type="button" class="btn-sec" data-a="importarSave" data-v="texto">Importar código</button>
-        <label class="btn-sec save-file-btn">Abrir arquivo JSON<input type="file" id="inp-file-save" accept=".json,application/json,text/plain" hidden></label>
+        <label class="btn-sec save-file-btn">Abrir arquivo JSON<input type="file" id="inp-file-save" class="save-file-input" accept=".json,application/json,text/plain"></label>
       </div>
-      <p class="dica" id="msg-import-save"></p>
+      <p class="dica save-msg" id="msg-import-save" role="alert"></p>
     </div>
   </details>`;
 }
@@ -76,10 +76,13 @@ function cardSaveLateral() {
     </div>
     <details class="save-mini-import">
       <summary>Importar outro save</summary>
-      <textarea id="inp-import-save" class="save-textarea" rows="2" placeholder="Cole DTG1:... ou JSON"></textarea>
-      <div class="save-acoes">
-        <button type="button" class="btn-sec" data-a="importarSave" data-v="texto">Carregar</button>
-        <label class="btn-sec save-file-btn">Arquivo<input type="file" id="inp-file-save" accept=".json,application/json,text/plain" hidden></label>
+      <div class="save-mini-body">
+        <textarea id="inp-import-save" class="save-textarea" rows="2" placeholder="Cole DTG1:... ou JSON"></textarea>
+        <div class="save-acoes">
+          <button type="button" class="btn-sec" data-a="importarSave" data-v="texto">Carregar</button>
+          <label class="btn-sec save-file-btn">Arquivo<input type="file" id="inp-file-save" class="save-file-input" accept=".json,application/json,text/plain"></label>
+        </div>
+        <p class="dica save-msg" id="msg-import-save" role="alert"></p>
       </div>
     </details>
   </section>`;
@@ -194,15 +197,22 @@ ACOES.exportarSave = v => {
   }
 };
 
+function mostrarErroImportSave(msg) {
+  const m = document.getElementById('msg-import-save');
+  if (!m) return false;
+  m.textContent = msg || '';
+  m.classList.toggle('erro', !!msg);
+  return true;
+}
+
 ACOES.importarSave = () => {
   const inp = document.getElementById('inp-import-save');
   const res = importarSaveTexto(inp?.value || '');
   if (!res.ok) {
-    const m = document.getElementById('msg-import-save');
-    if (m) m.textContent = res.erro;
-    else { aviso = res.erro; desenhar(false); }
+    if (!mostrarErroImportSave(res.erro)) { aviso = res.erro; desenhar(false); }
     return;
   }
+  mostrarErroImportSave('');
   aba = 'temporada';
   aviso = `Save carregado: ${res.nome} (${res.ano})!`;
   desenhar();
@@ -214,8 +224,13 @@ document.addEventListener('change', ev => {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
+    ev.target.value = '';
     const res = importarSaveTexto(reader.result);
-    if (!res.ok) { aviso = res.erro; desenhar(false); return; }
+    if (!res.ok) {
+      if (!mostrarErroImportSave(res.erro)) { aviso = res.erro; desenhar(false); }
+      return;
+    }
+    mostrarErroImportSave('');
     aba = 'temporada';
     aviso = `Save importado: ${res.nome} (${res.ano})!`;
     desenhar();

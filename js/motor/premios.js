@@ -66,6 +66,23 @@ function atualizarAposentadoriasEstrelas(ano) {
 
 function gerarNomeRegenParaPais(pais, ano) {
   const banco = BANCO_NOMES_REGENS[pais] || (typeof REGENS_NOMES !== 'undefined' && REGENS_NOMES[pais]) || BANCO_NOMES_REGENS.ESP;
+  if (typeof NOMES_CULTURA_POP !== 'undefined' && NOMES_CULTURA_POP) {
+    // Nomes de cultura pop (filmes, animes, séries, games, lendas): 4% no início, até 35% no futuro
+    const anos = Math.max(0, ano - ANO_INICIAL);
+    if (rnd() < limitar(0.04 + anos * 0.0175, 0.04, 0.35)) {
+      const pref = (typeof PREFERENCIA_CULTURA_POP !== 'undefined' && PREFERENCIA_CULTURA_POP[pais]) || {};
+      const cats = Object.keys(NOMES_CULTURA_POP).filter(k => Array.isArray(NOMES_CULTURA_POP[k]) && NOMES_CULTURA_POP[k].length);
+      const pesos = cats.map(k => Math.max(0, pref[k] != null ? pref[k] : 1));
+      let r = rnd() * pesos.reduce((a, b) => a + b, 0), cat = cats[cats.length - 1];
+      for (let i = 0; i < cats.length; i++) { r -= pesos[i]; if (r < 0) { cat = cats[i]; break; } }
+      let lista = NOMES_CULTURA_POP[cat] || [];
+      if (pais === 'BRA' && cat === 'animes' && typeof BRA_NOMES_ANIME !== 'undefined') lista = [...new Set([...lista, ...BRA_NOMES_ANIME])];
+      const sobrenomes = (pais === 'BRA' && typeof BRA_SOBRENOMES !== 'undefined') ? BRA_SOBRENOMES
+        : ((banco && banco.s && banco.s.length) ? banco.s : BANCO_NOMES_REGENS.ESP.s);
+      if (lista.length) return `${sorteia(lista)} ${sorteia(sobrenomes)}`;
+    }
+    return `${sorteia(banco.p)} ${sorteia(banco.s)}`;
+  }
   if (pais === 'BRA') {
     const anosFuturo = Math.max(0, ano - ANO_INICIAL);
     const chanceAnime = limitar(0.08 + anosFuturo * 0.022, 0.08, 0.45);
@@ -171,9 +188,20 @@ function montarPodioBolaDeOuro(lugarJogador, titulosClubesAno = [], lugarSemVies
   }
 
   // Mapa de peso de conquistas por clube no ano para dar protagonismo aos campeões
+  // As 3 taças preliminares da Intercontinental têm peso reduzido para não inflamarem a corrida frente à taça principal.
+  const TACAS_INTER_PRE = new Set(['Copa África-Ásia-Pacífico', 'Dérbi das Américas', 'Copa Challenger']);
+  const pesoTituloBdo = tc => {
+    if (!tc) return 0;
+    if (tc.tipo === 'inter_pre' || TACAS_INTER_PRE.has(tc.nome)) return 0.35;
+    if (tc.tipo === 'supercopa') return 0.4;
+    if (tc.tipo === 'mundial') return 3.5;
+    if (tc.tipo === 'continental') return 4.2;
+    if (tc.tipo === 'liga') return 2.2;
+    return 0.8;
+  };
   const bonusClube = {};
   for (const tc of titulosClubesAno) {
-    bonusClube[tc.id] = (bonusClube[tc.id] || 0) + (tc.tipo === 'mundial' ? 3.5 : tc.tipo === 'continental' ? 4.2 : tc.tipo === 'liga' ? 2.2 : 0.8);
+    bonusClube[tc.id] = (bonusClube[tc.id] || 0) + pesoTituloBdo(tc);
   }
 
   const avaliados = pool.map(s => {

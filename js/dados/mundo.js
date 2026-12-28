@@ -82,13 +82,21 @@ const PAISES = {
     ligas: [{ nome: 'J1 League', jogos: 38, artilheiro: 19, clubes: ['Vissel Kobe|73|#7a1230|#ffffff','Kashima Antlers|74|#b71940|#0b2350','Sanfrecce Hiroshima|73|#5b2a86|#ffffff','Machida Zelvia|72|#0b2f7a|#ffffff','Kawasaki Frontale|72|#23b7cd|#111111','Urawa Reds|71|#d3142a|#111111','Yokohama F. Marinos|70|#0b4fc2|#d3142a','Gamba Osaka|70|#0b4fc2|#111111','Cerezo Osaka|69|#e5007d|#0b2350','FC Tokyo|69|#0b4fc2|#d3142a','Nagoya Grampus|69|#d3142a|#e8741a','Kashiwa Reysol|72|#f5e000|#111111','Kyoto Sanga|70|#5b2a86|#ffffff','Avispa Fukuoka|67|#0b2350|#ffffff','Shimizu S-Pulse|67|#f58113|#0b4fc2','Fagiano Okayama|65|#7a1230|#0b2350'] }] }
 };
 
-// Clubes de outros países: só aparecem como adversários nos torneios continentais
+// Clubes de outros países: só aparecem como adversários nos torneios continentais ("Nome|força|cor 1|cor 2|país")
 const EXTRAS = {
-  UEFA: ['Club Brugge|79','Celtic|76','Rangers|75','Olympiacos|77','Shakhtar Donetsk|76','Copenhague|74','Red Bull Salzburg|75','Slavia Praga|75'],
-  CONMEBOL: ['Colo-Colo|70','Universidad de Chile|71','Universidad Católica|69','LDU Quito|73','Independiente del Valle|73','Barcelona de Guayaquil|69','Olimpia|70','Cerro Porteño|71','Libertad|70','Bolívar|70','Universitario|70','Alianza Lima|69'],
-  CONCACAF: ['Alajuelense|65','Olimpia-HON|64'],
-  AFC: ['Al-Sadd|74','Al-Duhail|72','Al-Ain|73','Shabab Al-Ahli|72','Ulsan HD|70','Jeonbuk|71','Persepolis|69','Buriram United|68']
+  UEFA: ['Club Brugge|79|#0066b3|#111111|BEL','Celtic|76|#018749|#ffffff|ING','Rangers|75|#1b458f|#ffffff|ING','Olympiacos|77|#d3142a|#ffffff|ESP','Shakhtar Donetsk|76|#f58113|#111111|UCR','Copenhague|74|#ffffff|#0b4fc2|NOR','Red Bull Salzburg|75|#ffffff|#d3142a|ALE','Slavia Praga|75|#d3142a|#ffffff|POL'],
+  CONMEBOL: ['Colo-Colo|70|#ffffff|#111111|CHI','Universidad de Chile|71|#0b4fc2|#d3142a|CHI','Universidad Católica|69|#ffffff|#0b4fc2|CHI','LDU Quito|73|#ffffff|#0b2f7a|EQU','Independiente del Valle|73|#111111|#1a6fc4|EQU','Barcelona de Guayaquil|69|#f5d000|#0b2f7a|EQU','Olimpia|70|#ffffff|#111111|PAR','Cerro Porteño|71|#d3142a|#0b2f7a|PAR','Libertad|70|#111111|#ffffff|PAR','Bolívar|70|#5eb5e0|#ffffff|BOL','Universitario|70|#f2e6c9|#7a1230|PER','Alianza Lima|69|#0b2350|#ffffff|PER'],
+  CONCACAF: ['Alajuelense|65|#d3142a|#111111|MEX','Olimpia-HON|64|#ffffff|#0b4fc2|MEX'],
+  AFC: ['Al-Sadd|74|#ffffff|#111111|ARA','Al-Duhail|72|#c8102e|#111111|ARA','Al-Ain|73|#5b2a86|#ffffff|ARA','Shabab Al-Ahli|72|#d3142a|#0c7a3d|ARA','Ulsan HD|70|#0b4fc2|#f5d000|COR','Jeonbuk|71|#0c7a3d|#ffffff|COR','Persepolis|69|#d3142a|#ffffff|ARA','Buriram United|68|#0b2350|#ffffff|JAP']
 };
+
+// Clubes africanos (CAF) para Copa Intercontinental e Copa do Mundo de Clubes
+const EXTRAS_CAF = [
+  'Al Ahly|78|#d3142a|#ffffff|EG',
+  'Mamelodi Sundowns|76|#f5d000|#0c7a3d|ZA',
+  'Wydad Casablanca|75|#d3142a|#ffffff|MA',
+  'Espérance de Tunis|74|#d3142a|#f5c400|TN'
+];
 
 const CONTINENTAIS = {
   CONMEBOL: { A: 'Copa Libertadores', B: 'Copa Sul-Americana', S: 'Recopa Sul-Americana', tamA: 32, tamB: 16, craque: 'Rei da América' },
@@ -103,7 +111,7 @@ const ESTADUAIS = { SP: 'Campeonato Paulista', RJ: 'Campeonato Carioca', MG: 'Ca
 const SELECOES = {
   BRA: 'Brasil|85|CONMEBOL|h:#009b3a+losango', ARG: 'Argentina|86|CONMEBOL|h:#74acdf,#ffffff,#74acdf+sol', URU: 'Uruguai|79|CONMEBOL|h:#ffffff,#0038a8,#ffffff,#0038a8,#ffffff', COL: 'Colômbia|80|CONMEBOL|h:#fcd116,#fcd116,#003893,#ce1126',
   EQU: 'Equador|78|CONMEBOL|h:#ffdd00,#ffdd00,#034ea2,#ed1c24', PAR: 'Paraguai|75|CONMEBOL|h:#d52b1e,#ffffff,#0038a8', CHI: 'Chile|72|CONMEBOL|h:#ffffff,#d52b1e', PER: 'Peru|70|CONMEBOL|v:#d91023,#ffffff,#d91023', VEN: 'Venezuela|71|CONMEBOL|h:#ffcc00,#00247d,#cf142b', BOL: 'Bolívia|67|CONMEBOL|h:#d52b1e,#f9e300,#007934',
-  FRA: 'França|88|UEFA|v:#0055a4,#ffffff,#ef4135', ESP: 'Espanha|88|UEFA|h:#aa151b,#f1bf00,#f1bf00,#aa151b', ING: 'Inglaterra|86|UEFA|h:#ffffff+cruz', POR: 'Portugal|85|UEFA|v:#006600,#ff0000,#ff0000', ALE: 'Alemanha|84|UEFA|h:#000000,#dd0000,#ffce00', HOL: 'Holanda|84|UEFA|h:#ae1c28,#ffffff,#21468b', ITA: 'Itália|82|UEFA|v:#009246,#ffffff,#ce2b37', BEL: 'Bélgica|81|UEFA|v:#000000,#fdda24,#ef3340', CRO: 'Croácia|80|UEFA|h:#ff0000,#ffffff,#171796', NOR: 'Noruega|80|UEFA|h:#ba0c2f+nordica', SUE: 'Suécia|78|UEFA|h:#006aa7,#fecc00,#006aa7', SUI: 'Suíça|78|UEFA|h:#d52b1e+mais', TUR: 'Turquia|79|UEFA|h:#e30a17+lua', POL: 'Polônia|76|UEFA|h:#ffffff,#dc143c', UCR: 'Ucrânia|76|UEFA|h:#0057b7,#ffd700',
+  FRA: 'França|88|UEFA|v:#0055a4,#ffffff,#ef4135', ESP: 'Espanha|88|UEFA|h:#aa151b,#f1bf00,#f1bf00,#aa151b', ING: 'Inglaterra|86|UEFA|h:#ffffff+cruz', POR: 'Portugal|85|UEFA|v:#006600,#ff0000,#ff0000', ALE: 'Alemanha|84|UEFA|h:#000000,#dd0000,#ffce00', HOL: 'Holanda|84|UEFA|h:#ae1c28,#ffffff,#21468b', ITA: 'Itália|82|UEFA|v:#009246,#ffffff,#ce2b37', BEL: 'Bélgica|81|UEFA|v:#000000,#fdda24,#ef3340', CRO: 'Croácia|80|UEFA|h:#ff0000,#ffffff,#171796', NOR: 'Noruega|80|UEFA|h:#ba0c2f+nordica', SUE: 'Suécia|78|UEFA|h:#006aa7+nordicaS', SUI: 'Suíça|78|UEFA|h:#d52b1e+mais', TUR: 'Turquia|79|UEFA|h:#e30a17+lua', POL: 'Polônia|76|UEFA|h:#ffffff,#dc143c', UCR: 'Ucrânia|76|UEFA|h:#0057b7,#ffd700',
   MEX: 'México|77|CONCACAF|v:#006847,#ffffff,#ce1126', EUA: 'Estados Unidos|77|CONCACAF|h:#b22234,#ffffff,#b22234,#ffffff,#b22234,#ffffff,#b22234+cantao', CAN: 'Canadá|75|CONCACAF|v:#d80621,#ffffff,#ffffff,#d80621',
   MAR: 'Marrocos|81|CAF|h:#c1272d+estrela', SEN: 'Senegal|79|CAF|v:#00853f,#fdef42,#e31b23', NGA: 'Nigéria|77|CAF|v:#008751,#ffffff,#008751', CMR: 'Camarões|75|CAF|v:#007a5e,#ce1126,#fcd116', EGI: 'Egito|76|CAF|h:#ce1126,#ffffff,#000000', CIV: 'Costa do Marfim|77|CAF|v:#f77f00,#ffffff,#009e60', ANG: 'Angola|70|CAF|h:#ce1126,#000000',
   JAP: 'Japão|79|AFC|h:#ffffff+disco', COR: 'Coreia do Sul|77|AFC|h:#ffffff+disco2', ARA: 'Arábia Saudita|71|AFC|h:#006c35+faixa', AUS: 'Austrália|74|AFC|h:#00247d+estrela2'
@@ -125,10 +133,10 @@ const POSICOES = {
 // Desenho da camisa: v = listras verticais, h = horizontais, d = faixa diagonal, m = metade a metade, x = faixa no peito. Sem nada aqui = lisa.
 const CAMISAS = {
   h: ['Flamengo','Sporting','Vitória','Sport','Remo','Santa Cruz','CRB','Celtic','Vila Nova','Queens Park Rangers','Ponta Grossa','Ferroviário','Serra'],
-  v: ['Atlético-MG','Grêmio','Botafogo','Coritiba','Fluminense','Athletico-PR','Paysandu','Avaí','Náutico','Barcelona','Juventus','Inter de Milão','Milan','Newcastle','Sunderland','Atlético de Madrid','Athletic Bilbao','Real Betis','Real Sociedad','Racing','Estudiantes','Porto','Brighton','Brentford','Udinese','Atalanta','Peñarol','Junior','Atlético Nacional','PSV','Figueirense','Operário-PR','Espanyol','Deportivo La Coruña','Málaga','Trabzonspor','Bayer Leverkusen','Chivas','Santos Laguna','Gamba Osaka','Bologna','Sheffield United','West Bromwich','Stoke City','San Lorenzo','Rio Branco-ES','Estrela do Norte','Mixto','Treze','Central','Atlético de Alagoinhas','CSA'],
-  d: ['Vasco','River Plate','Ponte Preta','Rayo Vallecano'],
-  m: ['Newell\'s Old Boys','Feyenoord','Cagliari','Genoa','Galatasaray','Juventude','América-MG','Blackburn'],
-  x: ['São Paulo','Boca Juniors','Fortaleza','Bahia','Paris Saint-Germain','Ajax','Sampdoria','Vélez Sarsfield','Crystal Palace','Guarani','Vitória-ES']
+  v: ['Atlético-MG','Grêmio','Botafogo','Coritiba','Fluminense','Athletico-PR','Paysandu','Avaí','Náutico','Barcelona','Juventus','Inter de Milão','Milan','Newcastle','Sunderland','Atlético de Madrid','Athletic Bilbao','Real Betis','Real Sociedad','Racing','Estudiantes','Porto','Brighton','Brentford','Udinese','Atalanta','Peñarol','Junior','Atlético Nacional','PSV','Figueirense','Operário-PR','Espanyol','Deportivo La Coruña','Málaga','Trabzonspor','Bayer Leverkusen','Chivas','Santos Laguna','Gamba Osaka','Bologna','Sheffield United','West Bromwich','Stoke City','San Lorenzo','Rio Branco-ES','Estrela do Norte','Mixto','Treze','Central','Atlético de Alagoinhas','CSA','Club Brugge','Olympiacos','Independiente del Valle','Cerro Porteño','Libertad','Alianza Lima','Alajuelense','Ulsan HD'],
+  d: ['Vasco','River Plate','Ponte Preta','Rayo Vallecano','Bolívar'],
+  m: ['Newell\'s Old Boys','Feyenoord','Cagliari','Genoa','Galatasaray','Juventude','América-MG','Blackburn','Slavia Praga'],
+  x: ['São Paulo','Boca Juniors','Fortaleza','Bahia','Paris Saint-Germain','Ajax','Sampdoria','Vélez Sarsfield','Crystal Palace','Guarani','Vitória-ES','Olimpia']
 };
 
 // Catálogo de estrelas mundiais reais para a corrida da Bola de Ouro

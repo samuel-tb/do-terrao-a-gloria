@@ -33,7 +33,7 @@ Dá pra escolher na hora de criar o jogador e mudar quando quiser:
 | **Geração Locadora** | Um mês |
 | **Geração Radinho de Pilha** | Jogo a jogo |
 
-No **Radinho de Pilha** dá pra assistir à partida com os jogadores se mexendo no campo e o relógio correndo de 0' a 90' (5 min no padrão, 3 min no rápido, ou só o resultado direto). Também entra jogo de seleção quando você é convocado. Supercopas, Intercontinental e Mundial de Clubes ainda são simulados direto no fechamento da temporada.
+No **Radinho de Pilha** dá pra assistir à partida com os jogadores se mexendo no campo e o relógio correndo de 0' a 90' (5 min no padrão, 3 min no rápido, ou só o resultado direto). Também entram jogo a jogo as convocações de seleção, Supercopas, Recopa, Copa Intercontinental e Copa do Mundo de Clubes.
 
 ## Salvamento
 

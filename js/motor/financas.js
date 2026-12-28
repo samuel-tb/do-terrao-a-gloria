@@ -1,6 +1,6 @@
 // ===== MOTOR: FINANÇAS, PATRIMÔNIO, STAFF, NEGÓCIOS & LEGADO =====
 function criarEstadoFinancas() {
-  return { itens: {}, jaComprou: {}, eventosAno: {}, beneficentes: 0, marcos: [], ultimoBalanco: null, historico: [], alertasPendentes: [], perdas: [] };
+  return { itens: {}, jaComprou: {}, eventosAno: {}, beneficentes: 0, marcos: [], ultimoBalanco: null, historico: [], alertasPendentes: [], perdas: [], salAno: null };
 }
 
 function garantirFinancas(e = E) {
@@ -16,10 +16,33 @@ function garantirFinancas(e = E) {
   if (!Array.isArray(e.fin.historico)) e.fin.historico = [];
   if (!Array.isArray(e.fin.alertasPendentes)) e.fin.alertasPendentes = [];
   if (!Array.isArray(e.fin.perdas)) e.fin.perdas = [];
+  if (!('salAno' in e.fin)) e.fin.salAno = null;
   return e.fin;
 }
 
-const fmtReaisMotor = v => typeof reais === 'function' ? reais(v) : 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+const fmtReaisMotor = v => (typeof formatarMoeda === 'function' ? formatarMoeda(v, E) : (typeof reais === 'function' ? reais(v) : 'R$ ' + Math.round(v).toLocaleString('pt-BR')));
+
+function estadoSalarioAno(ano = E?.ano) {
+  const fin = garantirFinancas();
+  if (!fin.salAno || fin.salAno.ano !== ano) fin.salAno = { ano, mesesSem1: 0, mesesSem2: 0, totalPago: 0, mesesSemPagar: 0 };
+  return fin.salAno;
+}
+function creditarSalarioMeses(qtd, metade = E?.metade || 1, salMensal = null) {
+  if (!E?.j || !(qtd > 0)) return { pago: 0, mesesCreditados: 0, mesesSemPagar: 0 };
+  const s = estadoSalarioAno(), ch = metade === 2 ? 'mesesSem2' : 'mesesSem1';
+  const n = Math.min(Math.round(qtd), Math.max(0, 6 - s[ch]));
+  if (!(n > 0)) return { pago: 0, mesesCreditados: 0, mesesSemPagar: 0 };
+  const salBase = Math.max(0, Math.round(salMensal != null ? salMensal : (E.contrato?.sal || 0)));
+  const atr = typeof descontarAtrasoNoSalario === 'function' ? descontarAtrasoNoSalario(salBase, n) : { desconto: 0, mesesSemPagar: 0 };
+  const pago = Math.max(0, Math.round(salBase * n) - atr.desconto);
+  E.j.fortuna = Math.round((E.j.fortuna || 0) + pago);
+  s[ch] += n; s.totalPago = Math.round(s.totalPago + pago); s.mesesSemPagar += atr.mesesSemPagar;
+  return { pago, mesesCreditados: n, mesesSemPagar: atr.mesesSemPagar };
+}
+function quitarSalariosSemestre(metade = E?.metade || 1, salMensal = null) {
+  const s = estadoSalarioAno(), ch = metade === 2 ? 'mesesSem2' : 'mesesSem1';
+  return creditarSalarioMeses(6 - s[ch], metade, salMensal);
+}
 
 function temPatrimonioOuCaixa(e = E) {
   if (!e?.j) return false;
@@ -318,15 +341,20 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
     : (E.parcial && E.parcial.transferido && E.parcial.salSem1 != null
       ? Math.round((E.parcial.salSem1 + E.contrato.sal) / 2)
       : E.contrato.sal);
-  const atraso = typeof descontarAtrasoNoSalario === 'function' ? descontarAtrasoNoSalario(salBase, meses) : { desconto: 0, mesesSemPagar: 0 };
-  const salario = Math.max(0, Math.round(salBase * meses) - atraso.desconto);
+  const salAno = estadoSalarioAno();
+  const sal1 = E.parcial?.salSem1 != null ? E.parcial.salSem1 : salBase;
+  const sal2 = (salMensalEfetivo != null && !E.parcial?.transferido) ? salMensalEfetivo : (E.contrato?.sal ?? salBase);
+  if (meses <= 6) creditarSalarioMeses(Math.max(0, Math.round(meses) - salAno.mesesSem1), 1, sal1);
+  else { creditarSalarioMeses(6 - salAno.mesesSem1, 1, sal1); creditarSalarioMeses(6 - salAno.mesesSem2, 2, sal2); }
+  const salario = salAno.totalPago, mesesSemPagar = salAno.mesesSemPagar;
+  fin.salAno = null;
   const publicidade = Math.round(salBase * meses * (E.rep.mid / 100) ** 2 * 0.6 * (1 + efFin.pub));
   const premios = Math.round(soma(E.titulos.slice(titulosAntes), () => salBase * 0.5));
 
   let rendimentos = 0, prejuizos = 0;
   const detalhesNegocios = [], alertas = [...(fin.alertasPendentes || [])];
   fin.alertasPendentes = [];
-  if (atraso.mesesSemPagar > 0) alertas.push(`Salário atrasado: o clube deixou de pagar ${atraso.mesesSemPagar} ${atraso.mesesSemPagar === 1 ? 'mês' : 'meses'} neste ano.`);
+  if (mesesSemPagar > 0) alertas.push(`Salário atrasado: o clube deixou de pagar ${mesesSemPagar} ${mesesSemPagar === 1 ? 'mês' : 'meses'} neste ano.`);
 
   for (const item of CATALOGO_FINANCAS) {
     if (item.cat !== 'negocios') continue;
@@ -343,9 +371,9 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
     detalhesNegocios.push({ id: item.id, nome: item.nome, qtd, valor: res.valor, taxa: res.taxa, nota: res.nota, quebrouCota: res.quebrouCota });
   }
 
-  // Entra caixa das receitas do ano e saem prejuízos operacionais e juros do que você deve
+  // Entra caixa das receitas restantes do ano (salário já caiu mês a mês / por semestre) e saem prejuízos e juros
   const dividas = Math.round(dividaBanco() * JUROS_BANCO_ANO);
-  j.fortuna = Math.round(j.fortuna + salario + publicidade + premios + rendimentos - prejuizos - dividas);
+  j.fortuna = Math.round(j.fortuna + publicidade + premios + rendimentos - prejuizos - dividas);
 
   // Pagamento do staff (se faltar caixa, dispensa do mais caro pro mais barato)
   const staffAtivo = CATALOGO_FINANCAS.filter(x => x.cat === 'staff' && (fin.itens[x.id] || 0) > 0).sort((a, b) => a.anual - b.anual);
@@ -387,23 +415,9 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
   const pat = resumoPatrimonial();
 
   const balanco = {
-    ano: E.ano,
-    salario,
-    publicidade,
-    premios,
-    rendimentos,
-    prejuizos,
-    dividas,
-    custoStaff,
-    manutencao,
-    vendasForcadas,
-    totalReceitas,
-    totalDespesas,
-    resultadoLiquido,
-    caixaFinal: Math.round(j.fortuna),
-    patrimonioTotal: pat.patrimonioTotal,
-    detalhesNegocios,
-    alertas
+    ano: E.ano, salario, publicidade, premios, rendimentos, prejuizos, dividas, custoStaff, manutencao, vendasForcadas,
+    totalReceitas, totalDespesas, resultadoLiquido, caixaFinal: Math.round(j.fortuna), patrimonioTotal: pat.patrimonioTotal,
+    detalhesNegocios, alertas
   };
   fin.ultimoBalanco = balanco;
   fin.historico.push(balanco);

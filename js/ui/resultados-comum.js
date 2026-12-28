@@ -66,7 +66,8 @@ function _resSelecaoAtual(reg) {
 }
 function _resBandeiraSelecao(selObj) {
   const id = typeof selObj === 'string' ? selObj : selObj?.id;
-  if (id && typeof SELECOES !== 'undefined' && SELECOES[id] && typeof bandeira === 'function') {
+  const ehConv = id && typeof selecaoConvidada === 'function' && !!selecaoConvidada(id);
+  if (id && ((typeof SELECOES !== 'undefined' && SELECOES[id]) || ehConv) && typeof bandeira === 'function') {
     return bandeira(id);
   }
   return typeof selObj === 'object' && selObj?.bandeira ? `<span>${esc(selObj.bandeira)}</span>` : '';

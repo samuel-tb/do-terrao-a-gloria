@@ -91,7 +91,7 @@ app.addEventListener('error', ev => {
   const img = ev.target;
   if (!(img instanceof HTMLImageElement) || !img.dataset.fb) return;
   if (img.dataset.fb === 'clube') {
-    const c = E?.clubes && Object.values(E.clubes).find(x => x.nome === img.dataset.nome);
+    const c = (typeof resolverClubeVisual === 'function' && resolverClubeVisual(img.dataset.nome, true)) || (E?.clubes && Object.values(E.clubes).find(x => x.nome === img.dataset.nome));
     if (c) img.outerHTML = distintivoSvg(c, img.dataset.classe || '');
   } else if (img.dataset.fb === 'trofeu') {
     img.outerHTML = trofeuSvg(img.dataset.nome || '', img.dataset.forma || 'copa', img.dataset.ano || '');
@@ -473,10 +473,8 @@ function agrupar(ind) {
 }
 
 const IMPREVISTO_META = {
-  doenca: { rotulo: 'Saúde · Doença rara', curto: 'Doença rara' },
-  infarto: { rotulo: 'Emergência em campo', curto: 'Infarto em campo' },
-  assalto: { rotulo: 'Segurança · Assalto', curto: 'Assalto' },
-  sequestro: { rotulo: 'Segurança · Sequestro', curto: 'Sequestro' }
+  doenca: { rotulo: 'Saúde · Doença rara', curto: 'Doença rara' }, infarto: { rotulo: 'Emergência em campo', curto: 'Infarto em campo' },
+  assalto: { rotulo: 'Segurança · Assalto', curto: 'Assalto' }, sequestro: { rotulo: 'Segurança · Sequestro', curto: 'Sequestro' }
 };
 
 function blocoImprevistos(lista) {

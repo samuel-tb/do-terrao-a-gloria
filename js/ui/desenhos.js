@@ -2,7 +2,8 @@
 let _svgId = 0;
 
 function bandeiraSvg(id) {
-  const [cores, det] = lerSelecao(id).flag.split('+');
+  const sel = SELECOES[id] ? lerSelecao(id) : (typeof selecaoConvidada === 'function' && selecaoConvidada(id)) || lerSelecao(id);
+  const [cores, det] = sel.flag.split('+');
   const [dir, lista] = cores.split(':'), cs = lista.split(','), n = cs.length;
   let s = cs.map((c, i) => dir === 'v' ? `<rect x="${i * 30 / n}" width="${30 / n + .2}" height="20" fill="${c}"/>` : `<rect y="${i * 20 / n}" width="30" height="${20 / n + .2}" fill="${c}"/>`).join('');
   const estrela = (x, y, r, c) => `<polygon fill="${c}" points="${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .42 : r; return `${x + q * Math.cos(a)},${y + q * Math.sin(a)}`; }).join(' ')}"/>`;
@@ -10,6 +11,7 @@ function bandeiraSvg(id) {
     losango: '<path d="M15 2.5 27 10 15 17.500 3 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.200" fill="#002776"/>',
     sol: '<circle cx="15" cy="10" r="2.300" fill="#f6b40e"/>', cruz: '<path d="M13 0h4v20h-4zM0 8h30v4H0z" fill="#ce1124"/>',
     nordica: '<path d="M8 0h5v20H8zM0 7.500h30v5H0z" fill="#fff"/><path d="M9.300 0h2.400v20H9.300zM0 8.800h30v2.400H0z" fill="#00205b"/>',
+    nordicaS: '<path d="M8.5 0h4v20h-4zM0 8h30v4H0z" fill="#fecc00"/>',
     mais: '<path d="M13 4h4v12h-4zM9 8h12v4H9z" fill="#fff"/>', lua: '<circle cx="12" cy="10" r="5" fill="#fff"/><circle cx="13.400" cy="10" r="4" fill="#e30a17"/>' + estrela(19, 10, 2.4, '#fff'),
     cantao: '<rect width="13" height="11.500" fill="#3c3b6e"/>' + estrela(4, 4, 1.7, '#fff') + estrela(9, 4, 1.7, '#fff') + estrela(6.5, 8, 1.7, '#fff'),
     disco: '<circle cx="15" cy="10" r="5.500" fill="#bc002d"/>', disco2: '<path d="M9.500 10a5.500 5.500 0 0 1 11 0z" fill="#cd2e3a"/><path d="M9.500 10a5.500 5.500 0 0 0 11 0z" fill="#0047a0"/>',
@@ -134,13 +136,30 @@ function distintivoSvg(c, classe = '') {
   const sigla = (ps.length === 2 && /^(Real|São|Santa|Atlético|Manchester|Deportivo|Racing|New|Vila|Boca|Los)$/.test(ps[0]) ? ps[0][0] + ps[1].slice(0, 2) : ps.length >= 3 ? ps.slice(0, 3).map(p => p[0]).join('') : ps.length === 2 && ps[1].length === 2 ? ps[0].slice(0, 2) + ps[1][0] : ps[0].slice(0, 3)).toUpperCase();
   return `<svg class="escudo ${classe}" viewBox="0 0 48 54" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><clipPath id="${id}"><path d="${forma}"/></clipPath><g clip-path="url(#${id})">${estampa(c, 48, 54)}<path fill="#14171a" d="M0 18h48v17H0z"/></g><path d="${forma}" fill="none" stroke="var(--regra, #14171a)" stroke-width="2.500"/><text x="24" y="32" text-anchor="middle" font-size="17" fill="#fff">${sigla}</text></svg>`;
 }
+function resolverClubeVisual(idOuNome, comFallback = false) {
+  if (!idOuNome) return null;
+  const clubes = typeof E !== 'undefined' && E?.clubes;
+  if (clubes) {
+    if (clubes[idOuNome]) return clubes[idOuNome];
+    const porNome = Object.values(clubes).find(x => x.nome === idOuNome);
+    if (porNome) return porNome;
+  }
+  const ex = (typeof clubeExtra === 'function' && clubeExtra(idOuNome))
+    || (typeof clubeExtraEstadual === 'function' && clubeExtraEstadual(idOuNome));
+  if (ex) return ex;
+  return comFallback ? { nome: String(idOuNome), c1: '#252d37', c2: '#e5be54' } : null;
+}
 function distintivo(c, classe = '') {
+  if (!c) return '';
+  if (c.convidadaSel) return `<span class="escudo-selecao ${classe}">${bandeira(c.id)}</span>`;
   if (IMAGENS.clubes[c.nome]) return `<img class="escudo ${classe}" src="${esc(IMAGENS.clubes[c.nome])}" alt="" decoding="async" data-fb="clube" data-nome="${esc(c.nome)}" data-classe="${esc(classe)}">`;
-  return distintivoSvg(c, classe);
+  return distintivoSvg(c.c1 && c.c2 ? c : { ...c, c1: c.c1 || '#252d37', c2: c.c2 || '#e5be54' }, classe);
 }
 function escudoInline(nome, classe = '') {
+  if (!nome) return '';
   if (IMAGENS.clubes[nome]) return `<img class="escudo-inline ${classe}" src="${esc(IMAGENS.clubes[nome])}" alt="" decoding="async" loading="lazy" data-fb="clube" data-nome="${esc(nome)}" data-classe="escudo-inline ${esc(classe)}">`;
-  const c = (typeof E !== 'undefined' && E?.clubes && Object.values(E.clubes).find(x => x.nome === nome)) || (typeof clubeExtraEstadual === 'function' && clubeExtraEstadual(nome));
+  const c = resolverClubeVisual(nome, true);
+  if (c?.convidadaSel) return bandeira(c.id);
   return c ? distintivoSvg(c, `escudo-inline ${classe}`) : '';
 }
 function imagemTrofeu(nome, forma = '') {

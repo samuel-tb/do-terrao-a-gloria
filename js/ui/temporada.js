@@ -108,21 +108,42 @@ function lateral(pat = resumoPatrimonial()) {
         ${dado(_tempTr('hub.moral', 'Moral'), `<span class="moral-tag"><i class="dot ${moralCls}"></i>${esc(moralTxt)}</span>`)}
         ${dado(_tempTr('hub.nivelClube', 'Nível do clube'), _tempOvrBadge(c.f))}
       </dl>
+      ${alertaAusenciaLateral()}
     </section>
     ${typeof cardIdolatriaLateral === 'function' ? cardIdolatriaLateral(c) : ''}
     ${typeof cardSaveLateral === 'function' ? cardSaveLateral() : ''}
   </aside>`;
 }
 
+function alertaAusenciaLateral() {
+  const ag = E.fase === 'agenda' ? E.agenda : null;
+  if (!ag || (!ag.lesaoAtual && !(ag.fora > 0))) return '';
+  const ehLes = !!(ag.lesaoAtual || ag.foraMotivo === 'lesao');
+  const rest = ag.lesaoAtual?.restante ?? ag.fora;
+  const total = ag.lesaoAtual?.jogos ?? null;
+  const titulo = ehLes ? _tempTr('esc.motivo.lesao', 'Lesionado') : _tempTr('esc.motivo.' + (ag.foraMotivo || 'imprevisto'), 'Afastado');
+  const volta = rest > 0 ? _tempTr('esc.voltaJogos', 'volta em {n} jogo(s)', { n: rest }) : _tempTr('esc.ultimoJogoFora', 'retorna no próximo jogo');
+  const prog = total && total > rest ? ` · ${total - rest}/${total}` : '';
+  const txt = ehLes ? (ag.lesaoAtual?.texto || ag.lesao || '') : '';
+  return `<div class="lesao-alerta" role="status"><div class="lesao-alerta-topo"><b>${esc(titulo)}</b><span class="lesao-alerta-volta">${esc(volta + prog)}</span></div>${txt ? `<span>${esc(txt)}</span>` : ''}</div>`;
+}
+
 // ---------- pré-temporada ----------
 function competicoesDoAno(c) {
   const pais = PAISES[c.pais], liga = ligaDe(c), conf = CONTINENTAIS[pais.conf], lista = [];
-  lista.push({ tipo: _tempTr('hub.compLiga', 'Liga'), nome: liga.nome });
-  lista.push({ tipo: _tempTr('hub.compCopa', 'Copa'), nome: pais.copa });
-  if (temEstadualPara(c)) lista.push({ tipo: _tempTr('hub.compEstadual', 'Estadual'), nome: ESTADUAIS[c.uf] });
-  if (E.conti[c.id]) lista.push({ tipo: _tempTr('hub.compContinental', 'Continental'), nome: conf[E.conti[c.id]] });
-  if (E.ano % 4 === 1 && c.div === 0) lista.push({ tipo: _tempTr('hub.compMundial', 'Mundial'), nome: 'Copa do Mundo de Clubes' });
+  lista.push({ k: 'liga', tipo: _tempTr('hub.compLiga', 'Liga'), nome: liga.nome });
+  lista.push({ k: 'copa', tipo: _tempTr('hub.compCopa', 'Copa'), nome: pais.copa });
+  if (temEstadualPara(c)) lista.push({ k: 'estadual', tipo: _tempTr('hub.compEstadual', 'Estadual'), nome: ESTADUAIS[c.uf] });
+  if (E.conti[c.id]) lista.push({ k: 'conti', tipo: _tempTr('hub.compContinental', 'Continental'), nome: conf[E.conti[c.id]] });
+  if (E.ano % 4 === 1 && c.div === 0) lista.push({ k: 'mundial', tipo: _tempTr('hub.compMundial', 'Mundial'), nome: 'Copa do Mundo de Clubes' });
   return lista;
+}
+
+function statusCompPre(x, metade, veioNoMeio) {
+  if (metade !== 2 || !E.parcial || veioNoMeio) return '';
+  if (x.k === 'estadual' && E.parcial.estadual) return E.parcial.estadual.ganho ? 'campeao' : E.parcial.estadual.pos === 2 ? 'vice' : 'eliminado';
+  if (x.k === 'copa' && E.parcial.copaFora) return 'eliminado';
+  return '';
 }
 
 function abaTemporada() {
@@ -182,7 +203,7 @@ function abaTemporada() {
 
     <div class="bloco-sub">
       <h3>${esc(_tempTr('hub.calendarioComp', 'Calendário de Competições'))}</h3>
-      <div class="comps-grid">${comps.map(x => `<div class="comp-chip"><div class="comp-taca">${trofeuInline(x.nome) || ICO.trofeu}</div><div><small>${esc(x.tipo)}</small><b>${esc(_tempComp(x.nome))}</b></div></div>`).join('')}</div>
+      <div class="comps-grid">${comps.map(x => { const st = statusCompPre(x, metade, veioNoMeio); return `<div class="comp-chip${st ? ` desfecho-${st}` : ''}"><div class="comp-taca">${trofeuInline(x.nome) || ICO.trofeu}</div><div><small>${esc(x.tipo)}</small><b>${esc(_tempComp(x.nome))}</b>${st ? ` <span class="desfecho-badge">${esc(_tempTr('desf.' + st, st))}</span>` : ''}</div></div>`; }).join('')}</div>
     </div>
 
     <div class="bloco-sub">

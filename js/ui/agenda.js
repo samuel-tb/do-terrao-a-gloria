@@ -10,30 +10,152 @@ function nomeTime(x) {
   try { return new Intl.DisplayNames([obterInfoIdioma().locale], { type: 'region' }).of(x.id.slice(2)); } catch { return x.nome; }
 }
 const meuTimeEm = x => x.time || { id: meuClube().id, nome: meuClube().nome };
+const COMP_AGENDA_META = {
+  liga: { cls: 'comp-liga', nome: 'Liga' },
+  estadual: { cls: 'comp-estadual', nome: 'Estadual' },
+  copa: { cls: 'comp-copa', nome: 'Copa' },
+  conti: { cls: 'comp-conti', nome: 'Continental' },
+  supercopa: { cls: 'comp-supercopa', nome: 'Supercopa' },
+  superConti: { cls: 'comp-superconti', nome: 'Supercopa Continental' },
+  inter: { cls: 'comp-inter', nome: 'Copa Intercontinental' },
+  mundial: { cls: 'comp-mundial', nome: 'Copa do Mundo de Clubes' },
+  sel: { cls: 'comp-sel', nome: 'Seleção' }
+};
+const metaCompAgenda = comp => COMP_AGENDA_META[comp] || null;
+const classeCompAgenda = comp => COMP_AGENDA_META[comp]?.cls || '';
+
 function escudoTime(time, classe = 'mini') {
   if (SELECOES[time.id]) return `<span class="escudo-selecao ${classe}">${bandeira(time.id)}</span>`;
-  const c = E.clubes[time.id] || clubeExtraEstadual(time.id) || clubeExtraEstadual(time.nome);
+  const c = E.clubes[time.id]
+    || (typeof clubeExtra === 'function' && (clubeExtra(time.id) || clubeExtra(time.nome)))
+    || clubeExtraEstadual(time.id)
+    || clubeExtraEstadual(time.nome);
   if (c) return distintivo(c, classe);
   if (IMAGENS.clubes[time.nome]) return distintivo({ nome: time.nome, c1: '#252d37', c2: '#e5be54' }, classe);
   return `<span class="escudo-letra" aria-hidden="true">${esc(time.nome.charAt(0))}</span>`;
 }
+function _traduzirFaseAgenda(fase) {
+  if (!fase) return '';
+  const raw = String(fase).trim();
+  const mGrp = raw.match(/^Fase de grupos\s*\((?:Grupo\s*)?([A-H])\)$/i);
+  if (mGrp) {
+    return `${_tempFase('Fase de grupos')} · ${_tempTr('quadros.grupoLetra', 'Grupo {letra}', { letra: mGrp[1].toUpperCase() })}`;
+  }
+  if (/África-Ásia-Pacífico|Dérbi das Américas|Copa Challenger/i.test(raw)) return _tempComp(raw);
+  return _tempFase(raw);
+}
 function rotuloRodada(rot) {
-  if (rot.rodada) return _vel('rodada', { n: rot.rodada });
+  if (!rot) return '';
+  if (rot.rodada) return `${_vel('rodada', { n: rot.rodada })}${rot.totalRodadas ? ` · ${rot.rodada}/${rot.totalRodadas}` : ''}`;
   if (rot.dataFifa) return _vel('dataFifa');
-  const fase = _tempFase(rot.fase);
-  if (rot.jogo) return `${fase} · ${_vel('jogoN', { n: rot.jogo })}`;
-  return rot.perna ? `${fase} · ${_vel(rot.perna === 1 ? 'ida' : 'volta')}` : fase;
+  const fase = _traduzirFaseAgenda(rot.fase);
+  if (rot.jogo) return `${fase} · ${_vel('jogoN', { n: rot.jogo })}${rot.total ? `/${rot.total}` : ''}`;
+  if (rot.perna) return `${fase} · ${_vel(rot.perna === 1 ? 'ida' : 'volta')}`;
+  if (rot.unico) return `${fase} · ${_tempTr('vel.jogoUnico', 'Jogo único')}`;
+  return fase;
+}
+function tagsFormatoPartida(rot, opts = {}) {
+  const neutro = !!(rot?.neutro || opts.neutro);
+  const ida = rot?.ida || opts.ida || null;
+  const taca = rot?.taca || opts.taca || null;
+  const tags = [];
+  if (rot?.perna === 1) {
+    tags.push(`<span class="pm-tag pm-ida">${esc(_tempTr('vel.tagIda', 'Ida (1/2)'))}</span>`);
+  } else if (rot?.perna === 2) {
+    tags.push(`<span class="pm-tag pm-volta">${esc(_tempTr('vel.tagVolta', 'Volta (2/2)'))}</span>`);
+    if (ida && ida.pro != null && ida.contra != null) {
+      tags.push(`<span class="pm-tag pm-placar-ida" dir="ltr">${esc(_tempTr('vel.placarIda', 'Ida: {pro}×{contra}', { pro: ida.pro, contra: ida.contra }))}</span>`);
+    }
+  } else if (rot?.unico && !rot?.rodada && !rot?.jogo) {
+    tags.push(`<span class="pm-tag pm-unico">${esc(_tempTr('vel.jogoUnico', 'Jogo único'))}</span>`);
+  }
+  if (neutro) {
+    tags.push(`<span class="pm-tag pm-neutro">${esc(_tempTr('vel.campoNeutro', 'Campo neutro'))}</span>`);
+  }
+  const tacaHtml = taca
+    ? `<div class="pm-taca-jogo">${trofeuInline(taca)}<span>${esc(_tempTr('vel.tacaEmJogo', 'Taça em jogo: {nome}', { nome: _tempComp(taca) }))}</span></div>`
+    : '';
+  return `${tags.length ? `<div class="partida-meta-tags">${tags.join('')}</div>` : ''}${tacaHtml}`;
+}
+function badgeFaseDecisiva(rot) {
+  if (!rot) return '';
+  if (rot.fase === 'Final') {
+    const txt = rot.decisiva ? `${_tempTr('desf.final', 'Final')} · ${_tempTr('desf.valeTitulo', 'Vale o título')}` : _tempTr('desf.final', 'Final');
+    return `<span class="badge-final">★ ${esc(txt)}</span>`;
+  }
+  if (rot.taca && rot.decisiva) {
+    const txt = `${_traduzirFaseAgenda(rot.fase)} · ${_tempTr('desf.valeTitulo', 'Vale o título')}`;
+    return `<span class="badge-final">★ ${esc(txt)}</span>`;
+  }
+  if (rot.valeTitulo) {
+    const extra = rot.ultima ? _tempTr('desf.ultimaRodada', 'Última rodada') : _tempTr('desf.rodadaDecisiva', 'Rodada decisiva');
+    return `<span class="badge-titulo">★ ${esc(_tempTr('desf.valeTitulo', 'Vale o título'))} · ${esc(extra)}</span>`;
+  }
+  if (rot.ultima) return `<span class="badge-decisivo">${esc(_tempTr('desf.ultimaRodada', 'Última rodada'))}</span>`;
+  if (rot.decisiva) {
+    const ch = rot.rodada ? 'desf.rodadaDecisiva' : 'desf.jogoDecisivo';
+    return `<span class="badge-decisivo">${esc(_tempTr(ch, rot.rodada ? 'Rodada decisiva' : 'Jogo decisivo'))}</span>`;
+  }
+  return '';
+}
+function renderCardDesfecho(d) {
+  if (!d) return '';
+  const st = d.status || 'fim';
+  const badge = _tempTr('desf.' + st, st);
+  const det = [];
+  if (st === 'cortado') det.push(_tempTr('desf.cortadoLesao', 'Cortado da convocação por lesão'));
+  else {
+    if (d.fase && st !== 'campeao' && !(st === 'vice' && (d.fase === 'Vice' || d.fase === '2º lugar'))) det.push(_tempFase(d.fase));
+    if (d.para) {
+      const pNome = d.k === 'sel' ? _tempPais(d.para, d.para) : d.para;
+      det.push(st === 'fim' ? `${_tempTr('resultado.campeao', 'Campeão')}: ${pNome}` : _tempTr('desf.caiuPara', 'para {nome}', { nome: pNome }));
+    }
+  }
+  return `<div class="desfecho-card desfecho-${esc(st)}"><div class="desfecho-info">${trofeuInline(d.nome)}<b>${esc(_tempComp(d.nome))}</b>${det.length ? `<small>${esc(det.join(' · '))}</small>` : ''}</div><span class="desfecho-badge">${esc(badge)}</span></div>`;
+}
+function blocoDesfechosAgenda(ag) {
+  if (!ag?.desfechos?.length) return '';
+  return `<div class="desfechos-lista">${ag.desfechos.map(renderCardDesfecho).join('')}</div>`;
+}
+function blocoAusenciaAgenda(ag) {
+  const avisoLes = [...(ag.avisos || [])].reverse().find(a => a.tipo === 'lesao');
+  const lesaoAtiva = !!(ag.lesaoAtual || (ag.fora > 0 && ag.foraMotivo === 'lesao'));
+  const blocos = [];
+  if (lesaoAtiva) {
+    const rest = ag.lesaoAtual?.restante ?? ag.fora;
+    const total = ag.lesaoAtual?.jogos ?? avisoLes?.jogos ?? null;
+    const txt = ag.lesaoAtual?.texto || ag.lesao || avisoLes?.texto || '';
+    const volta = rest > 0 ? _tempTr('esc.voltaJogos', 'volta em {n} jogo(s)', { n: rest }) : _tempTr('esc.ultimoJogoFora', 'retorna no próximo jogo');
+    const prog = total && total > rest ? ` · ${total - rest}/${total}` : '';
+    blocos.push(`<div class="lesao-alerta" role="status"><div class="lesao-alerta-topo"><b>${esc(_tempTr('meio.deptMedico', 'Departamento médico:'))}</b><span class="lesao-alerta-volta">${esc(volta + prog)}</span></div>${txt ? `<span>${esc(txt)}</span>` : ''}${rest > 0 ? `<small>${esc(_vel('voltaEm', { n: rest }))}</small>` : ''}</div>`);
+  } else if (ag.fora > 0) {
+    const mot = ag.foraMotivo || 'imprevisto';
+    const titulo = _tempTr('esc.motivo.' + mot, _vel('ausente.' + mot));
+    const volta = _tempTr('esc.voltaJogos', 'volta em {n} jogo(s)', { n: ag.fora });
+    blocos.push(`<div class="lesao-alerta" role="status"><div class="lesao-alerta-topo"><b>${esc(titulo)}</b><span class="lesao-alerta-volta">${esc(volta)}</span></div><small>${esc(_vel('voltaEm', { n: ag.fora }))}</small></div>`);
+  }
+  const outros = (ag.avisos || []).filter(a => !(lesaoAtiva && a.tipo === 'lesao') && (a.em === ag.feitos || (a.ate != null && ag.feitos < a.ate)));
+  for (const a of outros) blocos.push(`<div class="alerta-box"><b>${esc(_tempTr('meio.deptMedico', 'Departamento médico:'))}</b> ${esc(a.texto)}</div>`);
+  return blocos.join('');
 }
 const placarTxt = r => `${r.gp}–${r.gc}${r.pen ? ` (${r.pen[0]}–${r.pen[1]} ${_vel('pen')})` : ''}`;
 const resultadoClasse = r => (r.gp > r.gc ? 'v' : r.gp < r.gc ? 'd' : 'e');
 function participacao(r) {
-  if (r.ausente) return _vel('ausente.' + r.ausente);
+  if (r.ausente) {
+    if (r.ausente === 'lesao' && r.foraRestante != null) {
+      return r.foraRestante > 0
+        ? _tempTr('desf.lesionadoVolta', 'Lesionado · volta em {n} jogo(s)', { n: r.foraRestante })
+        : _tempTr('desf.lesionadoUltimo', 'Lesionado · retorna no próximo jogo');
+    }
+    return _vel('ausente.' + r.ausente);
+  }
   if (!r.jogou) return _vel('banco');
   const partes = [];
   if (r.gols) partes.push(`${r.gols} ${_tempTr(r.gols === 1 ? 'comum.gol' : 'comum.gols', r.gols === 1 ? 'gol' : 'gols')}`);
   if (r.ass) partes.push(`${r.ass} ${_tempTr(r.ass === 1 ? 'comum.assistencia' : 'comum.assistencias', r.ass === 1 ? 'assistência' : 'assistências')}`);
   if (ehGoleiro() && r.sg) partes.push(_tempTr('comum.semSofrerGol', 'sem sofrer gol'));
   if (r.entrou) partes.push(_vel('entrou', { min: r.entrou }));
+  if (r.saiu) partes.push(_tempTr('esc.saiu', "Saiu {min}'", { min: r.saiu }));
   return partes.join(' · ') || _vel('jogou');
 }
 
@@ -42,12 +164,25 @@ function telaAgenda() {
   if (ag.aoVivo) return telaAoVivo();
   if (!jogo) return `<section class="painel-jogo"><button class="btn-primario btn-xl" data-a="agenda" data-v="fechar">${esc(_vel('continuar'))}</button></section>`;
   const c = meuClube(), vel = velocidadeAtual(), eu = meuTimeEm(jogo);
+  if (!jogo.escalacao && typeof prepararEscalacaoProx === 'function') prepararEscalacaoProx(ag, jogo);
   const [casa, fora] = jogo.casa ? [eu, jogo.adv] : [jogo.adv, eu];
   const pct = Math.round(ag.i / ag.slots.length * 100);
   const ultimo = ag.hist[ag.hist.length - 1], st = somarComps([...Object.values(ag.st), ...ag.hist.filter(r => r.k === 'sel' && r.jogou).map(r => ({ ...r, jogos: 1 }))]);
   const notas = ag.hist.filter(r => r.jogou).map(r => r.nota), media = notas.length ? soma(notas, x => x) / notas.length : 0;
   const lado = x => `<div class="confronto-time">${escudoTime(x, 'medio')}<b>${esc(nomeTime(x))}</b></div>`;
-  const avisos = ag.avisos.filter(a => a.em === ag.feitos || ag.fora > 0);
+  let btnEscUlt = '';
+  if (ultimo?.escalacao && typeof renderBotaoEscalacao === 'function') {
+    const euUlt = meuTimeEm(ultimo);
+    const [uCasa, uFora] = ultimo.casa ? [euUlt, ultimo.adv] : [ultimo.adv, euUlt];
+    const uPlacar = ultimo.casa ? placarTxt(ultimo) : placarTxt({ gp: ultimo.gc, gc: ultimo.gp, pen: ultimo.pen && [ultimo.pen[1], ultimo.pen[0]] });
+    btnEscUlt = renderBotaoEscalacao('btn-esc-ult', {
+      valor: 'ultimo',
+      contexto: 'ultimo',
+      texto: _tempTr('esc.btn', 'Escalação'),
+      subtexto: `${nomeTime(ultimo.adv)} · ${placarTxt(ultimo)}`,
+      title: _tempTr('esc.ultimoResumo', 'Jogo anterior: {confronto}', { confronto: `${nomeTime(uCasa)} ${uPlacar} ${nomeTime(uFora)}` })
+    });
+  }
 
   return `<section class="painel-jogo agenda">
     <div class="secao-topo">
@@ -59,19 +194,22 @@ function telaAgenda() {
     </div>
     <div class="agenda-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
     ${_tempImprevistos(ag.imprevistos, E)}
-    ${avisos.map(a => `<div class="alerta-box"><b>${esc(_tempTr('meio.deptMedico', 'Departamento médico:'))}</b> ${esc(a.texto)}</div>`).join('')}
-    ${ag.fora ? `<p class="dica">${esc(_vel('voltaEm', { n: ag.fora }))}</p>` : ''}
+    ${blocoAusenciaAgenda(ag)}
 
     ${avisoSelecao(ag, jogo)}
+    ${blocoDesfechosAgenda(ag)}
     ${typeof bannerLeiDoEx === 'function' ? bannerLeiDoEx() : ''}
-    <div class="confronto">
-      <p>${trofeuInline(jogo.nome)} <b>${esc(_tempComp(jogo.nome))}</b> · ${esc(rotuloRodada(jogo.rot))}</p>
+    <div class="confronto ${classeCompAgenda(jogo.comp || jogo.k)}">
+      <span class="esc-ctx-badge esc-ctx-prox confronto-ctx">${esc(_tempTr('esc.ctx.prox', 'Próximo jogo'))}</span>
+      <p>${trofeuInline(jogo.rot?.taca || jogo.nome)} <b>${esc(_tempComp(jogo.nome || metaCompAgenda(jogo.comp || jogo.k)?.nome || ''))}</b> · ${esc(rotuloRodada(jogo.rot))}</p>
+      ${badgeFaseDecisiva(jogo.rot)}
+      ${tagsFormatoPartida(jogo.rot, { neutro: jogo.neutro, taca: jogo.rot?.taca, ida: jogo.rot?.ida, nomeComp: jogo.nome })}
       ${typeof tagConfrontoExtra === 'function' ? tagConfrontoExtra(jogo) : ''}
       <div class="confronto-times">${lado(casa)}<span>×</span>${lado(fora)}</div>
     </div>
     ${controlesAgenda(vel, jogo)}
 
-    ${ultimo ? `<div class="bloco-sub"><h3>${esc(_vel('ultimos'))}</h3>
+    ${ultimo ? `<div class="bloco-sub"><div class="secao-topo"><h3>${esc(_vel('ultimos'))}</h3>${btnEscUlt}</div>
       <div class="kpi-strip">
         <div class="kpi-box"><strong>${st.jogos}</strong><span>${esc(_tempTr('comum.jogos', 'jogos'))}</span></div>
         <div class="kpi-box"><strong>${ehGoleiro() ? st.def : st.gols}</strong><span>${esc(ehGoleiro() ? _tempTr('comum.defesas', 'defesas') : _tempTr('comum.gols', 'gols'))}</span></div>
@@ -79,14 +217,14 @@ function telaAgenda() {
         <div class="kpi-box ${notaClasse(media)}"><strong>${_tempNota(media)}</strong><span>${esc(_tempTr('resultado.notaMedia', 'nota média'))}</span></div>
       </div>
       <ul class="ultimos-jogos">${ag.hist.slice(-6).reverse().map(linhaUltimoJogo).join('')}</ul></div>` : ''}
-    ${tabelaAoVivo(ag)}
+    ${blocoQuadrosAgenda(ag)}
   </section>`;
 }
 
 // convocação e campanhas que já terminaram
 function avisoSelecao(ag, jogo) {
   if (!ag.sel) return '';
-  const nac = selecaoJogador(), feitos = ag.sel.tors.filter(T => T.item);
+  const nac = selecaoJogador(), feitos = ag.sel.tors.filter(T => T.item && !(ag.desfechos || []).some(d => d.k === 'sel' && d.nome === T.nome));
   const chips = feitos.map(T => `<span class="chip-selecao">${trofeuInline(T.nome)}${esc(_tempComp(T.nome))}: <b>${esc(_tempFase(T.item.fase))}</b></span>`).join('');
   const linha = jogo.k === 'sel' ? `<p class="convocado">${bandeira(nac.id)} <b>${esc(_vel('convocado', { pais: nomeTime(nac) }))}</b></p>` : '';
   return linha || chips ? `<div class="aviso-selecao">${linha}${chips}</div>` : '';
@@ -94,23 +232,48 @@ function avisoSelecao(ag, jogo) {
 
 function linhaUltimoJogo(r) {
   const cls = resultadoClasse(r);
+  const desf = r.desfecho ? ` · ${_tempTr('desf.' + r.desfecho.status, r.desfecho.status)}` : '';
+  const tacaTxt = r.taca && r.taca !== r.nome ? ` · ${_tempComp(r.taca)}` : '';
+  const pernaTxt = r.rot?.perna ? ` · ${_vel(r.rot.perna === 1 ? 'ida' : 'volta')}` : '';
+  const mandoTxt = r.neutro
+    ? ` · ${_tempTr('vel.campoNeutro', 'Campo neutro')}`
+    : ` · ${_vel(r.casa ? 'casa' : 'fora')}`;
   return `<li><i class="res-${cls}">${esc(_vel('sigla.' + cls))}</i><strong>${esc(placarTxt(r))}</strong>
-    <span class="uj-adv">${escudoTime(r.adv)}<span><b>${esc(nomeTime(r.adv))}</b><small>${esc(_tempComp(r.nome))}${r.neutro ? '' : ` · ${esc(_vel(r.casa ? 'casa' : 'fora'))}`}</small></span></span>
+    <span class="uj-adv">${escudoTime(r.adv)}<span><b>${esc(nomeTime(r.adv))}</b><small>${esc(_tempComp(r.nome) + tacaTxt + pernaTxt + mandoTxt + desf)}</small></span></span>
     <span class="uj-eu">${esc(participacao(r))}</span>${r.jogou ? `<em class="${notaClasse(r.nota)}">${_tempNota(r.nota)}</em>` : ''}</li>`;
 }
 
 function controlesAgenda(vel, jogo) {
   const bt = (v, txt, cls = 'btn-sec') => `<button class="${cls}" data-a="agenda" data-v="${v}">${esc(txt)}</button>`;
+  const eu = meuTimeEm(jogo), [pCasa, pFora] = jogo.casa ? [eu, jogo.adv] : [jogo.adv, eu];
+  const btnEsc = typeof renderBotaoEscalacao === 'function'
+    ? renderBotaoEscalacao('btn-esc-prox', {
+        valor: 'prox',
+        contexto: 'prox',
+        texto: _tempTr('esc.btn', 'Escalação'),
+        title: _tempTr('esc.proxResumo', 'Próximo confronto: {confronto}', { confronto: `${nomeTime(pCasa)} × ${nomeTime(pFora)}` })
+      })
+    : '';
   const mes = _vel('btnMes', { mes: nomeMes(jogo.mes) }), P = 'btn-primario btn-xl';
   const trocar = `<details class="trocar-vel"><summary>${esc(_vel('trocar'))}</summary>${seletorVelocidade()}</details>`;
   if (vel === 'boomer') {
     const tempo = tempoJogoAtual();
     return `<div class="tempos" role="group" aria-label="${esc(_vel('tempo'))}">${Object.keys(TEMPOS_JOGO).map(k => `
       <button type="button" class="${k === tempo ? 'on' : ''}" data-a="tempoJogo" data-v="${k}" aria-pressed="${k === tempo}"><b>${esc(_vel('tempo.' + k))}</b><small>${esc(_vel('tempo.' + k + 'Desc'))}</small></button>`).join('')}</div>
-      <div class="acoes">${bt('jogo', _vel(tempo === 'instante' ? 'btnSimularJogo' : 'btnAssistir'), P)}${bt('mes', mes)}${bt('resto', _vel('btnSemestre'))}</div>${trocar}`;
+      <div class="acoes">${bt('jogo', _vel(tempo === 'instante' ? 'btnSimularJogo' : 'btnAssistir'), P)}${btnEsc}${bt('mes', mes)}${bt('resto', _vel('btnSemestre'))}</div>${trocar}`;
   }
   const texto = { x: mes, y: _vel('btnSemestre'), z: _vel('btnRestoTemporada'), tiktok: _vel('btnCarreira') }[vel];
-  return `<div class="acoes">${bt(vel === 'x' ? 'mes' : 'resto', texto, P)}${vel === 'x' ? bt('resto', _vel('btnSemestre')) : ''}</div>${trocar}`;
+  return `<div class="acoes">${bt(vel === 'x' ? 'mes' : 'resto', texto, P)}${btnEsc}${vel === 'x' ? bt('resto', _vel('btnSemestre')) : ''}</div>${trocar}`;
+}
+
+function blocoQuadrosAgenda(ag) {
+  if (typeof renderPainelQuadros === 'function' && typeof montarQuadrosAgenda === 'function') {
+    const quadros = montarQuadrosAgenda(ag);
+    if (Array.isArray(quadros) && quadros.length) {
+      return renderPainelQuadros(quadros, { escopo: 'agenda', aberto: true, estilo: 'bloco' });
+    }
+  }
+  return tabelaAoVivo(ag);
 }
 
 function tabelaAoVivo(ag) {
@@ -123,6 +286,7 @@ function tabelaAoVivo(ag) {
 
 ACOES.tempoJogo = v => { definirTempoJogo(v); salvar(); desenhar(false); };
 ACOES.agenda = (v, b) => {
+  if (typeof fecharModalEscalacao === 'function') fecharModalEscalacao();
   const vel = velocidadeAtual();
   let topo = true;
   if (v === 'jogo') {

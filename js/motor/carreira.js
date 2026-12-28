@@ -129,7 +129,7 @@ function decidir(i) {
   // golpe que ainda deixa conta para pagar, em salários
   const contaExtra = Math.round((ef.divida || 0) * E.contrato.sal);
   j.fortuna -= contaExtra;
-  if (ef.agiota) aplicarAgiota(ef.agiota);
+  const resAgiota = ef.agiota ? aplicarAgiota(ef.agiota) : null;
 
   let fimCarreira = null;
   if (ef.fimCarreira || ef.falecido) {
@@ -180,7 +180,13 @@ function decidir(i) {
   const deltaDinheiro = perdaInfo
     ? -Math.round(perdaInfo.totalPerdido != null ? perdaInfo.totalPerdido : perdaInfo.totalPago) - contaExtra
     : Math.round(j.fortuna - dinheiro);
-  E.resposta = { t: evAtual.t, escolha: op.t, txt: extraTxt || preencherColega(res.r), saidaForcada: !!ef.saidaForcada, dinheiro: deltaDinheiro, ovr: +(j.ovr - forca).toFixed(1), fora: ef.fora || 0,
+  let txtResp = extraTxt || preencherColega(res.r);
+  if (ef.agiota?.bens && resAgiota) {
+    txtResp += resAgiota.quitou
+      ? ' Dívida com o agiota quitada.'
+      : (resAgiota.pago > 0 ? ` Abatido ${fmtReaisMotor(resAgiota.pago)} da dívida (restam ${fmtReaisMotor(resAgiota.saldoRestante)}).` : '');
+  }
+  E.resposta = { t: evAtual.t, escolha: op.t, txt: txtResp, saidaForcada: !!ef.saidaForcada, dinheiro: deltaDinheiro, ovr: +(j.ovr - forca).toFixed(1), fora: ef.fora || 0,
     perdeTudo: !!ef.perdeTudo, fimCarreira, devendo: dividaBanco(),
     rep: Object.fromEntries(['vest', 'tec', 'mid'].map(k => [k, Math.round(E.rep[k] - antes[k])])) };
   if (fimCarreira) E.decisoes = [];

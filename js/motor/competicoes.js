@@ -32,7 +32,33 @@ const CLUBES_ESTADUAL_EXTRA_MAP = (() => {
   return map;
 })();
 
-const clubeExtraEstadual = idOuNome => CLUBES_ESTADUAL_EXTRA_MAP[idOuNome] || null;
+const CLUBES_CONTINENTAL_EXTRA_MAP = (() => {
+  const map = {};
+  const todas = { ...EXTRAS, ...(typeof EXTRAS_CAF !== 'undefined' ? { CAF: EXTRAS_CAF } : {}) };
+  for (const [conf, lista] of Object.entries(todas)) {
+    lista.forEach((txt, i) => {
+      const [nome, f, c1 = '#252d37', c2 = '#e5be54', pais = 'ESP'] = txt.split('|');
+      const obj = { id: `${conf}${i}`, nome, f: +f, c1, c2, pais, conf };
+      map[obj.id] = obj;
+      map[nome] = obj;
+    });
+  }
+  return map;
+})();
+
+const clubeExtraContinental = idOuNome => CLUBES_CONTINENTAL_EXTRA_MAP[idOuNome] || null;
+const clubeExtra = idOuNome => CLUBES_ESTADUAL_EXTRA_MAP[idOuNome]
+  || CLUBES_CONTINENTAL_EXTRA_MAP[idOuNome]
+  || (typeof selecaoConvidada === 'function' ? selecaoConvidada(idOuNome) : null);
+const clubeExtraEstadual = idOuNome => clubeExtra(idOuNome);
+const montarTimesExtrasConti = cf => (EXTRAS[cf] || []).map((txt, i) => {
+  const [nome, f, c1 = '#252d37', c2 = '#e5be54', pais = 'ESP'] = txt.split('|');
+  return { id: `${cf}${i}`, nome, f: +f, fs: +f + normal(0, 1.5), c1, c2, pais, conf: cf };
+});
+const montarTimesExtrasCAF = () => (typeof EXTRAS_CAF !== 'undefined' ? EXTRAS_CAF : []).map((txt, i) => {
+  const [nome, f, c1 = '#252d37', c2 = '#e5be54', pais = 'EG'] = txt.split('|');
+  return { id: `CAF${i}`, nome, f: +f, fs: +f + normal(0, 1.5), c1, c2, pais, conf: 'CAF' };
+});
 const temEstadualPara = c => !!(c && c.pais === 'BRA' && ESTADUAIS[c.uf] && !(c.div === 3 && c.uf === 'ES'));
 
 function montarTimesEstadual(uf) {
@@ -45,24 +71,50 @@ function montarTimesEstadual(uf) {
   return [...reais, ...extras];
 }
 
-function mataMata(times, desvio = 5.5) {
+function placarConfronto(fa, fb, venceA) {
+  let [ga, gb] = typeof placarRapido === 'function' ? placarRapido(fa, fb) : [1, 0];
+  if (venceA && ga < gb) [ga, gb] = [gb, ga];
+  else if (!venceA && gb < ga) [ga, gb] = [gb, ga];
+  if (ga === gb) {
+    if (rnd() < 0.72) {
+      if (venceA) ga++; else gb++;
+    } else {
+      const pW = 4 + Math.floor(rnd() * 3), pL = Math.max(1, pW - (rnd() < 0.7 ? 1 : 2));
+      return { ga, gb, pen: venceA ? [pW, pL] : [pL, pW] };
+    }
+  }
+  return { ga, gb };
+}
+
+function mataMata(times, desvio = 5.5, meta = null) {
   let n = 1; while (n * 2 <= times.length) n *= 2;
   let vivos = [...times].sort((a, b) => b.fs - a.fs).slice(0, n).sort(() => rnd() - 0.5);
   const participantes = vivos.map(t => t.id);
-  const parou = {}; let rodadas = 0;
+  const parou = {}, fases = []; let rodadas = 0;
   while (vivos.length > 1) {
-    const prox = [];
+    const prox = [], jogos = [];
+    const regra = typeof regraFaseMata === 'function'
+      ? regraFaseMata({ ...(meta || {}), tam: vivos.length })
+      : { unico: true, neutro: vivos.length === 2, pernas: 1 };
     for (let i = 0; i < vivos.length; i += 2) {
       const [a, b] = [vivos[i], vivos[i + 1]];
       const venceA = rnd() < logistica((a.fs - b.fs) / desvio);
       const vencedor = venceA ? a : b, perdedor = venceA ? b : a;
+      const pl = typeof placarPorRegra === 'function'
+        ? placarPorRegra(a.fs, b.fs, venceA, regra, a.id, b.id)
+        : { ...placarConfronto(a.fs, b.fs, venceA), unico: true, neutro: vivos.length === 2, pernas: null };
+      jogos.push({
+        a: a.id, b: b.id, ga: pl.ga, gb: pl.gb, pen: pl.pen || null, v: vencedor.id,
+        unico: !!pl.unico, neutro: !!pl.neutro, pernas: pl.pernas || null
+      });
       prox.push(vencedor);
       parou[perdedor.id] = { restavam: vivos.length, rodadas: rodadas + 1, para: vencedor.id, paraNome: vencedor.nome || null };
     }
+    fases.push({ tam: vivos.length, jogos });
     rodadas++; vivos = prox;
   }
   parou[vivos[0].id] = { restavam: 1, rodadas };
-  return { campeao: vivos[0].id, parou, participantes };
+  return { campeao: vivos[0].id, parou, participantes, fases };
 }
 function adversarioMataMata(res, meuId, pool, fallbackNomes = null) {
   const x = res.parou[meuId];

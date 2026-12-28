@@ -239,7 +239,7 @@ function abaFinancas() {
       </div>
     </section>
 
-    ${blocoDivida()}
+    ${blocoDividaFinancas()}
 
     <section class="painel-jogo fin-catalogo-painel">
       <div class="fin-filtros" role="tablist" aria-label="${esc(_finTr('financas.catsAria', 'Categorias financeiras'))}">
@@ -396,6 +396,53 @@ ACOES.vender = id => {
     };
   } else {
     finMsg = { ok: false, texto: _finMotivo(r.erro, _finTr('financas.vendaErro', 'Não foi possível concluir a venda.')) };
+  }
+  salvar();
+  desenhar(false);
+};
+
+function blocoDividaFinancas() {
+  if (typeof dividaBanco !== 'function' || typeof agiotaAtivo !== 'function') return '';
+  const deve = dividaBanco(), ag = agiotaAtivo(), luto = E?.fin?.luto || [];
+  if (!deve && !ag && !luto.length) return '';
+  const trDiv = (ch, fb, vars) => _finTr('divida.' + ch, fb, vars);
+  const parado = _finCarreiraEncerrada() || !!E.agenda?.aoVivo;
+  const botao = (a, v, txt, pode, cls = 'btn-primario btn-sm') => `<button class="${cls}" data-a="${a}" data-v="${v}" ${pode && !parado ? '' : 'disabled'}>${esc(txt)}</button>`;
+  const banco = deve ? `<article class="divida-card">
+      <h4>${esc(trDiv('banco', 'Dívida com o banco'))}</h4><strong>${_finDinHtml(-deve)}</strong>
+      <p>${esc(trDiv('bancoDica', 'Juros de {pct}% ao ano. No fim da temporada o salário abate a dívida e o banco penhora o que você tiver.', { pct: Math.round(JUROS_BANCO_ANO * 100) }))}</p>
+      ${ag ? '' : botao('divida', 'pegar', trDiv('btnPegar', 'Pegar {val} com um agiota', { val: _finDin(valorEmprestimo()) }), true)}
+    </article>` : '';
+  const caixaDisp = Math.max(0, Math.floor(E?.j?.fortuna || 0));
+  const podeAbater = !!(ag && caixaDisp > 0 && caixaDisp < ag.deve);
+  const agiota = ag ? `<article class="divida-card divida-agiota fase-${ag.fase}">
+      <h4>${esc(trDiv('agiota', 'Agiota: {nome}', { nome: ag.nome }))}</h4><strong>${_finDinHtml(-ag.deve)}</strong>
+      <p>${esc(trDiv('agiotaDica', 'Juros de {pct}% por semestre. Ele cobra pessoalmente.', { pct: Math.round(JUROS_AGIOTA_SEMESTRE * 100) }))}</p>
+      <p class="divida-fase">${esc(trDiv('fase' + ag.fase, ''))}${ag.pago > 0 ? ` · ${esc(_finTr('divida.jaPago', 'Já pago: {val}', { val: _finDin(ag.pago) }))}` : ''}</p>
+      <div class="fin-acoes">
+        ${botao('divida', 'quitar', trDiv('btnQuitar', 'Quitar {val}', { val: _finDin(ag.deve) }), caixaDisp >= ag.deve)}
+        ${podeAbater ? botao('dividaParcial', String(caixaDisp), trDiv('btnAbater', 'Abater {val}', { val: _finDin(caixaDisp) }), true, 'btn-sec btn-sm') : ''}
+      </div>
+    </article>` : '';
+  const memoria = luto.length ? `<p class="divida-luto">${esc(trDiv('luto', 'Mortos por causa da dívida'))}: ${luto.map(l => `<b>${esc(l.nome)}</b> (${l.ano})`).join(' · ')}</p>` : '';
+  return `<section class="painel-jogo divida-painel"><h3>${esc(trDiv('titulo', 'Dívidas'))}</h3>
+    ${banco || agiota ? `<div class="divida-lista">${banco}${agiota}</div>` : ''}${memoria}</section>`;
+}
+
+ACOES.dividaParcial = () => {
+  if (_finCarreiraEncerrada() || !!E.agenda?.aoVivo) return;
+  const caixaDisp = Math.max(0, Math.floor(E?.j?.fortuna || 0));
+  const pago = pagarAgiota(caixaDisp);
+  if (pago > 0) {
+    const rest = agiotaAtivo()?.deve || 0;
+    finMsg = {
+      ok: true,
+      texto: rest > 0
+        ? _finTr('divida.msgAbateu', 'Você abateu {val} da dívida com o agiota. Restam {rest}.', { val: _finDin(pago), rest: _finDin(rest) })
+        : _finTr('divida.msgQuitou', 'Dívida com o agiota quitada.')
+    };
+  } else {
+    finMsg = { ok: false, texto: _finMotivo('Saldo insuficiente') };
   }
   salvar();
   desenhar(false);

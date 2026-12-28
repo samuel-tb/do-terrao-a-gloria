@@ -224,7 +224,7 @@ function novaCarreira({ nome, nac, nacionalidade, pais, paisOrigem, pos, idade, 
   E = {
     v: 2, velocidade: velocidadeAtual(), tempoJogo: tempoJogoAtual(), agenda: null, ano: ANO_INICIAL, fase: 'sorteio', metade: 1, parcial: null,
     fimMotivo: null, motivoFim: null, encerradoPor: null, imprevistoFatal: null,
-    remedioUsado: false, historicoBolaDeOuro: [], historicoCopaMundo: [], estrelasRegens: [], estrelasAposentadas: {}, estrelasUltimoAnoCheck: null,
+    remedioUsado: false, historicoBolaDeOuro: [], historicoCopaMundo: [], estrelasRegens: [], elencosMundo: {}, estrelasAposentadas: {}, estrelasUltimoAnoCheck: null,
     rivais: {}, idolatria: {}, exClubes: [], desafiosGanhos: [], esquemasAceitos: 0, leiDoExPendente: null, desafio: desObj ? desObj.id : null,
     clubes: criarMundo(), conti: {}, clube: null, dono: null,
     paisInicial: paisBase, nacionalidade: nacCod,
@@ -251,6 +251,9 @@ function garantirEstado(e = E) {
   // salvamento interrompido: sem agenda não há o que mostrar, então volta para antes do semestre
   if (e.fase === 'agenda' && !e.agenda) e.fase = 'temporada';
   if (e.fase !== 'agenda') e.agenda = null;
+  if (e.agenda && e.agenda.st && typeof COMPS_AGENDA !== 'undefined' && typeof criarTotais === 'function') {
+    for (const k of COMPS_AGENDA) if (!e.agenda.st[k]) e.agenda.st[k] = criarTotais();
+  }
   const fimRef = e.fimMotivo || e.motivoFim || e.encerradoPor || null;
   e.fimMotivo = fimRef;
   e.motivoFim = fimRef;
@@ -276,6 +279,7 @@ function garantirEstado(e = E) {
   if (!Array.isArray(e.historicoBolaDeOuro)) e.historicoBolaDeOuro = [];
   if (!Array.isArray(e.historicoCopaMundo)) e.historicoCopaMundo = [];
   if (!Array.isArray(e.estrelasRegens)) e.estrelasRegens = [];
+  if (!e.elencosMundo || typeof e.elencosMundo !== 'object' || Array.isArray(e.elencosMundo)) e.elencosMundo = {};
   if (!e.estrelasAposentadas || typeof e.estrelasAposentadas !== 'object' || Array.isArray(e.estrelasAposentadas)) e.estrelasAposentadas = {};
   if (!('estrelasUltimoAnoCheck' in e)) e.estrelasUltimoAnoCheck = null;
   if (e.clubes && typeof e.clubes === 'object') {

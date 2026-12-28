@@ -1,5 +1,5 @@
 // ===== IMAGENS: TROFÉUS E BANDEIRAS =====
-// Troféus reais das competições e prêmios (109) e bandeiras oficiais das seleções (38).
+// Troféus reais das competições e prêmios (114) e bandeiras das seleções (39 oficiais + 13 convidadas).
 IMAGENS.tacas = {
       "2. Bundesliga": "imagens/tacas/2-bundesliga.png",
       "Bola de Ouro (Ballon d'Or)": "imagens/tacas/bola-de-ouro-ballon-d-or.png",
@@ -34,10 +34,12 @@ IMAGENS.tacas = {
       "Chuteira de Ouro da Copa do Mundo": "imagens/tacas/chuteira-de-ouro-da-copa-do-mundo.png",
       "Chuteira de Ouro Europeia": "imagens/tacas/chuteira-de-ouro-europeia.png",
       "Community Shield": "imagens/tacas/community-shield.png",
+      "Copa África-Ásia-Pacífico": "imagens/tacas/copa-africa-asia-pacifico.png",
       "Copa Africana de Nações": "imagens/tacas/copa-africana-de-nacoes.png",
       "Copa América": "imagens/tacas/copa-america.png",
       "Copa Argentina": "imagens/tacas/copa-argentina.png",
       "Copa AUF Uruguay": "imagens/tacas/copa-auf-uruguay.png",
+      "Copa Challenger": "imagens/tacas/copa-challenger.png",
       "Copa Colômbia": "imagens/tacas/copa-colombia.png",
       "Copa da Alemanha (DFB-Pokal)": "imagens/tacas/copa-da-alemanha-dfb-pokal.png",
       "Copa da Ásia": "imagens/tacas/copa-da-asia.png",
@@ -59,6 +61,7 @@ IMAGENS.tacas = {
       "Copa Ouro": "imagens/tacas/copa-ouro.png",
       "Copa Sul-Americana": "imagens/tacas/copa-sul-americana.png",
       "Craque da Libertadores": "imagens/tacas/craque-da-libertadores.png",
+      "Dérbi das Américas": "imagens/tacas/derbi-das-americas.png",
       "Eerste Divisie": "imagens/tacas/eerste-divisie.png",
       "Eredivisie": "imagens/tacas/eredivisie.png",
       "Eurocopa": "imagens/tacas/eurocopa.png",
@@ -148,9 +151,23 @@ IMAGENS.bandeiras = {
       "POL": "imagens/bandeiras/pol.svg",
       "POR": "imagens/bandeiras/por.svg",
       "SEN": "imagens/bandeiras/sen.svg",
+      "SUE": "imagens/bandeiras/sue.svg",
       "SUI": "imagens/bandeiras/sui.svg",
       "TUR": "imagens/bandeiras/tur.svg",
       "UCR": "imagens/bandeiras/ucr.svg",
       "URU": "imagens/bandeiras/uru.svg",
-      "VEN": "imagens/bandeiras/ven.svg"
+      "VEN": "imagens/bandeiras/ven.svg",
+      "z-CR": "imagens/bandeiras/z-cr.svg",
+      "z-DZ": "imagens/bandeiras/z-dz.svg",
+      "z-GH": "imagens/bandeiras/z-gh.svg",
+      "z-HN": "imagens/bandeiras/z-hn.svg",
+      "z-HT": "imagens/bandeiras/z-ht.svg",
+      "z-IQ": "imagens/bandeiras/z-iq.svg",
+      "z-IR": "imagens/bandeiras/z-ir.svg",
+      "z-JM": "imagens/bandeiras/z-jm.svg",
+      "z-JO": "imagens/bandeiras/z-jo.svg",
+      "z-ML": "imagens/bandeiras/z-ml.svg",
+      "z-PA": "imagens/bandeiras/z-pa.svg",
+      "z-QA": "imagens/bandeiras/z-qa.svg",
+      "z-UZ": "imagens/bandeiras/z-uz.svg"
 };

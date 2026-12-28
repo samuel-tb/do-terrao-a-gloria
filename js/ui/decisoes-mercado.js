@@ -29,7 +29,7 @@ function telaMeio() {
     </div>
 
     ${_tempImprevistos(p.imprevistos, E)}
-    ${p.lesao ? `<div class="alerta-box"><b>${esc(_tempTr('meio.deptMedico', 'Departamento médico:'))}</b> ${esc(p.lesao)}</div>` : ''}
+    ${p.lesao ? `<div class="lesao-alerta" role="status"><div class="lesao-alerta-topo"><b>${esc(_tempTr('meio.deptMedico', 'Departamento médico:'))}</b><span class="lesao-alerta-volta">${esc(_tempTr('esc.motivo.lesao', 'Lesionado'))}</span></div><span>${esc(p.lesao)}</span></div>` : ''}
 
     <div class="kpi-strip">
       ${kpis}
@@ -42,9 +42,9 @@ function telaMeio() {
         <h3>${esc(_tempTr('meio.lugarDe', '{pos}º lugar de {total}', { pos: p.estadoLiga.pos, total: p.estadoLiga.total }))}</h3>
         <p class="meio-status-det"><b>${esc(_tempTr('meio.pontos', '{pts} pontos', { pts: _tempNum(p.estadoLiga.pts) }))}</b> · ${esc(_tempTr('meio.lider', 'Líder: {clube}', { clube: p.estadoLiga.lider }))}</p>
       </div>` : ''}
-      ${p.estadual ? `<div class="meio-status-card ${p.estadual.ganho ? 'meio-status-ouro' : ''}">
+      ${p.estadual ? `<div class="meio-status-card ${p.estadual.ganho ? 'meio-status-ouro desfecho-campeao' : `desfecho-${p.estadual.pos === 2 ? 'vice' : 'eliminado'}`}">
         <span class="sub-etiqueta">${esc(_tempTr('meio.estadual', 'Estadual'))} · ${esc(_tempComp(p.estadual.nome))}</span>
-        <h3>${p.estadual.ganho ? `<span class="badge-ouro">${esc(_tempFase(p.estadual.fase))}</span>` : esc(_tempFase(p.estadual.fase))}</h3>
+        <h3>${p.estadual.ganho ? `<span class="badge-ouro">${esc(_tempFase(p.estadual.fase))}</span>` : `${esc(_tempFase(p.estadual.fase))} <span class="desfecho-badge">${esc(_tempTr(p.estadual.pos === 2 ? 'desf.vice' : 'desf.eliminado', p.estadual.pos === 2 ? 'Vice-campeão' : 'Eliminado'))}</span>`}</h3>
         <p class="meio-status-det">${p.estadual.ganho
           ? esc(_tempTr('meio.tacaGarantidaSem1', 'Taça garantida ainda no 1º semestre.'))
           : p.estadual.elimPor
@@ -52,6 +52,8 @@ function telaMeio() {
             : esc(_tempTr('meio.campanhaEncerradaSem1', 'Campanha encerrada no 1º semestre.'))}</p>
       </div>` : ''}
     </div>` : ''}
+    ${blocoDesfechosMeio(p, c)}
+    ${typeof renderPainelQuadros === 'function' ? renderPainelQuadros(p.quadros, { escopo: 'meio', aberto: true, estilo: 'bloco', ocultarSeVazio: true }) : ''}
 
     <div class="bloco-sub meio-bloco-janela">
       <div class="meio-janela-cab">
@@ -78,6 +80,23 @@ function telaMeio() {
       </div>`}
     </div>
   </section>`;
+}
+
+function blocoDesfechosMeio(p, c) {
+  if (typeof renderCardDesfecho !== 'function') return '';
+  const lista = [];
+  if (p.copaFora && PAISES[c.pais]?.copa) {
+    lista.push({ k: 'copa', nome: PAISES[c.pais].copa, status: 'eliminado', fase: '1ª fase', para: null });
+  }
+  for (const T of (p.sel?.tors || [])) {
+    if (T.cortado) lista.push({ k: 'sel', nome: T.nome, status: 'cortado', fase: null, para: null });
+    else if (T.item && !T.naoFoi) {
+      const rest = T.fim?.restavam;
+      const status = rest === 1 ? 'campeao' : rest === 2 ? 'vice' : 'eliminado';
+      lista.push({ k: 'sel', nome: T.nome, status, fase: T.item.fase, para: status === 'campeao' ? null : (T.item.perdeuParaId || T.item.perdeuPara || null) });
+    }
+  }
+  return lista.length ? `<div class="desfechos-lista">${lista.map(renderCardDesfecho).join('')}</div>` : '';
 }
 
 // ---------- decisões ----------

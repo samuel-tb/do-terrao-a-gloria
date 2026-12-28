@@ -6,6 +6,7 @@
 const JUROS_BANCO_ANO = 0.15;
 const JUROS_AGIOTA_SEMESTRE = 0.3;
 const semestreAtual = () => E.ano * 2 + (E.metade || 1) - 1;
+const semestreReferenciaAgiota = () => semestreAtual() + (E?.fase === 'meio' ? 1 : 0);
 const dividaBanco = () => Math.max(0, -Math.round(E?.j?.fortuna || 0));
 const agiotaAtivo = () => E?.fin?.agiota || null;
 
@@ -52,40 +53,97 @@ function contatoAgiota() {
 }
 const valorEmprestimo = () => arredondar(dividaBanco() * 1.1 + 1000);
 function pegarComAgiota(valor) {
-  const fin = garantirFinancas();
-  if (fin.agiota || !(valor > 0)) return false;
-  fin.agiota = { ...contatoAgiota(), valor, deve: valor, fase: 1, desde: semestreAtual(), sorteio: null };
-  E.j.fortuna = Math.round(E.j.fortuna + valor);
+  const fin = garantirFinancas(), v = Math.round(Number(valor) || 0);
+  if (fin.agiota || !(v > 0)) return false;
+  fin.agiota = { ...contatoAgiota(), valor: v, deve: v, juros: 0, pago: 0, fase: 1, desde: semestreReferenciaAgiota(), sorteio: null };
+  E.j.fortuna = Math.round((E.j.fortuna || 0) + v);
   return true;
 }
-function encerrarAgiota() { const fin = garantirFinancas(); fin.agiota = null; fin.contatoAgiota = null; }
+function encerrarAgiota() {
+  const fin = garantirFinancas();
+  fin.agiota = null; fin.contatoAgiota = null;
+  if (Array.isArray(E?.decisoes) && E.decisoes.length) {
+    const cobrancas = new Set(['agiota-cobranca', 'agiota-ameaca', 'agiota-ultimato']);
+    E.decisoes = E.decisoes.filter(id => !cobrancas.has(id));
+    if (E.fase === 'decisao' && !E.resposta && !E.decisoes.length) E.fase = 'temporada';
+  }
+}
 function pagarAgiota(valor) {
-  const ag = agiotaAtivo();
-  if (!ag) return 0;
-  const v = Math.min(Math.round(valor), ag.deve, Math.max(0, Math.floor(E.j.fortuna)));
-  E.j.fortuna -= v; ag.deve -= v;
+  const ag = agiotaAtivo(), pedido = Math.round(Number(valor) || 0);
+  if (!ag || !(pedido > 0)) return 0;
+  ag.deve = Math.max(0, Math.round(ag.deve || 0));
+  const v = Math.min(pedido, ag.deve, Math.max(0, Math.floor(E.j.fortuna || 0)));
+  if (!(v > 0)) return 0;
+  E.j.fortuna = Math.round(E.j.fortuna - v);
+  ag.deve = Math.max(0, ag.deve - v);
+  if (ag.juros > ag.deve) ag.juros = ag.deve;
+  ag.pago = Math.round(ag.pago || 0) + v;
   if (ag.deve <= 0) encerrarAgiota();
   return v;
 }
 function quitarAgiota() {
   const ag = agiotaAtivo();
-  return !!ag && E.j.fortuna >= ag.deve && pagarAgiota(ag.deve) > 0;
+  if (!ag) return false;
+  const deve = Math.max(0, Math.round(ag.deve || 0));
+  if (!(deve > 0)) { encerrarAgiota(); return true; }
+  if (Math.floor(E.j.fortuna || 0) < deve) return false;
+  return pagarAgiota(deve) >= deve && !agiotaAtivo();
+}
+
+// vende bens do mais valioso ao mais barato e entrega direto ao agiota (sem caixa negativo do banco engolir o valor)
+function liquidarBensParaAgiota() {
+  const ag = agiotaAtivo();
+  if (!ag) return { pago: 0, pagoBens: 0, pagoCaixa: 0, vendidos: [] };
+  const fin = garantirFinancas();
+  ag.deve = Math.max(0, Math.round(ag.deve || 0));
+  const caixaDisp = Math.max(0, Math.floor(E.j.fortuna || 0));
+  const falta = Math.max(0, ag.deve - caixaDisp);
+  const lista = CATALOGO_FINANCAS.filter(it => it.vendavel && fin.itens[it.id] > 0).sort((a, b) => valorVendaItem(b) - valorVendaItem(a));
+  let arrecadado = 0;
+  const vendidos = [];
+  for (const it of lista) {
+    while (arrecadado < falta && fin.itens[it.id] > 0) {
+      const v = valorVendaItem(it);
+      if (v <= 0) break;
+      if (--fin.itens[it.id] <= 0) delete fin.itens[it.id];
+      arrecadado += v; vendidos.push(it.nome);
+    }
+  }
+  const pagoBens = Math.min(arrecadado, ag.deve);
+  ag.deve = Math.max(0, ag.deve - pagoBens);
+  if (ag.juros > ag.deve) ag.juros = ag.deve;
+  ag.pago = Math.round(ag.pago || 0) + pagoBens;
+  if (arrecadado > pagoBens) E.j.fortuna = Math.round((E.j.fortuna || 0) + (arrecadado - pagoBens));
+  let pagoCaixa = 0;
+  if (ag.deve > 0 && E.j.fortuna > 0) pagoCaixa = pagarAgiota(ag.deve);
+  else if (ag.deve <= 0) encerrarAgiota();
+  return { pago: pagoBens + pagoCaixa, pagoBens, pagoCaixa, vendidos };
 }
 
 // efeitos "agiota" das decisões
 function aplicarAgiota(x) {
   const fin = garantirFinancas();
   if (x.pegar) pegarComAgiota(x.pegar);
-  if (x.lucro) E.j.fortuna = Math.round(E.j.fortuna + x.lucro);
-  if (x.perdoaBanco) E.j.fortuna = Math.round(E.j.fortuna * (1 - x.perdoaBanco));
+  if (x.lucro) E.j.fortuna = Math.round((E.j.fortuna || 0) + x.lucro);
+  if (x.perdoaBanco && E.j.fortuna < 0) E.j.fortuna = Math.round(E.j.fortuna * (1 - x.perdoaBanco));
   const ag = fin.agiota;
-  if (!ag) return;
+  if (!ag) return null;
+  const res = { pago: 0, quitou: false, saldoRestante: ag.deve };
   if (x.luto) fin.luto = [...(fin.luto || []), { ano: E.ano, quem: ag.sorteio.parente.quem, nome: ag.sorteio.parente.nome, papel: ag.sorteio.parente.id }];
   if (x.fase) ag.fase = limitar(ag.fase + x.fase, 1, 3);
-  if (x.abate) ag.deve = Math.round(ag.deve * (1 - x.abate));
-  if (x.bens) { venderBensAte(ag.deve); pagarAgiota(ag.deve); }
-  if (x.pagar) pagarAgiota(x.pagar);
-  if (x.some) encerrarAgiota();
+  if (x.abate) {
+    const antes = Math.max(0, Math.round(ag.deve || 0));
+    ag.deve = Math.max(0, Math.round(antes * (1 - x.abate)));
+    if (ag.juros > ag.deve) ag.juros = ag.deve;
+    res.pago += antes - ag.deve;
+    if (ag.deve <= 0) encerrarAgiota();
+  }
+  if (x.bens && agiotaAtivo()) res.pago += liquidarBensParaAgiota().pago;
+  if (x.pagar && agiotaAtivo()) res.pago += pagarAgiota(x.pagar);
+  if (x.some && agiotaAtivo()) encerrarAgiota();
+  res.quitou = !agiotaAtivo();
+  res.saldoRestante = agiotaAtivo()?.deve || 0;
+  return res;
 }
 
 // ---------- quando a história aparece ----------
@@ -111,6 +169,8 @@ function eventoDeDivida() {
   garantirFinancas();
   const ag = agiotaAtivo();
   if (!ag) return podeOferecerAgiota() ? prepararOfertaAgiota() : null;
+  ag.deve = Math.max(0, Math.round(ag.deve || 0));
+  if (ag.deve <= 0) { encerrarAgiota(); return null; }
   if (semestreAtual() <= ag.desde) return null;
   ag.desde = semestreAtual();
   ag.juros = Math.round(ag.deve * JUROS_AGIOTA_SEMESTRE);

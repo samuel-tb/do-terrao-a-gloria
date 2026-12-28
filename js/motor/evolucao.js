@@ -147,6 +147,8 @@ function fecharAno(reg) {
   E.ultimoClube = null;
   if (E.dono) { reg.voltou = clube(E.dono).nome; E.ultimoClube = E.clube; E.clube = E.dono; E.dono = null; }
   E.j.idade++; E.ano++;
+  if (typeof atualizarAposentadoriasEstrelas === 'function') atualizarAposentadoriasEstrelas(E.ano);
+  if (typeof evoluirElencosMundo === 'function') evoluirElencosMundo(E.ano);
   E.pediuAumento = false;
   E.mod = E.proxMod || {}; E.proxMod = null;
   E.fase = 'resultado';

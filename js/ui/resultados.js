@@ -1,8 +1,11 @@
 // ===== TELAS: RESULTADO DA TEMPORADA =====
 function iconeAdversario(l) {
   if (l.sel) {
-    const id = l.perdeuParaId || Object.keys(SELECOES).find(k => lerSelecao(k).nome === l.perdeuPara);
-    return id && SELECOES[id] ? bandeira(id) : '';
+    const conv = typeof selecaoConvidada === 'function' ? selecaoConvidada(l.perdeuParaId || l.perdeuPara) : null;
+    const id = (l.perdeuParaId && SELECOES[l.perdeuParaId] ? l.perdeuParaId : null)
+      || Object.keys(SELECOES).find(k => lerSelecao(k).nome === l.perdeuPara)
+      || conv?.id;
+    return id && (SELECOES[id] || conv) ? bandeira(id) : '';
   }
   return escudoInline(l.perdeuPara);
 }
@@ -191,16 +194,17 @@ function painelResultado(h) {
   const cs = _resColunas(), d = h.ovr - h.ovrAntes;
   const pPais = PAISES[h.pais], ligaObj = pPais.ligas.find(l => l.nome === h.liga);
   const divIdx = ligaObj ? pPais.ligas.indexOf(ligaObj) : 0;
-  const nTimes = h.tabela.length, jogosLiga = h.jogosTabela || (ligaObj ? ligaObj.jogos : 0);
+  const nTimes = (h.tabela || []).length, jogosLiga = h.jogosTabela || (ligaObj ? ligaObj.jogos : 0);
   const nSobe = pPais.sobe && divIdx > 0 ? Math.min(pPais.sobe, Math.floor(nTimes / 3)) : 0;
   const nCai = pPais.sobe && divIdx + 1 < pPais.ligas.length ? Math.min(pPais.sobe, Math.floor(pPais.ligas[divIdx + 1].clubes.length / 3)) : 0;
   const [vA, vB, vC] = divIdx === 0 ? pPais.vagas : [0, 0, 0];
+  const confPais = CONTINENTAIS[pPais.conf] || {};
 
   const zonaClasse = pos => {
     if (pos === 1) return 'z-camp';
-    if (divIdx === 0 && pos <= vA) return 'z-contiA';
-    if (divIdx === 0 && pos <= vA + vB) return 'z-contiB';
-    if (divIdx === 0 && vC && pos <= vA + vB + vC) return 'z-contiC';
+    if (divIdx === 0 && vA > 0 && confPais.A && pos <= vA) return 'z-contiA';
+    if (divIdx === 0 && vB > 0 && confPais.B && pos <= vA + vB) return 'z-contiB';
+    if (divIdx === 0 && vC > 0 && confPais.C && pos <= vA + vB + vC) return 'z-contiC';
     if (nSobe && pos <= nSobe) return 'z-sobe';
     if (nCai && pos > nTimes - nCai) return 'z-cai';
     return '';
@@ -305,7 +309,9 @@ function painelResultado(h) {
         : `Elenco reforçado: sua campanha impulsionou o clube para um novo patamar de força (${h.evolucaoClube.antes} → ${h.evolucaoClube.depois}).`)}</li>` : ''}
     </ul>` : ''}
 
-    <details class="sanfona">
+    ${typeof renderPainelQuadros === 'function' && Array.isArray(h.quadros) && h.quadros.length
+      ? renderPainelQuadros(h.quadros, { escopo: `fim-${h.ano}`, aberto: true, estilo: 'sanfona' })
+      : `<details class="sanfona">
       <summary><span>${esc(_resTr('resultado.tabelaClassif', 'Tabela de Classificação · {liga}', { liga: _resComp(h.liga) }))}</span><small>${esc(_resTr('resultado.posDeTotal', '{pos}º de {total}', { pos: h.pos, total: nTimes }))}</small></summary>
       <div class="classif-wrap">
         <div class="tabela-wrap classif-tabela-wrap">
@@ -319,7 +325,7 @@ function painelResultado(h) {
               </tr>
             </thead>
             <tbody>
-              ${h.tabela.map((l, idx) => {
+              ${(h.tabela || []).map((l, idx) => {
                 const pos = idx + 1;
                 const aprov = jogosLiga ? Math.round((l.p / (jogosLiga * 3)) * 100) + '%' : '';
                 return `<tr class="${zonaClasse(pos)}${l.eu ? ' eu' : ''}">
@@ -333,14 +339,14 @@ function painelResultado(h) {
           </table>
         </div>
         <div class="classif-legenda">
-          <span><i class="lg-camp"></i>${esc(_resTr('resultado.campeao', 'Campeão'))}</span>
-          ${divIdx === 0 && vA && CONTINENTAIS[pPais.conf]?.A ? `<span><i class="lg-sobe"></i>${esc(_resComp(CONTINENTAIS[pPais.conf].A))}</span>` : ''}
-          ${divIdx === 0 && vB && CONTINENTAIS[pPais.conf]?.B ? `<span><i class="lg-contiB"></i>${esc(_resComp(CONTINENTAIS[pPais.conf].B))}</span>` : ''}
-          ${divIdx === 0 && vC && CONTINENTAIS[pPais.conf]?.C ? `<span><i class="lg-contiC"></i>${esc(_resComp(CONTINENTAIS[pPais.conf].C))}</span>` : ''}
+          <span><i class="lg-camp"></i>${esc(_resTr('resultado.campeao', 'Campeão'))}${divIdx === 0 && vA === 1 && confPais.A ? ` · ${esc(_resComp(confPais.A))}` : ''}</span>
+          ${divIdx === 0 && vA > 1 && confPais.A ? `<span><i class="lg-sobe"></i>${esc(_resComp(confPais.A))}</span>` : ''}
+          ${divIdx === 0 && vB > 0 && confPais.B ? `<span><i class="lg-contiB"></i>${esc(_resComp(confPais.B))}</span>` : ''}
+          ${divIdx === 0 && vC > 0 && confPais.C ? `<span><i class="lg-contiC"></i>${esc(_resComp(confPais.C))}</span>` : ''}
           ${nSobe ? `<span><i class="lg-sobe"></i>${esc(_resTr('resultado.acesso', 'Acesso'))}</span>` : ''}
           ${nCai ? `<span><i class="lg-cai"></i>${esc(_resTr('resultado.rebaixamento', 'Rebaixamento'))}</span>` : ''}
         </div>
       </div>
-    </details>
+    </details>`}
   </section>`;
 }

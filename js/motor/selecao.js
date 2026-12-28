@@ -41,7 +41,7 @@ function simularSelecao(nota, t, titulosClubesAno = [], feito = null) {
   const ehAnoCopa = ano % 4 === 2;
   const r = {
     selecaoId: nac.id, selecaoNome: nac.nome, selecaoConf: nac.conf, bandeira: nac.bandeira,
-    torneios: [], jogos: 0, gols: 0, ass: 0, convocado: false,
+    torneios: [], quadros: [], jogos: 0, gols: 0, ass: 0, convocado: false,
     copaMundoAno: ehAnoCopa, copaCampeao: null
   };
   const forma = nota ? (nota - 6.8) * 1.6 : -5;
@@ -66,11 +66,15 @@ function simularSelecao(nota, t, titulosClubesAno = [], feito = null) {
     let n = 1; while (n * 2 <= lista.length + 1) n *= 2;
     const campo = [eu, ...lista.slice(0, n - 1)];
     const mm = mataMata(campo, 5), x = mm.parou[nac.id] || { restavam: 32, rodadas: 0 };
+    if (typeof montarQuadroMata === 'function') {
+      const qSel = montarQuadroMata({ id: 'sel_' + nome, nome, mm, times: campo, meuId: nac.id, bandeira: true });
+      if (qSel) r.quadros.push(qSel);
+    }
     const adv = adversarioMataMata(mm, nac.id, lista.filter(s => s.nome));
     const jogos = grupos + Math.max(0, x.rodadas - 1), n2 = Math.max(1, binomial(jogos, prob));
     const gols = poisson(n2 * pp.g * cal(nivelMed)), ass = poisson(n2 * pp.a * cal(nivelMed));
     const item = { nome, fase: nomeFase(x.restavam), jogos: n2, gols, ass };
-    if (adv) { item.perdeuPara = adv.nome; if (SELECOES[adv.id]) item.perdeuParaId = adv.id; }
+    if (adv) { item.perdeuPara = adv.nome; if (SELECOES[adv.id] || (typeof selecaoConvidada === 'function' && selecaoConvidada(adv.id))) item.perdeuParaId = adv.id; }
     r.torneios.push(item);
     r.jogos += n2; r.gols += gols; r.ass += ass;
     if (x.restavam === 1) titulo(nome, forma, false, nac.nome);
@@ -100,7 +104,8 @@ function simularSelecao(nota, t, titulosClubesAno = [], feito = null) {
     }
     const cont = { CONMEBOL: ['Copa América', 0], UEFA: ['Eurocopa', 0], CAF: ['Copa Africana de Nações', 0], AFC: ['Copa da Ásia', 3], CONCACAF: ['Copa Ouro', 1] }[nac.conf];
     if (cont && vaiA(cont[0]) && ano % (nac.conf === 'CONCACAF' ? 2 : 4) === cont[1]) {
-      const riv = todas.filter(s => s.conf === nac.conf); while (riv.length < 8) riv.push({ id: 'z' + riv.length, f: 66 });
+      const riv = todas.filter(s => s.conf === nac.conf);
+      if (typeof montarSelecoesConvidadas === 'function') for (const x of montarSelecoesConvidadas(nac.conf)) if (riv.length < 8) riv.push(x);
       const x = torneio(cont[0], 'continental', riv, 3, 77, prob, nac.f);
       if (['UEFA', 'CONMEBOL'].includes(nac.conf)) bonus += { 1: 5, 2: 2 }[x.restavam] || 0;
     }

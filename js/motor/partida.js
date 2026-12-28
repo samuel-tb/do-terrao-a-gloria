@@ -10,7 +10,7 @@ const TEMPOS_JOGO = {
 const POS_DEFESA = ['ZAG', 'LD', 'LE', 'VOL'];
 const BONUS_ESCALACAO = { estadual: 0.12, copa: 0.1 };
 
-const golsEsperados = dif => limitar(1.28 * Math.exp(dif * 0.055), 0.15, 5.5);
+const golsEsperados = dif => limitar(1.22 * Math.exp(dif * 0.068), 0.14, 4.1);
 const placarRapido = (fsCasa, fsFora) => [poisson(golsEsperados(fsCasa - fsFora + 1.5)), poisson(golsEsperados(fsFora - fsCasa - 1.5))];
 
 // quanto o time melhora (ou piora) com você em campo
@@ -42,36 +42,70 @@ function sobrenomeDe(pais) {
 }
 
 // espalha os lances pelos 90 minutos, com folga para a animação de cada um
-function minutoLivre(usados, desde) {
+function minutoLivre(usados, desde, ate = 89) {
+  const fim = Math.max(desde + 1, Math.min(89, ate));
   for (const folga of [4, 3, 2, 1]) {
     for (let i = 0; i < 60; i++) {
-      const m = desde + rnd() * (89 - desde);
-      if (m > 44 && m < 48) continue;
+      const m = desde + rnd() * (fim - desde);
+      if (m > 44 && m < 48 && fim > 48) continue;
       if (usados.every(u => Math.abs(u - m) >= folga)) { usados.push(m); return +m.toFixed(1); }
     }
   }
-  const m = 48 + rnd() * 41;
+  const base = fim > 48 ? Math.max(desde, 48) : desde;
+  const m = Math.min(fim, base + rnd() * Math.max(1, fim - base));
   usados.push(m);
   return +m.toFixed(1);
 }
 
+function nomesDaEscalacao(esc, fallbackFn) {
+  if (esc?.titulares?.length) {
+    const tit = esc.titulares.filter(p => !p.ehUsuario && p.pos !== 'GOL').map(p => p.nome);
+    const ent = (esc.subs || []).filter(s => !s.ehUsuario && s.pos !== 'GOL' && s.entra).map(s => s.entra);
+    const lista = [...new Set([...tit, ...ent])];
+    if (lista.length) return lista;
+  }
+  return fallbackFn();
+}
+
+function autorNoMinuto(escTime, m, fallback) {
+  if (escTime?.titulares?.length) {
+    const sairam = new Set(), entraram = [];
+    for (const s of (escTime.subs || [])) {
+      if (s.min <= m) {
+        sairam.add(s.sai);
+        if (!s.ehUsuario && s.pos !== 'GOL' && s.entra) entraram.push(s.entra);
+      }
+    }
+    const emCampo = [
+      ...escTime.titulares.filter(p => !p.ehUsuario && p.pos !== 'GOL' && !sairam.has(p.nome)).map(p => p.nome),
+      ...entraram
+    ];
+    if (emCampo.length) return sorteia(emCampo);
+  }
+  return sorteia(fallback);
+}
+
 function montarLances(r, nomes, nomesAdv) {
   const usados = [], lances = [], desde = Math.max(3, r.entrou || 0);
-  const outro = () => sorteia(nomes), adv = () => sorteia(nomesAdv);
-  for (let i = 0; i < r.gols; i++) lances.push({ m: minutoLivre(usados, desde), t: 'gol', lado: 0, eu: true, autor: E.j.nome });
-  for (let i = 0; i < r.ass; i++) lances.push({ m: minutoLivre(usados, desde), t: 'gol', lado: 0, assEu: true, autor: outro() });
-  for (let i = r.gols + r.ass; i < r.gp; i++) lances.push({ m: minutoLivre(usados, 3), t: 'gol', lado: 0, autor: outro() });
-  for (let i = 0; i < r.gc; i++) lances.push({ m: minutoLivre(usados, 3), t: 'gol', lado: 1, autor: adv() });
+  const ateEu = r.saiu ? Math.max(desde + 1, r.saiu - 1) : 89;
+  const outro = m => autorNoMinuto(r.escalacao, m, nomes);
+  const adv = m => autorNoMinuto(r.escalacao?.adversario, m, nomesAdv);
+  for (let i = 0; i < r.gols; i++) lances.push({ m: minutoLivre(usados, desde, ateEu), t: 'gol', lado: 0, eu: true, autor: E.j.nome });
+  for (let i = 0; i < r.ass; i++) { const m = minutoLivre(usados, desde, ateEu); lances.push({ m, t: 'gol', lado: 0, assEu: true, autor: outro(m) }); }
+  for (let i = r.gols + r.ass; i < r.gp; i++) { const m = minutoLivre(usados, 3); lances.push({ m, t: 'gol', lado: 0, autor: outro(m) }); }
+  for (let i = 0; i < r.gc; i++) { const m = minutoLivre(usados, 3); lances.push({ m, t: 'gol', lado: 1, autor: adv(m) }); }
 
   // chances que não entram: dão vida ao jogo e mostram as suas defesas, se você for goleiro
   const cabem = Math.max(0, 14 - lances.length);
   const minhasDefesas = r.jogou && ehGoleiro() ? Math.min(r.def, 7, cabem) : 0;
-  for (let i = 0; i < minhasDefesas; i++) lances.push({ m: minutoLivre(usados, 3), t: 'defesa', lado: 1, eu: true, autor: adv() });
+  for (let i = 0; i < minhasDefesas; i++) { const m = minutoLivre(usados, 3); lances.push({ m, t: 'defesa', lado: 1, eu: true, autor: adv(m) }); }
   const extras = Math.min(cabem - minhasDefesas, 3 + Math.floor(rnd() * 3));
+  const probMeu = limitar(0.5 + (r.dif || 0) * 0.022, 0.18, 0.86);
   for (let i = 0; i < extras; i++) {
-    const lado = ehGoleiro() && r.jogou ? 0 : (rnd() < 0.55 ? 0 : 1);
+    const lado = ehGoleiro() && r.jogou ? 0 : (rnd() < probMeu ? 0 : 1);
     const eu = lado === 0 && r.jogou && !ehGoleiro() && rnd() < 0.15 + POSICOES[E.j.pos].g;
-    lances.push({ m: minutoLivre(usados, eu ? desde : 3), t: rnd() < 0.5 ? 'defesa' : 'fora', lado, eu, autor: eu ? E.j.nome : lado ? adv() : outro() });
+    const m = minutoLivre(usados, eu ? desde : 3, eu ? ateEu : 89);
+    lances.push({ m, t: rnd() < 0.5 ? 'defesa' : 'fora', lado, eu, autor: eu ? E.j.nome : lado ? adv(m) : outro(m) });
   }
   return lances.sort((a, b) => a.m - b.m);
 }
@@ -82,31 +116,59 @@ function montarLances(r, nomes, nomesAdv) {
 function prepararPartida(ag, jogo, comLances = false) {
   const j = E.j, c = jogo.time || meuClube(), efFin = efeitosFinanceiros(), p = jogo.time ? jogo.prob : chanceDeJogar(c);
   const ausente = ag.fora > 0 ? ag.foraMotivo : null;
-  const nivel = jogo.nivel + (jogo.adv.fs - jogo.nivel) * 0.5;
+  const ehNeutro = !!(jogo.neutro || jogo.rot?.neutro);
+  const mando = ehNeutro ? 0 : jogo.casa ? 1.5 : -1.5;
+  const nivel = jogo.adv.fs - mando;
   const l = jogarCompeticao({ j, c, p, disponivel: ausente ? 0 : 1, efFin }, jogo.nome, 1, nivel, jogo.rot?.fase || '', BONUS_ESCALACAO[jogo.k] || 0);
   const jogou = l.jogos > 0, gol = ehGoleiro();
   const leiDoEx = !jogo.time && typeof ehExClube === 'function' && ehExClube(jogo.adv.nome);
   const rivSt = !jogo.time && typeof statusRivalidade === 'function' ? statusRivalidade(jogo.adv.nome) : null;
-  if (jogou && !gol && leiDoEx && rnd() < 0.22) l.gols++;
-  if (jogou && !gol && j.estilo === 'falta' && rnd() < 0.12) l.gols++;
-  const dif = c.fs + (jogou ? impactoEmCampo(c, j) : 0) + (rivSt?.tipo === 'carrasco' ? 0.6 : rivSt?.tipo === 'fregues' ? -0.5 : 0) - jogo.adv.fs + (jogo.neutro ? 0 : jogo.casa ? 1.5 : -1.5);
+  const dif = c.fs + (jogou ? impactoEmCampo(c, j) : 0) + (rivSt?.tipo === 'carrasco' ? 0.6 : rivSt?.tipo === 'fregues' ? -0.5 : 0) - jogo.adv.fs + mando;
+  const entrou = jogou && !gol && rnd() > p * 1.15 ? 55 + Math.floor(rnd() * 21) : 0;
 
-  const doTime = Math.max(0.15, golsEsperados(dif) - (jogou ? POSICOES[j.pos].g : 0));
-  const outros = Math.max(l.ass, poisson(doTime));
-  const gp = l.gols + outros;
-  const gc = jogou && gol ? l.sofridos : poisson(golsEsperados(-dif));
-  if (jogou && POS_DEFESA.includes(j.pos)) l.sg = gc === 0 ? 1 : 0;
+  const bonusEstilo = jogou && !gol ? (leiDoEx ? 0.14 : 0) + (j.estilo === 'falta' ? 0.08 : 0) : 0;
+  const gp = poisson(limitar(golsEsperados(dif) + bonusEstilo, 0.14, 4.3));
+  if (jogou && !gol) {
+    const pp = POSICOES[j.pos], super99 = ehSuper99(j), fatorMin = entrou ? (90 - entrou) / 90 : 1;
+    const cal = Math.exp(limitar(j.ovr - c.fs, -16, super99 ? 22 : 14) / 22) * Math.exp(j.forma * 0.18 + (E.mod.rende || 0) + efFin.rende);
+    const ehMata = /Final|Semi|Quartas|Oitavas|Campeão|Vice/.test(String(jogo.rot?.fase || ''));
+    const foco = j.foco === 'decisao' ? 1.12 : 1;
+    const estG = (j.estilo === 'falta' ? 1.14 : 1) * (j.estilo === 'decisivo' ? (ehMata ? 1.16 : 0.96) : 1) * (leiDoEx ? 1.2 : 1);
+    const estA = j.estilo === 'decisivo' ? (ehMata ? 1.14 : 0.97) : 1;
+    const shareG = limitar((pp.g / 1.22) * fatorMin * cal * foco * estG * (super99 ? 1.45 : 1), 0.01, super99 ? 0.82 : 0.68);
+    const shareA = limitar((pp.a / Math.max(0.45, 1.22 * (1 - shareG))) * fatorMin * cal * foco * estA * (super99 ? 1.35 : 1), 0.01, super99 ? 0.68 : 0.58);
+    l.gols = binomial(gp, shareG);
+    l.ass = binomial(gp - l.gols, shareA);
+  } else {
+    l.gols = 0; l.ass = 0;
+  }
+
+  const fatorGol = jogou && gol
+    ? Math.exp(limitar((c.fs - j.ovr) / 26, -0.45, 0.45)) / (j.foco === 'decisao' ? 1.1 : 1) / (ehSuper99(j) ? 1.6 : 1)
+    : 1;
+  const gc = poisson(limitar(golsEsperados(-dif) * fatorGol, 0.12, 4.1));
+  if (jogou && gol) {
+    l.sofridos = gc;
+    l.sg = gc === 0 ? 1 : 0;
+    l.def = poisson(limitar(2.0 + golsEsperados(-dif) * 1.35 * Math.exp(limitar((j.ovr - nivel) / 55, -0.3, 0.35)) * (ehSuper99(j) ? 1.35 : 1), 0.5, 9));
+  } else if (jogou && POS_DEFESA.includes(j.pos)) {
+    l.sg = gc === 0 ? 1 : 0;
+  }
 
   const r = {
-    k: jogo.k, nome: jogo.nome, rot: jogo.rot, adv: { id: jogo.adv.id, nome: jogo.adv.nome }, casa: jogo.casa, mes: jogo.mes,
-    gp, gc, jogou, ausente, entrou: 0, nota: 0, pen: null, leiDoEx, rivalidade: rivSt?.tipo || null,
+    k: jogo.k, comp: jogo.comp || jogo.k, nome: jogo.nome, rot: jogo.rot, adv: { id: jogo.adv.id, nome: jogo.adv.nome }, casa: jogo.casa, mes: jogo.mes,
+    neutro: ehNeutro, unico: !!(jogo.rot?.unico), taca: jogo.rot?.taca || null, ida: jogo.rot?.ida || null,
+    gp, gc, dif: +dif.toFixed(1), jogou, ausente, entrou, nota: 0, pen: null, leiDoEx, rivalidade: rivSt?.tipo || null,
     gols: l.gols, ass: l.ass, des: l.des, def: l.def, sg: l.sg, sofridos: l.sofridos
   };
-  if (jogo.time) { r.time = { id: c.id, nome: c.nome }; r.neutro = !!jogo.neutro; }
-  if (jogou) {
-    if (!gol && rnd() > p * 1.15) r.entrou = 55 + Math.floor(rnd() * 21);
-    r.nota = notaDaPartida(l, nivel, gp, gc, efFin);
+  if (ausente === 'lesao') {
+    const avisoLes = ag.lesaoAtual || (ag.avisos ? [...ag.avisos].reverse().find(a => a.tipo === 'lesao') : null);
+    r.foraRestante = Math.max(0, ag.fora - 1);
+    r.lesaoTxt = ag.lesaoAtual?.texto || ag.lesao || null;
+    r.lesaoJogosTotal = avisoLes?.jogos ?? null;
   }
+  if (jogo.time) r.time = { id: c.id, nome: c.nome };
+  if (jogou) r.nota = notaDaPartida(l, nivel, gp, gc, efFin);
   // mata-mata empatado no agregado vai para os pênaltis
   if (jogo.decide) {
     const saldo = (jogo.saldo || 0) + gp - gc;
@@ -116,10 +178,12 @@ function prepararPartida(ag, jogo, comLances = false) {
     }
     r.passou = saldo > 0 || (saldo === 0 && r.pen[0] > r.pen[1]);
   }
+  if (typeof anexarEscalacaoPartida === 'function') anexarEscalacaoPartida(ag, jogo, r);
   if (comLances) {
-    const paisAdv = E.clubes[jogo.adv.id]?.pais || (SELECOES[jogo.adv.id] ? jogo.adv.id : 'ESP');
-    const colegas = jogo.time ? Array.from({ length: 9 }, () => sobrenomeDe(c.id)) : ag.nomes;
-    r.lances = montarLances(r, colegas, Array.from({ length: 6 }, () => sobrenomeDe(paisAdv)));
+    const paisAdv = E.clubes[jogo.adv.id]?.pais || (typeof clubeExtra === 'function' && clubeExtra(jogo.adv.id)?.pais) || (SELECOES[jogo.adv.id] ? jogo.adv.id : 'ESP');
+    const colegas = nomesDaEscalacao(r.escalacao, () => (jogo.time ? Array.from({ length: 9 }, () => sobrenomeDe(c.id)) : ag.nomes));
+    const nomesAdv = nomesDaEscalacao(r.escalacao?.adversario, () => Array.from({ length: 6 }, () => sobrenomeDe(paisAdv)));
+    r.lances = montarLances(r, colegas, nomesAdv);
   }
   return r;
 }

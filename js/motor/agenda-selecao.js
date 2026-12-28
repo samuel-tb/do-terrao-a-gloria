@@ -6,10 +6,43 @@ const NOME_AMISTOSO = 'Amistoso internacional';
 const AMISTOSOS_SEMESTRE = 4;
 // seleções que só completam torneios continentais pequenos (id = 'z-' + código ISO do país)
 const SELECOES_CONVIDADAS = {
-  CONCACAF: ['CR|Costa Rica', 'PA|Panamá', 'HN|Honduras', 'JM|Jamaica', 'HT|Haiti'],
-  CAF: ['DZ|Argélia', 'ML|Mali', 'GH|Gana'],
-  AFC: ['IR|Irã', 'QA|Catar', 'IQ|Iraque', 'UZ|Uzbequistão', 'JO|Jordânia']
+  CONCACAF: [
+    'CR|Costa Rica|#ce1126|#002b7f|h:#002b7f,#ffffff,#ce1126,#ce1126,#ffffff,#002b7f|MEX',
+    'PA|Panamá|#d21034|#005293|h:#ffffff,#d21034,#005293|MEX',
+    'HN|Honduras|#00bce4|#ffffff|h:#00bce4,#ffffff,#00bce4|MEX',
+    'JM|Jamaica|#fed100|#009b3a|h:#009b3a,#fed100,#111111|ING',
+    'HT|Haiti|#00209f|#d21034|h:#00209f,#d21034|FRA'
+  ],
+  CAF: [
+    'DZ|Argélia|#006233|#ffffff|v:#006233,#ffffff+estrela|MAR',
+    'ML|Mali|#14b53a|#fcd116|v:#14b53a,#fcd116,#ce1126|SEN',
+    'GH|Gana|#fcd116|#ce1126|h:#ce1126,#fcd116,#006b3f|NGA'
+  ],
+  AFC: [
+    'IR|Irã|#ffffff|#da0000|h:#239f40,#ffffff,#da0000|ARA',
+    'QA|Catar|#8d1b3d|#ffffff|v:#ffffff,#8d1b3d,#8d1b3d|ARA',
+    'IQ|Iraque|#007a3d|#ffffff|h:#ce1126,#ffffff,#111111|ARA',
+    'UZ|Uzbequistão|#0099b5|#ffffff|h:#0099b5,#ffffff,#1eb53a|ARA',
+    'JO|Jordânia|#ce1126|#ffffff|h:#111111,#ffffff,#007a3d|ARA'
+  ]
 };
+const SELECOES_CONVIDADAS_MAP = (() => {
+  const map = {};
+  for (const [conf, lista] of Object.entries(SELECOES_CONVIDADAS)) {
+    for (const txt of lista) {
+      const [iso, nome, c1, c2, flag, pais = 'ESP'] = txt.split('|');
+      const obj = { id: 'z-' + iso, nome, f: 66, c1, c2, flag, conf, pais, convidadaSel: true };
+      map[obj.id] = obj;
+      map[nome] = obj;
+    }
+  }
+  return map;
+})();
+const selecaoConvidada = idOuNome => SELECOES_CONVIDADAS_MAP[idOuNome] || null;
+const montarSelecoesConvidadas = conf => (SELECOES_CONVIDADAS[conf] || []).map(txt => {
+  const [iso, nome] = txt.split('|');
+  return { ...SELECOES_CONVIDADAS_MAP['z-' + iso], id: 'z-' + iso, nome, f: 66 };
+});
 const TORNEIO_CONTINENTAL = { CONMEBOL: ['Copa América', 0, 4], UEFA: ['Eurocopa', 0, 4], CAF: ['Copa Africana de Nações', 0, 4], AFC: ['Copa da Ásia', 3, 4], CONCACAF: ['Copa Ouro', 1, 2] };
 
 // a forma recente decide a convocação: o 1º semestre ou, na falta dele, a última temporada
@@ -42,7 +75,7 @@ function torneiosDaTemporada(nac, nivel, chamado, prob) {
   const [nome, resto, cada] = TORNEIO_CONTINENTAL[nac.conf] || [];
   if (nome && ano % cada === resto) {
     const rivais = todas.filter(s => s.conf === nac.conf);
-    for (const x of SELECOES_CONVIDADAS[nac.conf] || []) if (rivais.length < 8) { const [iso, n] = x.split('|'); rivais.push({ id: 'z-' + iso, nome: n, f: 66 }); }
+    for (const x of montarSelecoesConvidadas(nac.conf)) if (rivais.length < 8) rivais.push(x);
     lista.push(criarTorneioSelecao(nome, nac, rivais, nac.f, prob, 77));
   }
   return lista;
@@ -94,14 +127,19 @@ function partidaSelecao(ag, s) {
   }
   const T = sel.tors[s.tor], g = T.g;
   if (T.item || T.cortado) return null;
-  if (g.dia === 0 && ag.fora > 0) { T.cortado = true; return null; }
+  if (g.dia === 0 && ag.fora > 0) {
+    T.cortado = true;
+    T.motivoCorte = ag.foraMotivo || 'lesao';
+    if (typeof registrarDesfecho === 'function') registrarDesfecho(ag, { k: 'sel', nome: T.nome, status: 'cortado', fase: null, para: null, mes: s.mes });
+    return null;
+  }
   const jogo = { ...base, nome: T.nome, tor: s.tor, prob: T.prob, nivel: T.nivel, neutro: true, casa: true, time: euCom(T.forca, forcaNoGrupo(g, nac.id)) };
   if (g.dia < 3) {
     const adv = g.times.find(x => x.id === g.ids[g.dia + 1]);
     return { ...jogo, adv: { ...adv }, rot: { fase: 'Fase de grupos', jogo: g.dia + 1 } };
   }
   const id = rivalNaChave(g.chave, nac.id), [nome, fs] = g.chave.t[id];
-  return { ...jogo, adv: { id, nome, fs }, decide: true, saldo: 0, rot: { fase: nomeRodadaMata(g.chave.vivos.length), perna: null } };
+  return { ...jogo, adv: { id, nome, fs }, decide: true, saldo: 0, rot: { fase: nomeRodadaMata(g.chave.vivos.length), perna: null, decisiva: true } };
 }
 
 function aplicarPartidaSelecao(ag, jogo, r) {
@@ -112,26 +150,32 @@ function aplicarPartidaSelecao(ag, jogo, r) {
   if (g.dia < 3) {
     rodarGrupo(g, r);
     if (g.dia === 3) fecharGrupo(g, id);
-  } else avancarChave(g.chave, id, r.passou);
-  if (g.chave && !vivoNaChave(g.chave, id)) encerrarTorneioSelecao(T);
+  } else avancarChave(g.chave, id, r.passou, 5.5, { gp: r.gp, gc: r.gc });
+  if (g.chave && !vivoNaChave(g.chave, id)) encerrarTorneioSelecao(T, ag, r, jogo.mes);
 }
 
-function encerrarTorneioSelecao(T) {
+function encerrarTorneioSelecao(T, ag = null, r = null, mes = null) {
   const g = T.g, id = g.ids[0], res = resultadoChave(g.chave), x = res.parou[id];
   const adv = adversarioMataMata(res, id, g.times);
   T.item = { nome: T.nome, fase: g.passou ? nomeFase(x.restavam) : 'Fase de grupos', ...T.st };
-  if (adv) { T.item.perdeuPara = adv.nome; if (SELECOES[adv.id]) T.item.perdeuParaId = adv.id; }
+  if (adv) { T.item.perdeuPara = adv.nome; if (SELECOES[adv.id] || selecaoConvidada(adv.id)) T.item.perdeuParaId = adv.id; }
   T.fim = { restavam: x.restavam, rodadas: x.rodadas, campeao: res.campeao };
+  if (ag && typeof registrarDesfecho === 'function') {
+    const status = !g.passou ? 'eliminado' : x.restavam === 1 ? 'campeao' : x.restavam === 2 ? 'vice' : 'eliminado';
+    registrarDesfecho(ag, { k: 'sel', nome: T.nome, status, fase: T.item.fase, para: status === 'campeao' ? null : (T.item.perdeuPara || null), mes }, r);
+  }
+  if (typeof montarQuadroTorneioSelecao === 'function') T.quadro = montarQuadroTorneioSelecao(T, id, true);
   delete T.g;
 }
 
 // fecha o semestre: torneio que nem começou some, torneio pela metade termina sem você
 function concluirSelecao(ag) {
+  const mes = ag.hist[ag.hist.length - 1]?.mes ?? null;
   for (const T of ag.sel.tors) {
     if (T.item || T.cortado || !T.g.dia) continue;
     while (T.g.dia < 3) rodarGrupo(T.g);
     if (!T.g.chave) fecharGrupo(T.g, T.g.ids[0]);
-    encerrarTorneioSelecao(T);
+    encerrarTorneioSelecao(T, ag, null, mes);
   }
   ag.sel.tors = ag.sel.tors.filter(T => T.item);
   if (ag.metade === 2) ag.sel.completo = true;
@@ -141,6 +185,7 @@ function concluirSelecao(ag) {
 // soma ao resumo r um torneio já disputado e devolve o mesmo formato que torneio() de simularSelecao()
 function somarTorneioJogado(r, T, forma, selNome) {
   r.torneios.push(T.item);
+  if (T.quadro) { if (!r.quadros) r.quadros = []; r.quadros.push(T.quadro); }
   for (const k of ['jogos', 'gols', 'ass']) r[k] += T.item[k];
   if (T.fim?.restavam === 1) titulo(T.nome, forma, false, selNome);
   return { ...T.fim, gols: T.item.gols, jogos: T.item.jogos };
