@@ -19,6 +19,10 @@ tbody tr:hover td { background: color-mix(in srgb, var(--pes-ciano) 10%, var(--c
 th:nth-child(-n+2), td:nth-child(-n+2), td[colspan="3"], td[colspan="2"] { text-align: left; }
 tfoot td { background: var(--grad-painel-2); font-weight: 700; border-top: 2px solid var(--borda-metal); border-bottom: 0; }
 
+.hist-ano-cel b { display: block; line-height: 1.15; }
+.hist-ano-cel small { display: block; margin-top: .14rem; color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.hist-clube-cel > small { display: block; margin-top: .22rem; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+
 .tabela-balanco td:last-child, .tabela-balanco th:last-child { font-family: var(--mono); font-weight: 600; text-align: right; }
 
 .comp-cel { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; }

@@ -5,7 +5,8 @@
 const TEMPOS_JOGO = {
   instante: { segundos: 0 },   // sem ver os jogadores
   padrao: { segundos: 300 },   // 2min30 por tempo
-  rapido: { segundos: 180 }    // 1min30 por tempo
+  rapido: { segundos: 180 },   // 1min30 por tempo
+  jogar: { segundos: 240, jogavel: true } // 2 min por tempo · modo jogável (chave i18n: vel.tempo.jogar)
 };
 const POS_DEFESA = ['ZAG', 'LD', 'LE', 'VOL'];
 const BONUS_ESCALACAO = { estadual: 0.12, copa: 0.1 };
@@ -90,10 +91,27 @@ function montarLances(r, nomes, nomesAdv) {
   const ateEu = r.saiu ? Math.max(desde + 1, r.saiu - 1) : 89;
   const outro = m => autorNoMinuto(r.escalacao, m, nomes);
   const adv = m => autorNoMinuto(r.escalacao?.adversario, m, nomesAdv);
-  for (let i = 0; i < r.gols; i++) lances.push({ m: minutoLivre(usados, desde, ateEu), t: 'gol', lado: 0, eu: true, autor: E.j.nome });
-  for (let i = 0; i < r.ass; i++) { const m = minutoLivre(usados, desde, ateEu); lances.push({ m, t: 'gol', lado: 0, assEu: true, autor: outro(m) }); }
-  for (let i = r.gols + r.ass; i < r.gp; i++) { const m = minutoLivre(usados, 3); lances.push({ m, t: 'gol', lado: 0, autor: outro(m) }); }
-  for (let i = 0; i < r.gc; i++) { const m = minutoLivre(usados, 3); lances.push({ m, t: 'gol', lado: 1, autor: adv(m) }); }
+  const pickAssist = (fn, m, exceto) => {
+    if (rnd() >= 0.72) return '';
+    for (let k = 0; k < 5; k++) { const c = fn(m); if (c && c !== exceto) return c; }
+    return '';
+  };
+  for (let i = 0; i < r.gols; i++) {
+    const m = minutoLivre(usados, desde, ateEu), assist = pickAssist(outro, m, E.j.nome);
+    lances.push({ m, t: 'gol', lado: 0, eu: true, autor: E.j.nome, ...(assist ? { assist } : {}) });
+  }
+  for (let i = 0; i < r.ass; i++) {
+    const m = minutoLivre(usados, desde, ateEu);
+    lances.push({ m, t: 'gol', lado: 0, assEu: true, autor: outro(m), assist: E.j.nome });
+  }
+  for (let i = r.gols + r.ass; i < r.gp; i++) {
+    const m = minutoLivre(usados, 3), autor = outro(m), assist = pickAssist(outro, m, autor);
+    lances.push({ m, t: 'gol', lado: 0, autor, ...(assist ? { assist } : {}) });
+  }
+  for (let i = 0; i < r.gc; i++) {
+    const m = minutoLivre(usados, 3), autor = adv(m), assist = pickAssist(adv, m, autor);
+    lances.push({ m, t: 'gol', lado: 1, autor, ...(assist ? { assist } : {}) });
+  }
 
   // chances que não entram: defesas, impedimentos (com possível gol anulado) e chutes para fora
   const probMeu = limitar(0.5 + (r.dif || 0) * 0.022, 0.18, 0.86);

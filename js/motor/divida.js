@@ -57,16 +57,13 @@ function pegarComAgiota(valor) {
   if (fin.agiota || !(v > 0)) return false;
   fin.agiota = { ...contatoAgiota(), valor: v, deve: v, juros: 0, pago: 0, fase: 1, desde: semestreReferenciaAgiota(), sorteio: null };
   E.j.fortuna = Math.round((E.j.fortuna || 0) + v);
+  if (typeof limparDecisoesInvalidas === 'function') limparDecisoesInvalidas();
   return true;
 }
 function encerrarAgiota() {
   const fin = garantirFinancas();
   fin.agiota = null; fin.contatoAgiota = null;
-  if (Array.isArray(E?.decisoes) && E.decisoes.length) {
-    const cobrancas = new Set(['agiota-cobranca', 'agiota-ameaca', 'agiota-ultimato']);
-    E.decisoes = E.decisoes.filter(id => !cobrancas.has(id));
-    if (E.fase === 'decisao' && !E.resposta && !E.decisoes.length) E.fase = 'temporada';
-  }
+  if (typeof limparDecisoesInvalidas === 'function') limparDecisoesInvalidas();
 }
 function pagarAgiota(valor) {
   const ag = agiotaAtivo(), pedido = Math.round(Number(valor) || 0);

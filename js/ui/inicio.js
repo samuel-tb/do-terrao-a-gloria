@@ -52,6 +52,9 @@ function _iniPais(cod, nomeFallback) {
 function _iniPos(pos) {
   return typeof tPosicao === 'function' ? tPosicao(pos) : (POSICOES[pos]?.nome || pos);
 }
+function _iniPosSigla(pos) {
+  return typeof tPos === 'function' ? tPos(pos) : pos;
+}
 function _iniComp(nome) {
   if (!nome) return '';
   return typeof tCompeticao === 'function' ? tCompeticao(nome) : nome;
@@ -113,7 +116,7 @@ function cardPrevia() {
   const paisNome = _iniPais(c.pais, pais.nome);
   return `<div class="ficha-card">
     <div class="ficha-topo">
-      <div class="ficha-meta"><span class="badge-pos">${c.pos}</span><span class="ficha-idade">${esc(_iniPl(c.idade, 'comum.ano', 'comum.anos', 'ano', 'anos'))}</span></div>
+      <div class="ficha-meta"><span class="badge-pos">${esc(_iniPosSigla(c.pos))}</span><span class="ficha-idade">${esc(_iniPl(c.idade, 'comum.ano', 'comum.anos', 'ano', 'anos'))}</span></div>
       <div class="ficha-nac">${bandeira(sel.id)}<span>${esc(selNome)}</span></div>
     </div>
     <div class="ficha-camisa">${camisaSelecao()}</div>
@@ -184,7 +187,7 @@ function telaCriar() {
               <div class="area-topo"></div>
               <div class="area-base"></div>
               <div class="circulo-centro"></div>
-              ${Object.entries(POSICOES).map(([k, p]) => `<button type="button" class="pos ${k === c.pos ? 'on' : ''}" data-a="pos" data-v="${k}" style="left:${p.x}%;top:${p.y}%" aria-pressed="${k === c.pos}" aria-label="${esc(_iniPos(k))}">${k}</button>`).join('')}
+              ${Object.entries(POSICOES).map(([k, p]) => `<button type="button" class="pos ${k === c.pos ? 'on' : ''}" data-a="pos" data-v="${k}" style="left:${p.x}%;top:${p.y}%" aria-pressed="${k === c.pos}" aria-label="${esc(_iniPos(k))}">${esc(_iniPosSigla(k))}</button>`).join('')}
             </div>
           </div>
         </section>
@@ -257,7 +260,7 @@ function telaSorteio() {
   <div class="palco-sorteio">
     <header class="cab-sorteio">
       <div class="cab-sorteio-inner">
-        <div class="ovr-escudo ${ovrTier(ovr())} ${typeof ovrClassePes === 'function' ? ovrClassePes(ovr()) : ''}" data-ovr-faixa="${typeof ovrFaixaPes === 'function' ? ovrFaixaPes(ovr()) : ''}"><strong>${ovr()}</strong><span>${j.pos}</span></div>
+        <div class="ovr-escudo ${ovrTier(ovr())} ${typeof ovrClassePes === 'function' ? ovrClassePes(ovr()) : ''}" data-ovr-faixa="${typeof ovrFaixaPes === 'function' ? ovrFaixaPes(ovr()) : ''}"><strong>${ovr()}</strong><span>${esc(_iniPosSigla(j.pos))}</span></div>
         <div>
           <span class="etiqueta-liga">${esc(_iniTr('sorteio.primeiraJanela', 'Primeira Janela · {pais}', { pais: paisNome }))}</span>
           <h1>${esc(_iniTr('sorteio.titulo', 'Três clubes querem você'))}</h1>

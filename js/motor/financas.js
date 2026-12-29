@@ -297,6 +297,7 @@ function venderItem(id) {
   if (atual <= 1) delete fin.itens[id];
   else fin.itens[id] = atual - 1;
   E.j.fortuna = Math.round(E.j.fortuna + recebido);
+  if (typeof dividaBanco === 'function' && dividaBanco() <= 0 && typeof limparDecisoesInvalidas === 'function') limparDecisoesInvalidas();
   return { ok: true, item, qtdRestante: fin.itens[id] || 0, recebido, dispensado: !!item.dispensavel, saldo: Math.round(E.j.fortuna) };
 }
 

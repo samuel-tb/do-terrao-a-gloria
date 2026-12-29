@@ -88,6 +88,7 @@ function simularCarreiraInteira() {
         }
         sortearDecisoes();
       } else if (E.fase === 'decisao') {
+        if (typeof limparDecisoesInvalidas === 'function') limparDecisoesInvalidas();
         if (E.decisoes.length && !E.resposta) decidir(decisaoAutomatica());
         else { E.resposta = null; if (!E.decisoes.length) simularTemporada(); }
       } else if (E.fase === 'agenda') jogarRestoAgenda();

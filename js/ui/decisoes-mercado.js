@@ -169,8 +169,22 @@ function telaDecisao() {
     </section>`;
   }
 
+  if (!r && typeof limparDecisoesInvalidas === 'function') {
+    limparDecisoesInvalidas();
+    if (!E.decisoes.length) {
+      avancarAposDecisoes();
+      if (typeof salvar === 'function') salvar();
+      if (E.fase !== 'decisao' && typeof abaTemporada === 'function') return abaTemporada();
+      return `<section class="painel-jogo"><div class="acoes"><button class="btn-primario btn-xl" data-a="seguir">${esc(_tempTr('decisao.btnProxima', 'Próxima situação'))}</button></div></section>`;
+    }
+  }
+
   const eOrig = decisaoAtual();
-  const e = typeof tEvento === 'function' ? tEvento(eOrig) : eOrig;
+  const e = eOrig && typeof tEvento === 'function' ? tEvento(eOrig) : eOrig;
+  if (!e || !Array.isArray(e.op) || !e.op.length) {
+    if (E.decisoes.length) E.decisoes.shift();
+    return `<section class="painel-jogo"><div class="acoes"><button class="btn-primario btn-xl" data-a="seguir">${esc(_tempTr('decisao.btnProxima', 'Próxima situação'))}</button></div></section>`;
+  }
   const cat = eOrig.cat || 'Carreira';
   const catRotulo = e.catTrad || (typeof tCatEvento === 'function' ? tCatEvento(cat) : (cat === 'Esquema' ? 'Bastidores' : cat));
   return `<section class="painel-jogo decisao-card">
@@ -198,6 +212,7 @@ function telaDecisao() {
 ACOES.decidir = v => { decidir(+v); salvar(); desenhar(); };
 ACOES.seguir = () => {
   E.resposta = null;
+  if (typeof limparDecisoesInvalidas === 'function') limparDecisoesInvalidas();
   if (!E.decisoes.length) { avancarAposDecisoes(); aba = 'temporada'; }
   salvar(); desenhar();
 };
@@ -243,7 +258,7 @@ function telaMercado() {
     ${typeof blocoExClubesMercado === 'function' ? blocoExClubesMercado() : ''}
 
     <div class="acoes barra-mercado">
-      ${m.livre || (m.forcada && (n || m.emprestimos.length))
+      ${m.livre || m.renovacao || (m.forcada && (n || m.emprestimos.length))
         ? (n || m.renovacao || m.emprestimos.length ? '' : `<button class="btn-primario btn-xl" data-a="mercado">${esc(_tempTr('mercado.aguardarLigacao', 'Aguardar nova ligação'))}</button>`)
         : `<button class="btn-primario btn-xl" data-a="ficar">${esc(_tempTr('mercado.permanecerClube', 'Permanecer em {clube}', { clube: c.nome }))}</button><button class="btn-sec" data-a="aumento" ${E.pediuAumento ? 'disabled' : ''}>${esc(E.pediuAumento ? _tempTr('mercado.aumentoDiscutido', 'Aumento já discutido') : _tempTr('mercado.pedirAumento', 'Pedir aumento salarial'))}</button>`}
       <button class="btn-link" data-a="aposentar">${esc(_tempTr('hub.btnAposentar', 'Pendurar as chuteiras'))}</button>

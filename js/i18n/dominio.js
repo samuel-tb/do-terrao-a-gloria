@@ -65,6 +65,21 @@ const POS_POR_NOME_PT = Object.fromEntries(
   Object.entries(POSICOES_TRAD).map(([cod, m]) => [m['pt-BR'].toLowerCase(), cod])
 );
 
+// Siglas curtas de posição no padrão oficial FIFA / EA FC para os 11 idiomas
+const POSICOES_SIGLAS_TRAD = {
+  GOL: { 'pt-BR': 'GOL', 'pt-PT': 'GR',  es: 'POR', en: 'GK',  it: 'POR', de: 'TW',  fr: 'G',   nl: 'DM',  tr: 'KL',  ja: 'GK',  ar: 'ح م' },
+  LE:  { 'pt-BR': 'LE',  'pt-PT': 'DE',  es: 'LI',  en: 'LB',  it: 'TS',  de: 'LV',  fr: 'DG',  nl: 'LA',  tr: 'SLB', ja: 'LB',  ar: 'ظ أ' },
+  ZAG: { 'pt-BR': 'ZAG', 'pt-PT': 'DC',  es: 'DFC', en: 'CB',  it: 'DC',  de: 'IV',  fr: 'DC',  nl: 'CV',  tr: 'STP', ja: 'CB',  ar: 'ق د' },
+  LD:  { 'pt-BR': 'LD',  'pt-PT': 'DD',  es: 'LD',  en: 'RB',  it: 'TD',  de: 'RV',  fr: 'DD',  nl: 'RA',  tr: 'SĞB', ja: 'RB',  ar: 'ظ ي' },
+  VOL: { 'pt-BR': 'VOL', 'pt-PT': 'MDC', es: 'MCD', en: 'CDM', it: 'CDC', de: 'ZDM', fr: 'MDC', nl: 'CVM', tr: 'MDO', ja: 'CDM', ar: 'و د' },
+  MC:  { 'pt-BR': 'MC',  'pt-PT': 'MC',  es: 'MC',  en: 'CM',  it: 'CC',  de: 'ZM',  fr: 'MC',  nl: 'CM',  tr: 'MO',  ja: 'CM',  ar: 'و م' },
+  MEI: { 'pt-BR': 'MEI', 'pt-PT': 'MOC', es: 'MCO', en: 'CAM', it: 'COC', de: 'ZOM', fr: 'MOC', nl: 'CAM', tr: 'MOO', ja: 'CAM', ar: 'و ه' },
+  PE:  { 'pt-BR': 'PE',  'pt-PT': 'EE',  es: 'EI',  en: 'LW',  it: 'AS',  de: 'LF',  fr: 'AG',  nl: 'LB',  tr: 'SLK', ja: 'LW',  ar: 'ج أ' },
+  PD:  { 'pt-BR': 'PD',  'pt-PT': 'ED',  es: 'ED',  en: 'RW',  it: 'AD',  de: 'RF',  fr: 'AD',  nl: 'RB',  tr: 'SĞK', ja: 'RW',  ar: 'ج ي' },
+  CA:  { 'pt-BR': 'CA',  'pt-PT': 'PL',  es: 'DC',  en: 'ST',  it: 'ATT', de: 'ST',  fr: 'BU',  nl: 'SP',  tr: 'SNT', ja: 'ST',  ar: 'م ص' },
+  ATA: { 'pt-BR': 'ATA', 'pt-PT': 'PL',  es: 'DC',  en: 'ST',  it: 'ATT', de: 'ST',  fr: 'BU',  nl: 'SP',  tr: 'SNT', ja: 'ST',  ar: 'م ص' }
+};
+
 const REP_TRAD = {
   vest: { 'pt-BR': 'Vestiário', 'pt-PT': 'Balneário', es: 'Vestuario', en: 'Dressing room', it: 'Spogliatoio', de: 'Kabine', fr: 'Vestiaire', nl: 'Kleedkamer', tr: 'Soyunma Odası', ja: 'ロッカー', ar: 'غرفة الملابس' },
   tec: { 'pt-BR': 'Treinador', 'pt-PT': 'Treinador', es: 'Entrenador', en: 'Manager', it: 'Allenatore', de: 'Trainer', fr: 'Entraîneur', nl: 'Trainer', tr: 'Teknik Direktör', ja: '監督', ar: 'المدرب' },

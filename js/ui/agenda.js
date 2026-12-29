@@ -154,7 +154,7 @@ function participacao(r) {
   if (r.gols) partes.push(`${r.gols} ${_tempTr(r.gols === 1 ? 'comum.gol' : 'comum.gols', r.gols === 1 ? 'gol' : 'gols')}`);
   if (r.ass) partes.push(`${r.ass} ${_tempTr(r.ass === 1 ? 'comum.assistencia' : 'comum.assistencias', r.ass === 1 ? 'assistência' : 'assistências')}`);
   if (ehGoleiro() && r.sg) partes.push(_tempTr('comum.semSofrerGol', 'sem sofrer gol'));
-  if (r.entrou) partes.push(_vel('entrou', { min: r.entrou }));
+  if (typeof r.entrou === 'number' && r.entrou > 0) partes.push(_vel('entrou', { min: r.entrou }));
   if (r.saiu) partes.push(_tempTr('esc.saiu', "Saiu {min}'", { min: r.saiu }));
   return partes.join(' · ') || _vel('jogou');
 }
@@ -346,9 +346,16 @@ function controlesAgenda(vel, jogo) {
   const trocar = `<details class="trocar-vel"><summary>${esc(_vel('trocar'))}</summary>${seletorVelocidade()}</details>`;
   if (vel === 'boomer') {
     const tempo = tempoJogoAtual();
-    return `<div class="tempos" role="group" aria-label="${esc(_vel('tempo'))}">${Object.keys(TEMPOS_JOGO).map(k => `
-      <button type="button" class="${k === tempo ? 'on' : ''}" data-a="tempoJogo" data-v="${k}" aria-pressed="${k === tempo}"><b>${esc(_vel('tempo.' + k))}</b><small>${esc(_vel('tempo.' + k + 'Desc'))}</small></button>`).join('')}</div>
-      <div class="acoes">${bt('jogo', _vel(tempo === 'instante' ? 'btnSimularJogo' : 'btnAssistir'), P)}${btnEsc}${bt('mes', mes)}${bt('resto', _vel('btnSemestre'))}</div>${trocar}`;
+    const rotTempo = k => _tempTr('vel.tempo.' + k, k === 'jogar' ? 'Jogar' : k);
+    const descTempo = k => _tempTr('vel.tempo.' + k + 'Desc', k === 'jogar' ? '4 min · 2 min/tempo' : '');
+    const btnJogoTxt = tempo === 'jogar'
+      ? _tempTr('vel.btnJogarPartida', 'Jogar partida')
+      : _vel(tempo === 'instante' ? 'btnSimularJogo' : 'btnAssistir');
+    return `<div class="tempos" role="group" aria-label="${esc(_vel('tempo'))}">${Object.keys(TEMPOS_JOGO).map(k => {
+      const desc = descTempo(k);
+      return `<button type="button" class="${k === tempo ? 'on' : ''}" data-a="tempoJogo" data-v="${k}" aria-pressed="${k === tempo}"><b>${esc(rotTempo(k))}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</button>`;
+    }).join('')}</div>
+      <div class="acoes">${bt('jogo', btnJogoTxt, P)}${btnEsc}${bt('mes', mes)}${bt('resto', _vel('btnSemestre'))}</div>${trocar}`;
   }
   const texto = { x: mes, y: _vel('btnSemestre'), z: _vel('btnRestoTemporada'), tiktok: _vel('btnCarreira') }[vel];
   return `<div class="acoes">${bt(vel === 'x' ? 'mes' : 'resto', texto, P)}${btnEsc}${vel === 'x' ? bt('resto', _vel('btnSemestre')) : ''}</div>${trocar}`;

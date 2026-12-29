@@ -43,6 +43,21 @@ function tPosicao(pos, idiomaForcado) {
   return mapa[lang] || mapa['pt-BR'] || raw;
 }
 
+function tPos(pos, idiomaForcado) {
+  if (!pos) return '';
+  const lang = normalizarIdioma(idiomaForcado || obterIdioma());
+  const raw = String(pos).trim();
+  const up = raw.toUpperCase();
+  const cod = POSICOES_SIGLAS_TRAD[up] ? up : POS_POR_NOME_PT[raw.toLowerCase()];
+  if (!cod) return raw;
+  const mapa = POSICOES_SIGLAS_TRAD[cod];
+  return mapa[lang] || mapa['pt-BR'] || raw;
+}
+
+function siglaPosicao(pos, idiomaForcado) {
+  return tPos(pos, idiomaForcado);
+}
+
 function tCompeticao(nome, idiomaForcado) {
   if (!nome) return '';
   const lang = normalizarIdioma(idiomaForcado || obterIdioma());

@@ -181,7 +181,9 @@ function desenharPosterHero(P, y) {
     tagX += 46;
   }
 
-  const metaHero = `${(dados.nacNome || dados.nac.nome).toUpperCase()}  ·  ${POSICOES[dados.j.pos].nome.toUpperCase()} (${dados.j.pos})  ·  ${dados.j.idadeInicial}–${dados.j.idade} ANOS`;
+  const posNomeHero = (typeof tPosicao === 'function' ? tPosicao(dados.j.pos) : POSICOES[dados.j.pos].nome).toUpperCase();
+  const posSiglaHero = typeof tPos === 'function' ? tPos(dados.j.pos) : dados.j.pos;
+  const metaHero = `${(dados.nacNome || dados.nac.nome).toUpperCase()}  ·  ${posNomeHero} (${posSiglaHero})  ·  ${dados.j.idadeInicial}–${dados.j.idade} ANOS`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#d3dbe3';

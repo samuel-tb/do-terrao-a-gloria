@@ -322,6 +322,8 @@ function formatarValorMercadoHtml(valorEur, paisOuEstado, opcoes = {}) {
     tPlural,
     tPais,
     tPosicao,
+    tPos,
+    siglaPosicao,
     tCompeticao,
     tNivel,
     tRep,

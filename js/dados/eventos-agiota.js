@@ -77,10 +77,13 @@ const entregarJogo = abate => ({ t: 'Entregar um jogo para abater a dívida', ef
 
 EVENTOS.push(
   { id: 'agiota-oferta', raro: true, cat: 'Vida Pessoal', t: 'Nome sujo e conta no vermelho',
+    se: () => !agiotaAtivo() && dividaBanco() > 0,
     get quem() { const c = E.fin?.contatoAgiota; return c ? c.nome : 'Um conhecido'; },
     get d() {
+      const deve = dividaBanco();
+      if (agiotaAtivo() || !(deve > 0)) return '';
       const c = E.fin?.contatoAgiota;
-      return `Você está devendo ${agValor(dividaBanco())} e o banco já ligou onze vezes esta semana. Um conhecido te passou o contato de ${c?.nome || 'um agiota'}, ${c?.papel || 'que empresta por fora'}. ${c?.jeito || ''} Ele empresta na hora, sem consultar nada, a 30% por semestre. "Só não me faz ir atrás de você."`;
+      return `Você está devendo ${agValor(deve)} e o banco já ligou onze vezes esta semana. Um conhecido te passou o contato de ${c?.nome || 'um agiota'}, ${c?.papel || 'que empresta por fora'}. ${c?.jeito || ''} Ele empresta na hora, sem consultar nada, a 30% por semestre. "Só não me faz ir atrás de você."`;
     },
     get op() {
       if (agiotaAtivo() || !dividaBanco()) return [];
@@ -98,6 +101,7 @@ EVENTOS.push(
     } },
 
   { id: 'agiota-cobranca', raro: true, cat: 'Vida Pessoal', t: 'O cobrador apareceu no treino',
+    se: () => !!(agiotaAtivo()?.deve > 0),
     get quem() { return agiotaAtivo()?.nome || 'Agiota'; },
     get d() {
       const ag = agiotaAtivo();
@@ -118,6 +122,7 @@ EVENTOS.push(
     } },
 
   { id: 'agiota-ameaca', raro: true, cat: 'Vida Pessoal', t: 'Uma foto da sua família no para-brisa',
+    se: () => !!(agiotaAtivo()?.deve > 0),
     get quem() { return agiotaAtivo()?.nome || 'Agiota'; },
     get d() {
       const ag = agiotaAtivo();
@@ -139,6 +144,7 @@ EVENTOS.push(
     } },
 
   { id: 'agiota-ultimato', raro: true, cat: 'Vida Pessoal', t: 'O último prazo',
+    se: () => !!(agiotaAtivo()?.deve > 0),
     get quem() { return agiotaAtivo()?.nome || 'Agiota'; },
     get d() {
       const ag = agiotaAtivo();

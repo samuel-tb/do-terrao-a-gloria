@@ -36,7 +36,7 @@ function telaCarreira() {
     <div class="heroi-inner">
       <div class="ovr-escudo grande ${ovrTier(ovrVal)} ${_tempOvrCls(ovrVal)}" data-ovr-faixa="${_tempOvrFaixa(ovrVal)}">
         <strong>${ovrVal}</strong>
-        <span>${j.pos}</span>
+        <span>${esc(typeof tPos === 'function' ? tPos(j.pos) : j.pos)}</span>
         ${deltaOvr ? `<em class="ovr-delta ${deltaOvr > 0 ? 'sobe' : 'desce'}">${deltaOvr > 0 ? '+' : ''}${deltaOvr}</em>` : ''}
       </div>
       <div class="heroi-info">

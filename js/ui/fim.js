@@ -29,8 +29,8 @@ function abaCarreira() {
         <thead><tr><th>${esc(_resTr('carreira.ano', 'Ano'))}</th><th>${esc(_resTr('carreira.clube', 'Clube'))}</th><th>${esc(_resTr('comum.ovr', 'OVR'))}</th>${cs.map(k => `<th><abbr title="${esc(k[2])}">${esc(k[1])}</abbr></th>`).join('')}<th>${esc(_resTr('comum.nota', 'Nota'))}</th></tr></thead>
         <tbody>
           ${[...E.hist].reverse().map((h, revIdx) => { const idx = E.hist.length - 1 - revIdx; return `<tr>
-            <td><b>${temporada(h.ano, h.pais)}</b><small>${esc(_resPl(h.idade, 'comum.ano', 'comum.anos', 'ano', 'anos'))}</small></td>
-            <td>
+            <td class="hist-ano-cel"><b>${temporada(h.ano, h.pais)}</b> <small>${esc(_resPl(h.idade, 'comum.ano', 'comum.anos', 'ano', 'anos'))}</small></td>
+            <td class="hist-clube-cel">
               <span class="clube-linha">${escudoInline(h.clube)}<b>${esc(h.clube)}</b>${h.titulos.length ? `<span class="mini-tacas">${h.titulos.length} ★</span>` : ''}${h.jogos?.length && typeof abrirModalRetrospectiva === 'function' ? `<button type="button" class="btn-retro-mini" data-a="retroModal" data-v="hist-${idx}">${esc(_resTr('retro.verJogos', 'Jogos ({n})', { n: h.jogos.length }))}</button>` : ''}</span>
               <small>${h.pos}º · ${esc(_resComp(h.liga))}${h.emprestimo ? ` · ${esc(_resTr('carreira.emprestado', 'emprestado'))}` : ''}${h.clubeMeio ? ` · ${esc(_resTr('resultado.sem1Curto', '1º sem: {clube}', { clube: h.clubeMeio.deNome }))} → ${esc(h.clubeMeio.paraNome)}` : ''}${h.saida ? ` · → ${esc(h.saida.para)}${h.saida.taxa ? ' (' + _resValMercHtml(h.saida.taxa, _resPaisClube(h.saida.para, h.pais)) + ')' : ''}` : ''}</small>
               ${(h.clubeMeio || (h.imprevistos && h.imprevistos.length)) ? `<div class="hist-tags">${h.clubeMeio ? `<span class="hist-tag hist-tag-meio">${esc(_resTr('carreira.doisClubesNoAno', '2 clubes no ano'))}</span>` : ''}${(h.imprevistos || []).map(im => `<span class="hist-tag hist-tag-imp" title="${esc(im.titulo || im.nomeReal || '')}">${esc(_resImprevistoCurto(im))}</span>`).join('')}</div>` : ''}
@@ -75,7 +75,7 @@ function abaTrofeus() {
   const col = agrupar(false), ind = agrupar(true);
   const totCol = E.titulos.filter(x => !x.ind).length, totInd = E.titulos.filter(x => x.ind).length;
   const bloco = (nome, sub, lista, vazio) => `<section class="painel-jogo sala-bloco">
-    <div class="secao-topo"><div><span class="sub-etiqueta">${esc(sub)}</span><h2>${esc(nome)}</h2></div><span class="badge-ouro">${lista.reduce((s, x) => s + x.anos.length, 0)}</span></div>
+    <div class="secao-topo"><div><span class="sub-etiqueta">${esc(sub)}</span><h2>${esc(nome)}</h2></div></div>
     ${lista.length ? _resEstante(lista) : `<p class="lead-txt">${esc(vazio)}</p>`}
   </section>`;
   return `<div class="sala-trofeus">
@@ -161,7 +161,12 @@ function telaFim() {
       <div class="heroi-info">
         <span class="tag-temporada">${esc(tagFim)}</span>
         <h1>${esc(veredito)}</h1>
-        <p class="final-sub">${_resBandeiraSelecao(selJog)} <b>${esc(selNome)}</b> · ${esc(_resPos(E.j.pos))} · ${esc(_resPl(E.hist.length, 'comum.temporada', 'comum.temporadas', 'temporada', 'temporadas'))} · ${esc(_resTr('hub.patrimonioTotal', 'Patrimônio total'))}: ${_resDinHtml(l.patrimonioTotal, E)}</p>
+        <p class="final-sub">
+          <span class="final-sub-item final-sub-nac">${_resBandeiraSelecao(selJog)} <b>${esc(selNome)}</b></span>
+          <span class="final-sub-item">${esc(_resPos(E.j.pos))}</span>
+          <span class="final-sub-item">${esc(_resPl(E.hist.length, 'comum.temporada', 'comum.temporadas', 'temporada', 'temporadas'))}</span>
+          <span class="final-sub-item final-sub-pat">${esc(_resTr('hub.patrimonioTotal', 'Patrimônio total'))}: <b>${_resDinHtml(l.patrimonioTotal, E)}</b></span>
+        </p>
       </div>
       <div class="heroi-camisa">${camisa(c, E.j.nome, NUMERO[E.j.pos])}</div>
     </div>

@@ -99,9 +99,10 @@ function gerarTextoResumoCarreira() {
   const { fm, impFatal } = obterMotivoFimResumo();
   const ehFalecido = !!(fm?.falecido || fm?.fatal || impFatal?.fatal || (fm?.tipo === 'infarto' && fm.falecido));
   const motivoNome = impFatal?.nomeReal || fm?.nomeReal || fm?.titulo || '';
+  const posSigla = typeof tPos === 'function' ? tPos(E.j.pos) : E.j.pos;
   const cab = ehFalecido
-    ? `${E.j.nome} (${nacNome} · ${E.j.pos}) eternizado em campo aos ${E.j.idade} anos: ${l.nome}`
-    : `${E.j.nome} (${nacNome} · ${E.j.pos}) parou aos ${E.j.idade}: ${E.banido ? 'banido do futebol' : l.nome}`;
+    ? `${E.j.nome} (${nacNome} · ${posSigla}) eternizado em campo aos ${E.j.idade} anos: ${l.nome}`
+    : `${E.j.nome} (${nacNome} · ${posSigla}) parou aos ${E.j.idade}: ${E.banido ? 'banido do futebol' : l.nome}`;
   const linhaMotivo = motivoNome
     ? `\nMotivo do encerramento: ${motivoNome}${fm?.desfecho ? ` — ${fm.desfecho}` : ''}`
     : '';

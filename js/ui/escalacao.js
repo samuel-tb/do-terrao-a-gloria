@@ -26,6 +26,12 @@ function _escPosTitulo(pos) {
   return pos;
 }
 
+function _escPosSigla(pos) {
+  if (!pos) return '';
+  if (typeof tPos === 'function') return tPos(pos);
+  return pos;
+}
+
 function _escEscudo(timeId, nomeTime) {
   if (!timeId && !nomeTime) return '';
   if (typeof escudoTime === 'function') return escudoTime({ id: timeId || '', nome: nomeTime || '' }, 'mini');
@@ -113,13 +119,60 @@ function _escSubsVisiveis(dados, minAtual) {
   return subs.filter(s => s.min <= lim).sort((a, b) => a.min - b.min);
 }
 
-function _escRenderJogador(p, subOut, subIn) {
+function sincronizarGolsAssistido(reg) {
+  if (!reg?.escalacao || !Array.isArray(reg.lances)) return;
+  if (reg.escalacao._golsDeJogavel) return;
+  const golsMeu = [], golsAdv = [];
+  const nomeEu = typeof E !== 'undefined' && E?.j?.nome ? E.j.nome : '';
+  for (const l of reg.lances) {
+    if (!l || l.t !== 'gol') continue;
+    const item = {
+      min: Math.max(0, Math.min(90, Math.floor(Number(l.m) || 0))),
+      autor: String(l.autor || ''),
+      assist: String(l.assist || (l.assEu ? nomeEu : '') || '')
+    };
+    if (l.lado) golsAdv.push(item);
+    else golsMeu.push(item);
+  }
+  reg.escalacao.golsEventos = golsMeu;
+  if (reg.escalacao.adversario) reg.escalacao.adversario.golsEventos = golsAdv;
+}
+
+function _escStatsVisiveis(dados, minAtual, ctx) {
+  const mapa = new Map();
+  if (ctx === 'prox') return mapa;
+  const lista = Array.isArray(dados?.golsEventos) ? dados.golsEventos : [];
+  if (!lista.length) return mapa;
+  const lim = Number(minAtual) || 0;
+  const inc = (nome, campo) => {
+    if (!nome) return;
+    let cur = mapa.get(nome);
+    if (!cur) { cur = { gols: 0, ass: 0 }; mapa.set(nome, cur); }
+    cur[campo]++;
+  };
+  for (const g of lista) {
+    if (!g || (Number(g.min) || 0) > lim) continue;
+    if (g.autor) inc(g.autor, 'gols');
+    if (g.assist) inc(g.assist, 'ass');
+  }
+  return mapa;
+}
+
+function _escRenderJogador(p, subOut, subIn, stats) {
   const cls = ['esc-jog'];
   if (p.ehUsuario) cls.push('eu');
   if (subOut) cls.push('saiu');
   if (subIn) cls.push('entrou');
   const posTitle = _escPosTitulo(p.pos);
   const badgeEu = p.ehUsuario ? `<span class="esc-eu-tag">${_escHtml(_escT('esc.voce', 'Você'))}</span>` : '';
+  const golsN = stats?.gols || 0, assN = stats?.ass || 0;
+  const badgeGol = golsN > 0
+    ? `<span class="esc-stat-badge esc-stat-gol" title="${_escHtml(_escT('esc.golsTip', '{n} gol(s)', { n: golsN }))}"><i aria-hidden="true">⚽</i>${golsN}</span>`
+    : '';
+  const badgeAss = assN > 0
+    ? `<span class="esc-stat-badge esc-stat-ass" title="${_escHtml(_escT('esc.assTip', '{n} assistência(s)', { n: assN }))}"><i aria-hidden="true">👟</i>${assN}</span>`
+    : '';
+  const badgeStats = (badgeGol || badgeAss) ? `<span class="esc-stats">${badgeGol}${badgeAss}</span>` : '';
   const badgeOut = subOut
     ? `<span class="esc-sub-badge esc-sub-out" title="${_escHtml(_escT('esc.subLinha', "{min}' · Sai {sai}, entra {entra}", { min: subOut.min, sai: subOut.sai, entra: subOut.entra }))}"><i aria-hidden="true">↓</i>${subOut.min}' <small>${_escHtml(_escT('esc.subPara', 'por {nome}', { nome: subOut.entra }))}</small></span>`
     : '';
@@ -128,9 +181,9 @@ function _escRenderJogador(p, subOut, subIn) {
     : '';
   return `<li class="${cls.join(' ')}">
     <span class="esc-num">${_escHtml(p.num ?? '–')}</span>
-    <span class="esc-pos" title="${_escHtml(posTitle)}">${_escHtml(p.pos)}</span>
+    <span class="esc-pos" title="${_escHtml(posTitle)}">${_escHtml(_escPosSigla(p.pos))}</span>
     <span class="esc-nome"><b>${_escHtml(p.nome)}</b>${badgeEu}</span>
-    ${badgeOut}${badgeIn}
+    ${badgeStats}${badgeOut}${badgeIn}
   </li>`;
 }
 
@@ -143,7 +196,7 @@ function _escRenderAusentes(ausentes) {
       : '';
     const extra = [a.detalhe, volta].filter(Boolean).join(' · ');
     return `<li class="esc-ausente-item ${a.ehUsuario ? 'eu' : ''}">
-      <span class="esc-pos" title="${_escHtml(_escPosTitulo(a.pos))}">${_escHtml(a.pos || '–')}</span>
+      <span class="esc-pos" title="${_escHtml(_escPosTitulo(a.pos))}">${_escHtml(a.pos ? _escPosSigla(a.pos) : '–')}</span>
       <span class="esc-ausente-txt">
         <b>${_escHtml(a.nome)}${a.ehUsuario ? ` <span class="esc-eu-tag">${_escHtml(_escT('esc.voce', 'Você'))}</span>` : ''}</b>
         <small>${_escHtml(mot)}${extra ? ` · ${_escHtml(extra)}` : ''}</small>
@@ -229,8 +282,9 @@ function renderPainelEscalacao(escalacao, minAtual = 0, opcoes = {}) {
       </div>`
     : '';
 
-  const titularesHtml = (dados.titulares || []).map(p => _escRenderJogador(p, mapaSaiu.get(p.nome), null)).join('');
-  const bancoHtml = (dados.banco || []).map(p => _escRenderJogador(p, null, mapaEntrou.get(p.nome))).join('');
+  const mapaStats = _escStatsVisiveis(dados, minAtual, ctx);
+  const titularesHtml = (dados.titulares || []).map(p => _escRenderJogador(p, mapaSaiu.get(p.nome), null, mapaStats.get(p.nome))).join('');
+  const bancoHtml = (dados.banco || []).map(p => _escRenderJogador(p, null, mapaEntrou.get(p.nome), mapaStats.get(p.nome))).join('');
 
   const miolo = `<div class="esc-painel esc-ctx-${_escHtml(ctx)} ${opcoes.compacto ? 'compacto' : ''}">
     ${abasHtml}
@@ -265,8 +319,12 @@ function renderPainelEscalacao(escalacao, minAtual = 0, opcoes = {}) {
 function _escChaveRender(escObj, minAtual, aba, ctx = '', confronto = '') {
   const d = _escDadosAba(escObj, aba);
   const subs = _escSubsVisiveis(d, minAtual);
+  const stats = _escStatsVisiveis(d, minAtual, ctx);
+  let statsSig = 0;
+  for (const s of stats.values()) statsSig += s.gols * 100 + s.ass;
   const minInt = Number(minAtual) > 0 && Number(minAtual) < 90 ? Math.floor(minAtual) : (Number(minAtual) >= 90 ? 99 : 0);
-  return `${ctx}|${aba}|${escObj?.timeId || ''}|${escObj?.prevista ? 1 : 0}|${minInt}|${subs.length}|${confronto}`;
+  const lang = typeof obterIdioma === 'function' ? obterIdioma() : '';
+  return `${lang}|${ctx}|${aba}|${escObj?.timeId || ''}|${escObj?.prevista ? 1 : 0}|${minInt}|${subs.length}|${stats.size}:${statsSig}|${confronto}`;
 }
 
 function fecharModalEscalacao() {
@@ -379,6 +437,7 @@ if (typeof ACOES !== 'undefined') {
     if (v === 'vivo' || (v === 'auto' && ag.aoVivo?.r?.escalacao)) {
       const av = ag.aoVivo;
       if (av?.r?.escalacao) {
+        if (av.tempo !== 'jogar') sincronizarGolsAssistido(av.r);
         const ctx = av.min >= 90 ? 'fim' : 'vivo';
         const meta = _escMetaPartida(av.r, { contexto: ctx, comPlacar: true, minAtual: av.min });
         abrirModalEscalacao(av.r.escalacao, av.min, _escCompNome(av.r.nome), meta);
@@ -388,6 +447,7 @@ if (typeof ACOES !== 'undefined') {
     if (v === 'ultimo') {
       const ult = ag.hist?.[ag.hist.length - 1];
       if (ult?.escalacao) {
+        sincronizarGolsAssistido(ult);
         const meta = _escMetaPartida(ult, { contexto: 'ultimo', comPlacar: true });
         abrirModalEscalacao(ult.escalacao, 99, _escCompNome(ult.nome), meta);
       }
@@ -400,4 +460,13 @@ if (typeof ACOES !== 'undefined') {
       abrirModalEscalacao(prox.escalacao, 0, _escCompNome(prox.nome), meta);
     }
   };
+}
+
+if (typeof aoMudarIdioma === 'function') {
+  aoMudarIdioma(() => {
+    if (_escModalState && document.getElementById('escalacao-modal')) {
+      _escModalChave = '';
+      atualizarModalEscalacao(_escModalState.esc, _escModalState.minAtual);
+    }
+  });
 }

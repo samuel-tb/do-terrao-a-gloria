@@ -397,9 +397,95 @@ function compactarJogosAgenda(ag, sem, c) {
 function comecarAoVivo(tempo) {
   const ag = E.agenda, jogo = proximaPartida(ag);
   if (!jogo) return null;
-  ag.aoVivo = { r: prepararPartida(ag, jogo, true), tempo, min: 0 };
+  const r = prepararPartida(ag, jogo, true);
+  let tempoFinal = tempo;
+  if (tempoFinal === 'jogar') {
+    if (r.ausente) tempoFinal = 'padrao';
+    else {
+      r.jogou = true;
+      r.entrou = 0;
+      r.saiu = 0;
+      if (r.escalacao) {
+        const tits = r.escalacao.titulares, banco = r.escalacao.banco;
+        if (Array.isArray(tits) && Array.isArray(banco) && !tits.some(t => t?.ehUsuario)) {
+          const idxB = banco.findIndex(b => b?.ehUsuario);
+          if (idxB >= 0) {
+            const vagaEu = typeof escVagaPosicao === 'function' ? escVagaPosicao(E.j.pos) : 9;
+            const antigo = tits[vagaEu], euB = banco[idxB];
+            tits[vagaEu] = { slot: vagaEu, num: typeof escNumCamisa === 'function' ? escNumCamisa(vagaEu) : (antigo?.num || 9), pos: E.j.pos, nome: E.j.nome, ehUsuario: true };
+            if (antigo) banco[idxB] = { slot: euB.slot, num: euB.num || 19, pos: antigo.pos, nome: antigo.nome, ehUsuario: false };
+          }
+        }
+        r.escalacao.subs = [];
+        if (r.escalacao.adversario) r.escalacao.adversario.subs = [];
+      }
+    }
+  }
+  ag.aoVivo = { r, tempo: tempoFinal, min: 0 };
   return ag.aoVivo;
 }
+function finalizarAoVivoJogado(res) {
+  const ag = E?.agenda, av = ag?.aoVivo;
+  if (!ag || !av?.r || !res) return null;
+  const r = av.r, jogo = ag.prox || proximaPartida(ag);
+  const gp = Math.max(0, Math.round(Number(res.gp) || 0));
+  const gc = Math.max(0, Math.round(Number(res.gc) || 0));
+  r.gp = gp;
+  r.gc = gc;
+  r.dif = gp - gc;
+  r.gols = Math.max(0, Math.round(Number(res.gols) || 0));
+  r.ass = Math.max(0, Math.round(Number(res.ass) || 0));
+  r.des = Math.max(0, Math.round(Number(res.des) || 0));
+  r.def = Math.max(0, Math.round(Number(res.def) || 0));
+  r.sofridos = gc;
+  r.sg = gc === 0 ? 1 : 0;
+  r.jogou = true;
+  r.ausente = null;
+  r.entrou = typeof res.entrou === 'number' && Number.isFinite(res.entrou) && res.entrou > 0 ? Math.round(res.entrou) : 0;
+  r.saiu = typeof res.saiu === 'number' && Number.isFinite(res.saiu) && res.saiu > 0 ? Math.round(res.saiu) : 0;
+  r.pen = Array.isArray(res.pen) && res.pen.length === 2 ? [res.pen[0], res.pen[1]] : null;
+  const cartoes = res.cartoes && typeof res.cartoes === 'object' ? {
+    euAmarelos: Math.max(0, Math.round(Number(res.cartoes.euAmarelos) || 0)),
+    euVermelho: Boolean(res.cartoes.euVermelho)
+  } : null;
+  if (cartoes) r.cartoes = cartoes;
+
+  if (typeof res.nota === 'number' && Number.isFinite(res.nota)) {
+    r.nota = +Math.min(10, Math.max(4, res.nota)).toFixed(1);
+  } else {
+    const efFin = typeof efeitosFinanceiros === 'function' ? efeitosFinanceiros() : { rende: 0 };
+    const ehNeutro = !!(jogo?.neutro || jogo?.rot?.neutro || r.neutro);
+    const mando = ehNeutro ? 0 : (jogo ? jogo.casa : r.casa) ? 1.5 : -1.5;
+    const nivel = jogo?.adv?.fs != null ? jogo.adv.fs - mando : (jogo?.nivel ?? ag.nivelLiga ?? 72);
+    r.nota = notaDaPartida(r, nivel, gp, gc, efFin);
+  }
+
+  if (jogo?.decide) {
+    const saldo = (jogo.saldo || 0) + gp - gc;
+    if (saldo === 0) {
+      if (!r.pen || r.pen[0] === r.pen[1]) {
+        const venci = rnd() < logistica((r.dif || 0) / 12), perde = 2 + Math.floor(rnd() * 3);
+        r.pen = venci ? [perde + 1, perde] : [perde, perde + 1];
+      }
+    } else {
+      r.pen = null;
+    }
+    r.passou = saldo > 0 || (saldo === 0 && r.pen[0] > r.pen[1]);
+  } else {
+    r.pen = null;
+  }
+
+  jogarProxima(false);
+  if (cartoes?.euVermelho && !ag.completa && ag.fora <= 0) {
+    ag.fora = 1;
+    ag.foraMotivo = 'suspensao';
+    if (ag.prox && typeof prepararEscalacaoProx === 'function') prepararEscalacaoProx(ag, ag.prox);
+  }
+  if (ag.aoVivo) ag.aoVivo = null;
+  if (typeof salvar === 'function') salvar();
+  return r;
+}
+if (typeof window !== 'undefined') window.finalizarAoVivoJogado = finalizarAoVivoJogado;
 function fecharAgendaSePronta() {
   if (!E.agenda?.completa) return false;
   simularTemporada();

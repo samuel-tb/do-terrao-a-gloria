@@ -387,9 +387,10 @@ function desenharImpedimentoCampo(ctx, imp, dim, relogio) {
   ctx.restore();
 }
 
-function desenharGramadoCampo(ctx, dim) {
+function desenharGramadoCampo(ctx, dim, env) {
   const { W, H, MX, MY, CW, CH, px, py } = dim;
   for (let f = 0; f < 12; f++) { ctx.fillStyle = f % 2 ? '#24803f' : '#1f7539'; ctx.fillRect(f * W / 12, 0, W / 12 + 1, H); }
+  desenharEnvCampo(ctx, env, 'desenharEntorno');
   ctx.strokeStyle = 'rgba(255,255,255,.82)'; ctx.lineWidth = 2.4;
   ctx.strokeRect(MX, MY, CW, CH);
   ctx.beginPath(); ctx.moveTo(W / 2, MY); ctx.lineTo(W / 2, H - MY); ctx.stroke();
@@ -418,9 +419,74 @@ function desenharBolaCampo(ctx, bola, dim) {
       ctx.beginPath(); ctx.arc(px(pt.x), py(pt.y), W * 0.0048 * frac, 0, Math.PI * 2); ctx.fill();
     }
   }
-  const bx = px(bola.x), by = py(bola.y), rb = W * 0.0062, alt = bola.z * H;
+  const bx = px(bola.x), by = py(bola.y), jr = typeof window !== 'undefined' ? window.JogarRender : null;
+  if (jr?.desenharBola) {
+    if (bola._ultBx != null) bola._ang = (bola._ang || 0) + Math.hypot(bx - bola._ultBx, by - bola._ultBy) * 0.14;
+    bola._ultBx = bx; bola._ultBy = by;
+    jr.desenharBola(ctx, bx, by, bola.z * H, bola._ang || 0, W / 1050);
+    return;
+  }
+  const rb = W * 0.0062, alt = bola.z * H;
   ctx.fillStyle = `rgba(0,0,0,${Math.max(0.14, 0.36 - bola.z * 5).toFixed(2)})`;
   ctx.beginPath(); ctx.ellipse(bx + 1.5 + alt * 0.25, by + 3 + alt * 0.15, rb * (1 + bola.z * 3), rb * 0.72, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.strokeStyle = '#14171a'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(bx, by - alt, rb * (1 + bola.z * 7.5), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
+
+// ===== INTEGRAÇÃO: ESTÁDIO AMBIENTE E SOM (MODO ASSISTIDO) =====
+function somCampo(fn, ...a) { const s = typeof window !== 'undefined' ? window.PartidaSom : null; if (s && typeof s[fn] === 'function') s[fn](...a); }
+function desenharEnvCampo(ctx, env, fn) { if (env?.amb && typeof window !== 'undefined') window.EstadioAmbiente?.[fn]?.(ctx, env.amb, env.geom); }
+function encerrarVarCampo(env) { if (!env) return; env.varT = 0; env.varDec = null; if (typeof window !== 'undefined') window.EstadioAmbiente?.encerrarVar?.(env.amb); }
+
+function criarAmbienteCampo(dim, cfg, ladoMeu) {
+  const ea = typeof window !== 'undefined' ? window.EstadioAmbiente : null;
+  const { W, H, MX, MY, CH } = dim;
+  const geom = { W, H, MX, MY, x0: MX, x1: W - MX, y0: MY, y1: H - MY, cx: W / 2, cy: H / 2, golY0: MY + CH * 0.444, golY1: MY + CH * 0.556 };
+  const c0 = cfg.cores?.[0], c1 = cfg.cores?.[1];
+  const cores = { meu: { c1: c0?.fundo || '#1b66c9', c2: c0?.borda || '#fff' }, adv: { c1: c1?.fundo || '#d93829', c2: c1?.borda || '#fff' } };
+  return { amb: ea?.criar?.({ geom, ladoMeu, cores, bancos: cfg.bancos }) || null, geom, varT: 0, varDec: null, fim: false, ini: false };
+}
+
+function atualizarAmbienteCampo(env, dt, est) {
+  const ea = typeof window !== 'undefined' ? window.EstadioAmbiente : null;
+  if (!env.ini && est.minuto < 90) { env.ini = true; somCampo('apito', 'curto'); }
+  if (!env.fim && est.minuto >= 90) { env.fim = true; somCampo('apito', 'fim'); }
+  if (env.varT > 0) {
+    env.varT = Math.max(0, env.varT - dt);
+    if (env.varDec != null && env.varT <= 0.75) { somCampo('varDecisao', env.varDec); env.varDec = null; }
+    if (env.varT === 0 && !est.impedimento) ea?.encerrarVar?.(env.amb);
+  }
+  if (!ea || !env.amb) return;
+  const varAtivo = !!(env.varT > 0 || (est.impedimento && est.impedimento.var));
+  ea.atualizar(env.amb, dt, { geom: env.geom, ladoMeu: est.ladoMeu, bola: est.bola, jogadores: est.todos, varAtivo });
+  if (!env.amb.replay.ativo) {
+    const jogs = est.todos.map(p => ({ x: p.x, y: p.y, t: p.lado, eu: est.souEu(p), gk: p.ehGol }));
+    ea.gravarFrameReplay(env.amb, { bx: est.bola.x, by: est.bola.y, bz: est.bola.z, jogs }, dt);
+  }
+}
+
+function acionarLanceAmbiente(env, l, info) {
+  const ea = typeof window !== 'undefined' ? window.EstadioAmbiente : null;
+  const amb = env?.amb, t = l?.t, lado = l?.lado ? -1 : 1, imp = info?.imp;
+  const xRef = imp?.linhaTelaX ?? info?.bola?.x ?? 0.5;
+  const abrirVar = (veredito, cor, anulado) => {
+    somCampo('varInicio'); env.varT = imp ? imp.dur : 2.8; env.varDec = !!anulado;
+    ea?.iniciarReplayVar?.(amb, { titulo: 'VAR · REPLAY', veredito, corVeredito: cor, lado, linhaImpX: imp?.linhaTelaX ?? null, atacX: imp?.atacTelaX ?? null, atacY: imp?.atacTelaY ?? null, sintetica: { dir: info?.dir || 1 } });
+  };
+  if (t === 'gol') {
+    ea?.acionarEvento?.(amb, 'gol', { lado }); somCampo('apito', 'gol'); somCampo('gol', l.lado === 0);
+    if (l.var) abrirVar('GOL CONFIRMADO', '#22c55e', false);
+  } else if (t === 'impedimento' || t === 'gol_anulado') {
+    ea?.acionarEvento?.(amb, 'impedimento', { lado, x: xRef, metade: xRef >= 0.5 ? 1 : -1 });
+    if (l.var) abrirVar(t === 'gol_anulado' ? 'GOL ANULADO · IMPEDIMENTO' : 'IMPEDIMENTO', '#ef4444', true);
+    else somCampo('impedimento');
+  } else if (t === 'falta' || t === 'penalti' || t === 'cartao' || t === 'amarelo' || t === 'vermelho') {
+    ea?.acionarEvento?.(amb, 'falta', { lado }); somCampo('falta', t === 'penalti' || t === 'vermelho');
+    if (l.var) abrirVar(t === 'penalti' ? 'PÊNALTI CONFIRMADO' : 'REVISÃO VAR', '#facc15', false);
+  } else if (t === 'trave') {
+    ea?.acionarEvento?.(amb, 'quase', { lado }); somCampo('trave'); somCampo('quaseGol');
+  } else {
+    ea?.acionarEvento?.(amb, 'quase', { lado }); somCampo('quaseGol');
+    if (l.var) abrirVar('REVISÃO VAR', '#38bdf8', false);
+  }
 }

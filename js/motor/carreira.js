@@ -83,11 +83,30 @@ function gerarColegaPiramide() {
   E.piramide = { nome, papel, confiavel, confianca, status };
 }
 const preencherColega = txt => (typeof txt === 'string' ? txt.replace(/{colega}/g, E.piramide?.nome || 'seu companheiro') : txt);
+function eventoDecisaoValido(ev) {
+  if (!ev) return false;
+  if (ev.id === 'agiota-oferta' && (agiotaAtivo() || !(dividaBanco() > 0))) return false;
+  if (['agiota-cobranca', 'agiota-ameaca', 'agiota-ultimato'].includes(ev.id) && !(agiotaAtivo()?.deve > 0)) return false;
+  return Array.isArray(ev.op) && ev.op.length > 0;
+}
+function limparDecisoesInvalidas() {
+  if (!E || !Array.isArray(E.decisoes) || !E.decisoes.length) return 0;
+  const antes = E.decisoes.length;
+  E.decisoes = E.decisoes.filter(id => eventoDecisaoValido(EVENTOS.find(e => e.id === id)));
+  const removidos = antes - E.decisoes.length;
+  if (removidos > 0 && typeof E.totalDecisoes === 'number') {
+    E.totalDecisoes = Math.max(E.decisoes.length + (E.resposta ? 1 : 0), E.totalDecisoes - removidos);
+  }
+  return removidos;
+}
 const decisaoAtual = () => EVENTOS.find(e => e.id === E.decisoes[0]);
 
 function decidir(i) {
   garantirEstado();
-  const evAtual = decisaoAtual(), op = evAtual.op[i], j = E.j, antes = { ...E.rep }, dinheiro = j.fortuna, forca = j.ovr;
+  limparDecisoesInvalidas();
+  const evAtual = decisaoAtual();
+  if (!evAtual || !Array.isArray(evAtual.op) || !evAtual.op.length) return;
+  const op = evAtual.op[i] || evAtual.op[0], j = E.j, antes = { ...E.rep }, dinheiro = j.fortuna, forca = j.ovr;
   let res = op;
   if (op.sorte) { let x = rnd(); res = op.sorte.find(s => (x -= s.p) <= 0) || op.sorte[op.sorte.length - 1]; }
   const ef = res.ef || {};
@@ -191,7 +210,8 @@ function decidir(i) {
     rep: Object.fromEntries(['vest', 'tec', 'mid'].map(k => [k, Math.round(E.rep[k] - antes[k])])) };
   if (fimCarreira) E.decisoes = [];
   else {
-    E.decisoes.shift();
+    if (E.decisoes[0] === evAtual.id) E.decisoes.shift();
+    limparDecisoesInvalidas();
     // entrou no vermelho agora: a oferta do agiota chega na hora
     if (dinheiro >= 0 && podeOferecerAgiota()) { E.decisoes.push(prepararOfertaAgiota()); E.totalDecisoes++; }
   }

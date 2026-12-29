@@ -1,6 +1,38 @@
 /* ========================================================
    RESPONSIVO — PES 2012 (1020px & 680px)
 ======================================================== */
+@media (min-width: 681px) {
+  .agenda > .acoes {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: .45rem;
+  }
+  .agenda > .acoes > button {
+    min-width: 0;
+    padding: .5rem .72rem;
+    font-size: .84rem;
+    line-height: 1.18;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .agenda > .acoes > .btn-xl {
+    flex: 0 0 auto;
+    padding: .62rem 1.05rem;
+    font-size: 1.08rem;
+    white-space: nowrap;
+  }
+  .agenda > .acoes > .btn-escalacao {
+    flex: 0 1 auto;
+    gap: .32rem .4rem;
+    padding: .46rem .65rem;
+  }
+  .agenda > .acoes > .btn-sec[data-a="agenda"] {
+    flex: 0 1 auto;
+  }
+}
+
 @media (max-width: 1020px) {
   .workspace { grid-template-columns: 1fr; }
   .dossie { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -13,26 +45,58 @@
   .barra-tema,
   body.inicio .barra-tema,
   body.sorteio .barra-tema {
-    padding: .38rem var(--lado);
-    gap: .36rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    padding: .42rem var(--lado);
+    gap: .38rem;
   }
-  .barra-util-grupo { gap: .36rem; max-width: 100%; }
-  .btn-tema,
-  .btn-voltar-inicio { min-height: 34px; padding: .28rem .62rem; font-size: .7rem; }
-  select.seletor-idioma,
-  div.seletor-idioma,
-  label.seletor-idioma,
-  span.seletor-idioma,
-  select#select-moeda,
-  select.controle-moeda,
-  div.controle-moeda,
+  .barra-util-grupo { display: contents; }
+  .btn-voltar-inicio,
+  .btn-tema {
+    min-height: 34px;
+    width: 100%;
+    justify-content: center;
+    padding: .28rem .6rem;
+    font-size: .7rem;
+  }
+  .btn-voltar-inicio { order: 1; }
+  .btn-tema { order: 2; }
+  .barra-tema:has(.btn-voltar-inicio[hidden]) .btn-tema,
+  body.inicio .barra-tema .btn-tema {
+    grid-column: 1 / -1;
+    width: auto;
+    justify-self: end;
+  }
   label.controle-moeda,
-  span.controle-moeda { min-height: 34px; font-size: .7rem; }
+  label.seletor-idioma {
+    min-height: 34px;
+    width: 100%;
+    min-width: 0;
+    padding: .16rem .46rem;
+    font-size: .7rem;
+  }
+  label.controle-moeda { order: 3; }
+  label.seletor-idioma { order: 4; }
   .seletor-idioma-rotulo,
   .controle-moeda-rotulo { display: none; }
-  .seletor-idioma select { max-width: 138px; font-size: .72rem; }
-  .controle-moeda select,
-  .controle-moeda #select-moeda { max-width: 96px; font-size: .72rem; }
+  .barra-tema .seletor-idioma select,
+  .barra-tema .controle-moeda select,
+  .seletor-idioma #select-idioma,
+  .controle-moeda #select-moeda,
+  :root[data-tema="escuro"] .barra-tema .seletor-idioma select,
+  :root[data-tema="escuro"] .barra-tema .controle-moeda select,
+  :root[data-tema="escuro"] .seletor-idioma #select-idioma,
+  :root[data-tema="escuro"] .controle-moeda #select-moeda {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .73rem;
+  }
 
   .modal-confirm { padding: 1rem; }
   .modal-confirm-acoes { flex-direction: column-reverse; }
@@ -63,6 +127,10 @@
   .aba-btn.on::after { top: 0; bottom: auto; }
 
   .heroi-inner { grid-template-columns: auto minmax(0, 1fr); gap: .8rem; padding-block: .92rem; }
+  .heroi.final .heroi-inner { align-items: start; }
+  .heroi.final .tag-temporada { font-size: .68rem; letter-spacing: .06em; padding: .24rem .5rem; }
+  .heroi.final .final-sub { gap: .32rem; margin-top: .5rem; }
+  .heroi.final .final-sub-item { font-size: .78rem; padding: .16rem .44rem; }
   .heroi-camisa { display: none; }
   .ovr-escudo.grande { width: 4.7rem; height: 5.5rem; }
   .ovr-escudo.grande strong { font-size: 2.85rem; }
@@ -81,27 +149,91 @@
   .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .estante { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .btn-xl { width: 100%; text-align: center; }
+  .agenda > .acoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: .5rem;
+    margin-top: .95rem;
+  }
+  .agenda > .acoes > * {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+  .agenda > .acoes > .btn-sec[data-a="agenda"][data-v="mes"],
+  .agenda > .acoes > .btn-sec[data-a="agenda"][data-v="mes"] + .btn-sec[data-a="agenda"][data-v="resto"] {
+    grid-column: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: .5rem .55rem;
+    font-size: .84rem;
+    line-height: 1.22;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
 
   /* histórico responsivo vira ficha por temporada */
   .historia thead { display: none; }
-  .historia .tabela-wrap { border: 0; background: transparent; box-shadow: none; }
+  .historia .tabela-wrap { border: 0; background: transparent; box-shadow: none; overflow: visible; }
   .historia table, .historia tbody, .historia tfoot { display: block; }
   .historia tr {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem;
-    padding: .78rem; margin-bottom: .6rem; border-radius: var(--r-sm);
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .42rem .34rem;
+    padding: .78rem; margin-bottom: .65rem; border-radius: var(--r-sm);
     background: var(--grad-painel-2); border: 1px solid var(--borda-metal);
   }
-  .historia td { border: 0; padding: .15rem 0; text-align: left; background: transparent !important; }
+  .historia tfoot tr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .historia td { border: 0; padding: .15rem 0; text-align: left; background: transparent !important; min-width: 0; }
   html[dir="rtl"] .historia td { text-align: right; }
-  .historia td:first-child { grid-column: span 2; }
-  .historia td:nth-child(2):not([data-l]) { grid-column: span 3; }
-  .historia td[colspan] { grid-column: 1 / -1; }
-  .historia td[colspan]:not(:first-child) { display: none; }
-  .historia td[data-l]::before { content: attr(data-l); display: block; font: 700 .68rem/1 var(--mono); color: var(--muted); text-transform: uppercase; }
+  .historia td.hist-ano-cel,
+  .historia tbody td:first-child {
+    grid-column: 1 / -1;
+    display: flex; align-items: baseline; gap: .5rem;
+    padding: 0 0 .36rem; border-bottom: 1px solid var(--borda);
+  }
+  .historia td.hist-ano-cel b,
+  .historia td.hist-ano-cel small { display: inline; margin: 0; }
+  .historia td.hist-clube-cel,
+  .historia tbody td:nth-child(2):not([data-l]) {
+    grid-column: 1 / -1;
+    padding: .12rem 0 .44rem; border-bottom: 1px solid var(--borda);
+  }
+  .historia .hist-clube-cel .clube-linha {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .32rem .45rem; width: 100%;
+  }
+  .historia .hist-clube-cel .clube-linha b { min-width: 0; overflow-wrap: break-word; }
+  .historia .hist-clube-cel .btn-retro-mini { margin-inline-start: auto; flex: none; }
+  .historia td[colspan] { grid-column: 1 / -1; padding: 0 0 .36rem; border-bottom: 1px solid var(--borda); }
+  .historia td[colspan]:not(:first-child),
+  .historia tfoot td:empty { display: none; }
+  .historia td[data-l] {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .22rem;
+    padding: .34rem .2rem; border-radius: var(--r-sm); text-align: center;
+    background: color-mix(in srgb, var(--card) 56%, transparent) !important;
+    border: 1px solid var(--borda);
+  }
+  html[dir="rtl"] .historia td[data-l] { text-align: center; }
+  .historia td[data-l]::before { content: attr(data-l); display: block; font: 700 .66rem/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+}
+
+@media (max-width: 460px) {
+  .historia tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 420px) {
+  label.controle-moeda,
+  label.seletor-idioma { grid-column: 1 / -1; }
+  .seletor-idioma-rotulo,
+  .controle-moeda-rotulo { display: inline; flex: none; }
   .painel-jogo { padding: .82rem .72rem; }
+  .agenda > .acoes { gap: .42rem; }
+  .agenda > .acoes > .btn-sec[data-a="agenda"][data-v="mes"],
+  .agenda > .acoes > .btn-sec[data-a="agenda"][data-v="mes"] + .btn-sec[data-a="agenda"][data-v="resto"] {
+    padding: .46rem .4rem;
+    font-size: .78rem;
+  }
 }
 
 @media (max-width: 380px) {
