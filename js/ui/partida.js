@@ -290,7 +290,7 @@ function montarAoVivoJogavel(canvas, av) {
     ladoMeu: snap ? snap.ladoMeu : undefined, saidaInicial: snap ? snap.saidaInicial : undefined,
     comSorteio: !snap && typeof window.JogarSorteio?.montar === 'function',
     onEvento: ev => { if (motor && ev && (ev.tipo === 'gol' || ev.tipo === 'intervalo' || ev.tipo === 'substituicao' || ev.tipo === 'fim')) salvarSnapshotJogar(av, motor); },
-    onFim: () => { if (motor) salvarSnapshotJogar(av, motor); }
+    onFim: () => { if (motor) salvarSnapshotJogar(av, motor); window.OrientacaoPartida?.sair?.(); }
   };
   motor = window.JogarMotor.criar(cfg);
   if (snap) motor.restaurarEstado(snap);
@@ -383,6 +383,8 @@ function montarAoVivoJogavel(canvas, av) {
     if (!motor.estado.encerrado) aoVivoQuadro = requestAnimationFrame(quadro);
   };
   render.desenhar(); atualizarHud(true); focarCampoAoVivo(av, canvas);
+  if (motor.estado.encerrado) window.OrientacaoPartida?.sair?.();
+  else window.OrientacaoPartida?.entrar?.('jogar');
   aoVivoQuadro = requestAnimationFrame(quadro);
 }
 
@@ -390,7 +392,7 @@ function montarAoVivoJogavel(canvas, av) {
 function montarAoVivo() {
   destruirJogar();
   const canvas = document.getElementById('campo'), av = E?.agenda?.aoVivo;
-  if (!canvas || !av) return;
+  if (!canvas || !av) { window.OrientacaoPartida?.sair?.(); return; }
   window.PartidaSom?.desbloquear?.();
   if (av.tempo === 'jogar') { montarAoVivoJogavel(canvas, av); return; }
   const el = id => document.getElementById(id), { r } = av;
@@ -455,13 +457,14 @@ function montarAoVivo() {
       campo.passo(dt, av.min, segMin);
       if (faixaAte > 0 && (faixaAte -= dt) <= 0) el('av-faixa').className = 'faixa-gol';
       if ((salvoHa += dt) > 3) { salvoHa = 0; salvar(); }
-      if (av.min >= 90) { salvar(); desenhar(false); return; }
+      if (av.min >= 90) { window.OrientacaoPartida?.sair?.(); salvar(); desenhar(false); return; }
     }
     campo.desenhar(); painel();
     aoVivoQuadro = requestAnimationFrame(quadro);
   };
   campo.desenhar(); painel();
-  if (av.min < 90) { focarCampoAoVivo(av, canvas); aoVivoQuadro = requestAnimationFrame(quadro); }
+  if (av.min < 90) { window.OrientacaoPartida?.entrar?.('assistido'); focarCampoAoVivo(av, canvas); aoVivoQuadro = requestAnimationFrame(quadro); }
+  else window.OrientacaoPartida?.sair?.();
 }
 
 function pausarAoVivo(pausar) {
@@ -491,8 +494,9 @@ ACOES.aoVivo = v => {
   if (av.tempo === 'jogar' && jogarSessao?.motor) {
     const { motor, render, sorteio, atualizarHud } = jogarSessao;
     if (v === 'pausar' || v === 'pausa') { if (motor.estado.fase === 'sorteio') return; pausarAoVivo(!motor.estado.pausado); salvarSnapshotJogar(av, motor); return; }
-    if (v === 'pular') { window.PartidaSom?.pararTudo?.(); sorteio?.destruir?.(); motor.simularResto(); salvarSnapshotJogar(av, motor); render.desenhar(); atualizarHud(true); return; }
+    if (v === 'pular') { window.PartidaSom?.pararTudo?.(); window.OrientacaoPartida?.sair?.(); sorteio?.destruir?.(); motor.simularResto(); salvarSnapshotJogar(av, motor); render.desenhar(); atualizarHud(true); return; }
     if (v === 'fim') {
+      window.OrientacaoPartida?.sair?.();
       const res = motor.obterResultado();
       sincronizarSubsJogavel(av.r, res?.subsFeitas);
       sincronizarStatsJogavel(av.r, res?.golsLista);
@@ -507,8 +511,8 @@ ACOES.aoVivo = v => {
     return;
   }
   if (v === 'pausa') { pausarAoVivo(!aoVivoPausado); salvar(); return; }
-  if (v === 'fim') { aoVivoFocadoAv = null; window.PartidaSom?.pararTudo?.(); if (typeof fecharModalEscalacao === 'function') fecharModalEscalacao(); jogarProxima(false); salvar(); desenhar(true); return; }
-  if (v === 'pular') { window.PartidaSom?.pararTudo?.(); av.min = 90; salvar(); desenhar(false); return; }
+  if (v === 'fim') { window.OrientacaoPartida?.sair?.(); aoVivoFocadoAv = null; window.PartidaSom?.pararTudo?.(); if (typeof fecharModalEscalacao === 'function') fecharModalEscalacao(); jogarProxima(false); salvar(); desenhar(true); return; }
+  if (v === 'pular') { window.OrientacaoPartida?.sair?.(); window.PartidaSom?.pararTudo?.(); av.min = 90; salvar(); desenhar(false); return; }
   av.tempo = v; definirTempoJogo(v); salvar();
   for (const b of app.querySelectorAll('.ao-vivo-acoes [aria-pressed]:not(#av-som)')) {
     b.classList.toggle('on', b.dataset.v === v);

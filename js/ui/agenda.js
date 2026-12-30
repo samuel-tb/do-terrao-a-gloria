@@ -387,7 +387,11 @@ ACOES.agenda = (v, b) => {
   let topo = true;
   if (v === 'jogo') {
     if (tempoJogoAtual() === 'instante') { jogarProxima(false); topo = E.fase !== 'agenda' || !!E.agenda?.completa; }
-    else { comecarAoVivo(tempoJogoAtual()); aoVivoPausado = false; }
+    else {
+      const av = comecarAoVivo(tempoJogoAtual());
+      aoVivoPausado = false;
+      if (av) window.OrientacaoPartida?.entrar(av.tempo === 'jogar' ? 'jogar' : 'assistido');
+    }
   } else if (v === 'mes') { jogarMes(false); topo = E.fase !== 'agenda' || !!E.agenda?.completa; }
   else if (v === 'fechar') fecharAgendaSePronta();
   else {
