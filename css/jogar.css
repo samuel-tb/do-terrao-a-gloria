@@ -948,17 +948,25 @@
 
 /* ===== MODO JOGAR: PAISAGEM TELA CHEIA (CONTROLES TOUCH FLUTUANTES + HUD + SORTEIO) ===== */
 body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini {
-  grid-column: 1 / -1;
-  grid-row: 3;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(4px, env(safe-area-inset-bottom));
+  z-index: 10;
   flex-wrap: nowrap;
   justify-content: center;
-  gap: .3rem;
-  padding: 1px .35rem;
-  background: transparent;
-  border: 0;
+  gap: .22rem;
+  padding: 2px 6px;
+  max-width: min(440px, calc(100vw - 260px));
+  border-radius: 999px;
+  background: rgba(6, 15, 32, .5);
+  border: 1px solid rgba(255, 255, 255, .14);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   box-shadow: none;
   overflow-x: auto;
   scrollbar-width: none;
+  pointer-events: none;
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini::-webkit-scrollbar {
@@ -967,25 +975,27 @@ body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini::-webkit-scrollbar {
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini .jogar-stat,
 body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini .jogar-nota {
-  padding: .1rem .42rem;
-  gap: .24rem;
+  padding: .06rem .34rem;
+  gap: .2rem;
+  background: transparent;
+  border: 0;
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jogar-stat-lbl {
-  font-size: .64rem;
+  font-size: .58rem;
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini b,
 body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini strong {
-  font-size: .74rem;
+  font-size: .68rem;
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jogar-controles {
   position: absolute;
   inset: auto 0 0 0;
-  z-index: 8;
+  z-index: 11;
   min-height: 0;
-  padding: 0 clamp(6px, 2vw, 18px) clamp(4px, 1.8dvh, 12px);
+  padding: 0 max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -1005,55 +1015,57 @@ body.partida-mobile-paisagem .ao-vivo-jogar .jg-joy-zona,
 body.partida-mobile-paisagem .ao-vivo-jogar .jg-acoes {
   display: grid;
   pointer-events: auto;
-  opacity: .78;
+  opacity: .56;
   transition: opacity .12s ease;
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jg-joy-zona:active,
 body.partida-mobile-paisagem .ao-vivo-jogar .jg-acoes:active {
-  opacity: .96;
+  opacity: .92;
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jg-joy-zona {
-  width: clamp(82px, 24dvh, 110px);
-  height: clamp(82px, 24dvh, 110px);
+  width: clamp(80px, 23dvh, 108px);
+  height: clamp(80px, 23dvh, 108px);
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jg-joy-base {
-  width: clamp(76px, 22dvh, 102px);
-  height: clamp(76px, 22dvh, 102px);
-  background: rgba(10, 27, 56, .42);
-  border-color: rgba(255, 255, 255, .42);
+  width: clamp(74px, 21dvh, 100px);
+  height: clamp(74px, 21dvh, 100px);
+  background: rgba(10, 27, 56, .28);
+  border-color: rgba(255, 255, 255, .48);
   backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jg-joy-knob {
-  width: clamp(32px, 9.5dvh, 44px);
-  height: clamp(32px, 9.5dvh, 44px);
+  width: clamp(30px, 9dvh, 42px);
+  height: clamp(30px, 9dvh, 42px);
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jg-acoes {
-  grid-template-columns: repeat(2, minmax(clamp(50px, 14dvh, 64px), 1fr));
+  grid-template-columns: repeat(2, minmax(clamp(48px, 13.5dvh, 62px), 1fr));
   gap: clamp(4px, 1.2dvh, 8px);
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jg-btn {
-  min-width: clamp(50px, 14dvh, 64px);
-  height: clamp(36px, 11dvh, 46px);
-  min-height: clamp(36px, 11dvh, 46px);
-  padding: .18rem .36rem;
-  font-size: clamp(.62rem, 1.9dvh, .74rem);
+  min-width: clamp(48px, 13.5dvh, 62px);
+  height: clamp(34px, 10.5dvh, 44px);
+  min-height: clamp(34px, 10.5dvh, 44px);
+  padding: .16rem .34rem;
+  font-size: clamp(.6rem, 1.8dvh, .72rem);
   backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jg-btn.primario {
-  height: clamp(40px, 12.5dvh, 52px);
-  min-height: clamp(40px, 12.5dvh, 52px);
+  height: clamp(38px, 12dvh, 50px);
+  min-height: clamp(38px, 12dvh, 50px);
 }
 
 body.partida-mobile-paisagem .ao-vivo-jogar .jg-btn.sprint {
-  height: clamp(32px, 9.8dvh, 42px);
-  min-height: clamp(32px, 9.8dvh, 42px);
+  height: clamp(30px, 9.2dvh, 40px);
+  min-height: clamp(30px, 9.2dvh, 40px);
 }
 
 body.partida-mobile-paisagem .jg-sorteio-overlay {
@@ -1085,37 +1097,47 @@ body.partida-mobile-paisagem .jg-sorteio-btn small { font-size: .68rem; line-hei
 
 @media (max-height: 540px) and (orientation: landscape) {
   .ao-vivo-jogar .jogar-hud-mini {
-    grid-column: 1 / -1;
-    grid-row: 3;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(4px, env(safe-area-inset-bottom));
+    z-index: 10;
     flex-wrap: nowrap;
     justify-content: center;
-    gap: .3rem;
-    padding: 1px .35rem;
-    background: transparent;
-    border: 0;
+    gap: .22rem;
+    padding: 2px 6px;
+    max-width: min(440px, calc(100vw - 260px));
+    border-radius: 999px;
+    background: rgba(6, 15, 32, .5);
+    border: 1px solid rgba(255, 255, 255, .14);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     box-shadow: none;
     overflow-x: auto;
     scrollbar-width: none;
+    pointer-events: none;
   }
 
   .ao-vivo-jogar .jogar-hud-mini::-webkit-scrollbar { display: none; }
 
   .ao-vivo-jogar .jogar-hud-mini .jogar-stat,
   .ao-vivo-jogar .jogar-hud-mini .jogar-nota {
-    padding: .1rem .42rem;
-    gap: .24rem;
+    padding: .06rem .34rem;
+    gap: .2rem;
+    background: transparent;
+    border: 0;
   }
 
-  .ao-vivo-jogar .jogar-stat-lbl { font-size: .64rem; }
+  .ao-vivo-jogar .jogar-stat-lbl { font-size: .58rem; }
   .ao-vivo-jogar .jogar-hud-mini b,
-  .ao-vivo-jogar .jogar-hud-mini strong { font-size: .74rem; }
+  .ao-vivo-jogar .jogar-hud-mini strong { font-size: .68rem; }
 
   .ao-vivo-jogar .jogar-controles {
     position: absolute;
     inset: auto 0 0 0;
-    z-index: 8;
+    z-index: 11;
     min-height: 0;
-    padding: 0 clamp(6px, 2vw, 18px) clamp(4px, 1.8dvh, 12px);
+    padding: 0 max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     background: transparent;
     border: 0;
     box-shadow: none;
@@ -1133,53 +1155,55 @@ body.partida-mobile-paisagem .jg-sorteio-btn small { font-size: .68rem; line-hei
   .ao-vivo-jogar .jg-acoes {
     display: grid;
     pointer-events: auto;
-    opacity: .78;
+    opacity: .56;
     transition: opacity .12s ease;
   }
 
   .ao-vivo-jogar .jg-joy-zona:active,
-  .ao-vivo-jogar .jg-acoes:active { opacity: .96; }
+  .ao-vivo-jogar .jg-acoes:active { opacity: .92; }
 
   .ao-vivo-jogar .jg-joy-zona {
-    width: clamp(82px, 24dvh, 110px);
-    height: clamp(82px, 24dvh, 110px);
+    width: clamp(80px, 23dvh, 108px);
+    height: clamp(80px, 23dvh, 108px);
   }
 
   .ao-vivo-jogar .jg-joy-base {
-    width: clamp(76px, 22dvh, 102px);
-    height: clamp(76px, 22dvh, 102px);
-    background: rgba(10, 27, 56, .42);
-    border-color: rgba(255, 255, 255, .42);
+    width: clamp(74px, 21dvh, 100px);
+    height: clamp(74px, 21dvh, 100px);
+    background: rgba(10, 27, 56, .28);
+    border-color: rgba(255, 255, 255, .48);
     backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
   }
 
   .ao-vivo-jogar .jg-joy-knob {
-    width: clamp(32px, 9.5dvh, 44px);
-    height: clamp(32px, 9.5dvh, 44px);
+    width: clamp(30px, 9dvh, 42px);
+    height: clamp(30px, 9dvh, 42px);
   }
 
   .ao-vivo-jogar .jg-acoes {
-    grid-template-columns: repeat(2, minmax(clamp(50px, 14dvh, 64px), 1fr));
+    grid-template-columns: repeat(2, minmax(clamp(48px, 13.5dvh, 62px), 1fr));
     gap: clamp(4px, 1.2dvh, 8px);
   }
 
   .ao-vivo-jogar .jg-btn {
-    min-width: clamp(50px, 14dvh, 64px);
-    height: clamp(36px, 11dvh, 46px);
-    min-height: clamp(36px, 11dvh, 46px);
-    padding: .18rem .36rem;
-    font-size: clamp(.62rem, 1.9dvh, .74rem);
+    min-width: clamp(48px, 13.5dvh, 62px);
+    height: clamp(34px, 10.5dvh, 44px);
+    min-height: clamp(34px, 10.5dvh, 44px);
+    padding: .16rem .34rem;
+    font-size: clamp(.6rem, 1.8dvh, .72rem);
     backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
   }
 
   .ao-vivo-jogar .jg-btn.primario {
-    height: clamp(40px, 12.5dvh, 52px);
-    min-height: clamp(40px, 12.5dvh, 52px);
+    height: clamp(38px, 12dvh, 50px);
+    min-height: clamp(38px, 12dvh, 50px);
   }
 
   .ao-vivo-jogar .jg-btn.sprint {
-    height: clamp(32px, 9.8dvh, 42px);
-    min-height: clamp(32px, 9.8dvh, 42px);
+    height: clamp(30px, 9.2dvh, 40px);
+    min-height: clamp(30px, 9.2dvh, 40px);
   }
 
   .jg-sorteio-overlay {

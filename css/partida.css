@@ -511,17 +511,14 @@ body.partida-mobile-paisagem .painel-jogo.ao-vivo {
   height: 100dvh;
   max-width: none;
   margin: 0;
-  padding: 2px max(6px, env(safe-area-inset-right)) max(2px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  padding: 0;
   border: 0;
   border-radius: 0;
   overflow: hidden;
   z-index: 900;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 2px 6px;
-  align-items: center;
+  display: block;
   box-sizing: border-box;
+  background: #071222;
 }
 
 body.partida-mobile-paisagem .painel-jogo.ao-vivo::before {
@@ -538,24 +535,34 @@ body.partida-mobile-paisagem .ao-vivo #av-esc-det:not([open]) {
 }
 
 body.partida-mobile-paisagem .ao-vivo .placar-vivo {
-  grid-column: 1;
-  grid-row: 1;
-  display: flex;
+  position: absolute;
+  top: max(4px, env(safe-area-inset-top));
+  left: max(6px, env(safe-area-inset-left));
+  z-index: 12;
+  display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  gap: .35rem;
+  gap: .28rem;
   margin: 0;
+  padding: 2px 8px;
   min-width: 0;
-  min-height: 32px;
-  max-height: 38px;
+  min-height: 24px;
+  max-height: 28px;
+  max-width: calc(56vw - 12px);
+  border-radius: 999px;
+  background: rgba(6, 15, 32, .56);
+  border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   overflow: hidden;
+  pointer-events: none;
 }
 
 body.partida-mobile-paisagem .ao-vivo .placar-vivo > div:not(.placar-num) {
   display: inline-flex;
   flex-direction: row !important;
   align-items: center;
-  gap: .28rem;
+  gap: .22rem;
   min-width: 0;
   flex: 0 1 auto;
   text-align: start;
@@ -570,63 +577,85 @@ body.partida-mobile-paisagem .ao-vivo .placar-vivo .escudo-letra,
 body.partida-mobile-paisagem .ao-vivo .placar-vivo .escudo-selecao,
 body.partida-mobile-paisagem .ao-vivo .placar-vivo img,
 body.partida-mobile-paisagem .ao-vivo .placar-vivo svg {
-  width: 20px;
-  height: 20px;
-  max-width: 20px;
-  max-height: 20px;
-  font-size: .72rem;
+  width: 16px;
+  height: 16px;
+  max-width: 16px;
+  max-height: 16px;
+  font-size: .62rem;
   flex: none;
 }
 
 body.partida-mobile-paisagem .ao-vivo .placar-vivo > div > b {
-  font-size: .82rem;
+  font-size: .72rem;
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: clamp(54px, 13vw, 135px);
+  max-width: clamp(44px, 11vw, 110px);
 }
 
 body.partida-mobile-paisagem .ao-vivo .placar-vivo .placar-num {
   display: inline-flex;
   align-items: center;
-  gap: .35rem;
-  padding: .18rem .52rem;
+  gap: .28rem;
+  padding: .1rem .4rem;
   flex: none;
+  background: rgba(0, 0, 0, .35);
 }
 
 body.partida-mobile-paisagem .ao-vivo .placar-num strong {
-  font-size: 1.05rem;
+  font-size: .9rem;
   line-height: 1;
 }
 
 body.partida-mobile-paisagem .ao-vivo .placar-num span {
-  font-size: .72rem;
+  font-size: .66rem;
   line-height: 1;
 }
 
 body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes {
-  grid-column: 2;
-  grid-row: 1;
+  position: absolute;
+  top: max(4px, env(safe-area-inset-top));
+  right: max(6px, env(safe-area-inset-right));
+  z-index: 12;
   margin: 0 !important;
   padding: 0;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
-  gap: .25rem;
-  min-height: 32px;
+  gap: .22rem;
+  min-height: 24px;
+  opacity: .76;
+  transition: opacity .15s ease;
+}
+
+body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes:active,
+body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes:focus-within {
+  opacity: 1;
 }
 
 body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes button {
-  min-height: 28px;
-  height: 28px;
+  min-height: 24px;
+  height: 24px;
   width: auto !important;
-  padding: .16rem .46rem;
-  font-size: .7rem;
+  padding: 0 .42rem;
+  font-size: .64rem;
   line-height: 1;
   white-space: nowrap;
   flex: none;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes .btn-sec,
+body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes .btn-link,
+body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes .btn-som-vivo {
+  background: rgba(6, 15, 32, .58);
+  border: 1px solid rgba(255, 255, 255, .22);
+  color: #f3f7ff;
+  text-decoration: none;
 }
 
 body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes .esc-btn-badge,
@@ -635,37 +664,37 @@ body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes .esc-btn-sub {
 }
 
 body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes .btn-som-vivo {
-  min-width: 28px;
-  padding: .16rem .34rem;
-  font-size: .86rem;
+  min-width: 24px;
+  padding: 0 .3rem;
+  font-size: .78rem;
 }
 
 body.partida-mobile-paisagem .ao-vivo .campo-wrap,
 body.partida-mobile-paisagem .ao-vivo .jogar-palco {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
   overflow: hidden;
-  position: relative;
-  gap: 0;
-  border-radius: 6px;
+  border-radius: 0;
+  border: 0;
 }
 
 body.partida-mobile-paisagem .ao-vivo .campo-wrap canvas,
 body.partida-mobile-paisagem .ao-vivo .jogar-palco canvas {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto !important;
-  height: auto !important;
-  object-fit: contain;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill;
   display: block;
+  border-radius: 0;
 }
 
 body.partida-mobile-paisagem .ao-vivo .faixa-gol {
@@ -685,13 +714,23 @@ body.partida-mobile-paisagem .ao-vivo .campo-aviso strong {
 }
 
 body.partida-mobile-paisagem .ao-vivo .narracao {
-  grid-column: 1 / -1;
-  grid-row: 3;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(4px, env(safe-area-inset-bottom));
+  z-index: 10;
   margin: 0;
   padding: 0;
-  max-height: 24px;
+  max-width: min(560px, 84vw);
+  max-height: 22px;
+  border-radius: 999px;
+  background: rgba(6, 15, 32, .56);
+  border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   overflow: hidden;
   display: block;
+  pointer-events: none;
 }
 
 body.partida-mobile-paisagem .ao-vivo .narracao li:not(:first-child) {
@@ -699,12 +738,14 @@ body.partida-mobile-paisagem .ao-vivo .narracao li:not(:first-child) {
 }
 
 body.partida-mobile-paisagem .ao-vivo .narracao li:first-child {
-  padding: .16rem .48rem;
-  gap: .4rem;
-  font-size: .72rem;
+  padding: .12rem .55rem;
+  gap: .36rem;
+  font-size: .68rem;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
+  background: transparent;
+  border: 0;
 }
 
 body.partida-mobile-paisagem .ao-vivo .narracao li:first-child span {
@@ -779,17 +820,14 @@ body.partida-mobile-paisagem .esc-grid {
     height: 100dvh;
     max-width: none;
     margin: 0;
-    padding: 2px max(6px, env(safe-area-inset-right)) max(2px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    padding: 0;
     border: 0;
     border-radius: 0;
     overflow: hidden;
     z-index: 900;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 2px 6px;
-    align-items: center;
+    display: block;
     box-sizing: border-box;
+    background: #071222;
   }
 
   .painel-jogo.ao-vivo::before { display: none; }
@@ -804,24 +842,34 @@ body.partida-mobile-paisagem .esc-grid {
   }
 
   .ao-vivo .placar-vivo {
-    grid-column: 1;
-    grid-row: 1;
-    display: flex;
+    position: absolute;
+    top: max(4px, env(safe-area-inset-top));
+    left: max(6px, env(safe-area-inset-left));
+    z-index: 12;
+    display: inline-flex;
     align-items: center;
     justify-content: flex-start;
-    gap: .35rem;
+    gap: .28rem;
     margin: 0;
+    padding: 2px 8px;
     min-width: 0;
-    min-height: 32px;
-    max-height: 38px;
+    min-height: 24px;
+    max-height: 28px;
+    max-width: calc(56vw - 12px);
+    border-radius: 999px;
+    background: rgba(6, 15, 32, .56);
+    border: 1px solid rgba(255, 255, 255, .16);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     overflow: hidden;
+    pointer-events: none;
   }
 
   .ao-vivo .placar-vivo > div:not(.placar-num) {
     display: inline-flex;
     flex-direction: row !important;
     align-items: center;
-    gap: .28rem;
+    gap: .22rem;
     min-width: 0;
     flex: 0 1 auto;
     text-align: start;
@@ -836,93 +884,113 @@ body.partida-mobile-paisagem .esc-grid {
   .ao-vivo .placar-vivo .escudo-selecao,
   .ao-vivo .placar-vivo img,
   .ao-vivo .placar-vivo svg {
-    width: 20px;
-    height: 20px;
-    max-width: 20px;
-    max-height: 20px;
-    font-size: .72rem;
+    width: 16px;
+    height: 16px;
+    max-width: 16px;
+    max-height: 16px;
+    font-size: .62rem;
     flex: none;
   }
 
   .ao-vivo .placar-vivo > div > b {
-    font-size: .82rem;
+    font-size: .72rem;
     line-height: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: clamp(54px, 13vw, 135px);
+    max-width: clamp(44px, 11vw, 110px);
   }
 
   .ao-vivo .placar-vivo .placar-num {
     display: inline-flex;
     align-items: center;
-    gap: .35rem;
-    padding: .18rem .52rem;
+    gap: .28rem;
+    padding: .1rem .4rem;
     flex: none;
+    background: rgba(0, 0, 0, .35);
   }
 
-  .ao-vivo .placar-num strong { font-size: 1.05rem; line-height: 1; }
-  .ao-vivo .placar-num span { font-size: .72rem; line-height: 1; }
+  .ao-vivo .placar-num strong { font-size: .9rem; line-height: 1; }
+  .ao-vivo .placar-num span { font-size: .66rem; line-height: 1; }
 
   .ao-vivo .ao-vivo-acoes {
-    grid-column: 2;
-    grid-row: 1;
+    position: absolute;
+    top: max(4px, env(safe-area-inset-top));
+    right: max(6px, env(safe-area-inset-right));
+    z-index: 12;
     margin: 0 !important;
     padding: 0;
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
     justify-content: flex-end;
-    gap: .25rem;
-    min-height: 32px;
+    gap: .22rem;
+    min-height: 24px;
+    opacity: .76;
+    transition: opacity .15s ease;
   }
 
+  .ao-vivo .ao-vivo-acoes:active,
+  .ao-vivo .ao-vivo-acoes:focus-within { opacity: 1; }
+
   .ao-vivo .ao-vivo-acoes button {
-    min-height: 28px;
-    height: 28px;
+    min-height: 24px;
+    height: 24px;
     width: auto !important;
-    padding: .16rem .46rem;
-    font-size: .7rem;
+    padding: 0 .42rem;
+    font-size: .64rem;
     line-height: 1;
     white-space: nowrap;
     flex: none;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .ao-vivo .ao-vivo-acoes .btn-sec,
+  .ao-vivo .ao-vivo-acoes .btn-link,
+  .ao-vivo .ao-vivo-acoes .btn-som-vivo {
+    background: rgba(6, 15, 32, .58);
+    border: 1px solid rgba(255, 255, 255, .22);
+    color: #f3f7ff;
+    text-decoration: none;
   }
 
   .ao-vivo .ao-vivo-acoes .esc-btn-badge,
   .ao-vivo .ao-vivo-acoes .esc-btn-sub { display: none; }
 
   .ao-vivo .ao-vivo-acoes .btn-som-vivo {
-    min-width: 28px;
-    padding: .16rem .34rem;
-    font-size: .86rem;
+    min-width: 24px;
+    padding: 0 .3rem;
+    font-size: .78rem;
   }
 
   .ao-vivo .campo-wrap,
   .ao-vivo .jogar-palco {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    flex: 1;
-    min-height: 0;
-    min-width: 0;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    min-height: 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    display: block;
     overflow: hidden;
-    position: relative;
-    gap: 0;
-    border-radius: 6px;
+    border-radius: 0;
+    border: 0;
   }
 
   .ao-vivo .campo-wrap canvas,
   .ao-vivo .jogar-palco canvas {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto !important;
-    height: auto !important;
-    object-fit: contain;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: fill;
     display: block;
+    border-radius: 0;
   }
 
   .ao-vivo .faixa-gol {
@@ -942,24 +1010,36 @@ body.partida-mobile-paisagem .esc-grid {
   }
 
   .ao-vivo .narracao {
-    grid-column: 1 / -1;
-    grid-row: 3;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(4px, env(safe-area-inset-bottom));
+    z-index: 10;
     margin: 0;
     padding: 0;
-    max-height: 24px;
+    max-width: min(560px, 84vw);
+    max-height: 22px;
+    border-radius: 999px;
+    background: rgba(6, 15, 32, .56);
+    border: 1px solid rgba(255, 255, 255, .16);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     overflow: hidden;
     display: block;
+    pointer-events: none;
   }
 
   .ao-vivo .narracao li:not(:first-child) { display: none; }
 
   .ao-vivo .narracao li:first-child {
-    padding: .16rem .48rem;
-    gap: .4rem;
-    font-size: .72rem;
+    padding: .12rem .55rem;
+    gap: .36rem;
+    font-size: .68rem;
     line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
+    background: transparent;
+    border: 0;
   }
 
   .ao-vivo .narracao li:first-child span {
