@@ -1,10 +1,10 @@
 // ===== DADOS: JOGADORES REAIS (PARTE 3) - FRANÇA, HOLANDA, PORTUGAL, TURQUIA, ÁSIA, AMÉRICAS E EXTRAS =====
 // Depende de mesclarJogadoresReais (jogadores-reais-2.js). Não sobrescreve nada: só adiciona clubes/nomes.
-// Formato: "Nome|anoNascimento" (elencos de referência 2025/26).
+// Formato: "Nome|anoNascimento" (elencos de referência 2026/27).
 
 mesclarJogadoresReais(JOGADORES_REAIS_CLUBE, {
   // França - Ligue 1
-  'Paris Saint-Germain': ['Lucas Chevalier|2001', 'Nuno Mendes|2002', 'Willian Pacho|2001', 'João Neves|2004', 'Fabián Ruiz|1996', 'Warren Zaïre-Emery|2006', 'Gonçalo Ramos|2001', 'Lucas Hernández|1996', 'Senny Mayulu|2006', 'Lee Kang-in|2001', 'Illia Zabarnyi|2002'],
+  'Paris Saint-Germain': ['Lucas Chevalier|2001', 'Nuno Mendes|2002', 'Willian Pacho|2001', 'João Neves|2004', 'Fabián Ruiz|1996', 'Warren Zaïre-Emery|2006', 'Lucas Hernández|1996', 'Senny Mayulu|2006', 'Lee Kang-in|2001', 'Illia Zabarnyi|2002', 'Ferran Torres|2000'],
   'Olympique de Marseille': ['Pierre-Emerick Aubameyang|1989', 'Amine Gouiri|2000', 'Geoffrey Kondogbia|1993', 'Ulisses Garcia|1996', 'Amir Murillo|1996', 'Igor Paixão|2000', 'Benjamin Pavard|1996', 'Nayef Aguerd|1996', 'Hamed Traorè|2000', 'Timothy Weah|2000'],
   'Lens': ['Robin Risser|2004', 'Adrien Thomasson|1993', 'Florian Sotoca|1990', 'Andy Diouf|2003', 'Jonathan Gradit|1992', 'Malang Sarr|1999', 'Ruben Aguilar|1993', 'Florian Thauvin|1993', 'Wesley Saïd|1995', 'Deiver Machado|1993', 'Mamadou Sangaré|2002', "M'Bala Nzola|1996"],
   'Rennes': ['Brice Samba|1994', 'Lilian Brassier|1999', 'Ludovic Blas|1997', 'Mahdi Camara|1998', 'Seko Fofana|1995', 'Jérémy Jacquet|2005', 'Mousa Al-Tamari|1997', 'Christopher Wooh|2001', 'Esteban Lepaul|2000', 'Valentin Rongier|1994', 'Quentin Merlin|2002', 'Breel Embolo|1997', 'Glen Kamara|1995'],
@@ -48,19 +48,19 @@ mesclarJogadoresReais(JOGADORES_REAIS_CLUBE, {
 
   // Turquia
   'Galatasaray': ['Uğurcan Çakır|1996', 'Davinson Sánchez|1996', 'Abdülkerim Bardakcı|1994', 'Wilfried Singo|2000', 'Leroy Sané|1996', 'İlkay Gündoğan|1990', 'Yunus Akgün|2000', 'Kerem Demirbay|1993', 'Roland Sallai|1997', 'Kaan Ayhan|1994'],
-  'Fenerbahçe': ['Ederson|1993', 'Milan Škriniar|1995', 'Çağlar Söyüncü|1996', 'Jhon Durán|2003', 'Marco Asensio|1996', 'Edson Álvarez|1997', 'Kerem Aktürkoğlu|1998', 'Talisca|1994', 'İsmail Yüksek|1999', 'Nélson Semedo|1993'],
+  'Fenerbahçe': ['Ederson|1993', 'Milan Škriniar|1995', 'Çağlar Söyüncü|1996', 'Jhon Durán|2003', 'Marco Asensio|1996', 'Edson Álvarez|1997', 'Kerem Aktürkoğlu|1998', 'Talisca|1994', 'İsmail Yüksek|1999', 'Nélson Semedo|1993', 'N\'Golo Kanté|1991'],
   'Beşiktaş': ['Mert Günok|1989', 'Orkun Kökçü|2000', 'Wilfred Ndidi|1996', 'Tammy Abraham|1997', 'Felix Uduokhai|1997', 'Gabriel Paulista|1990', 'Milot Rashica|1996', 'Jonas Svensson|1993', 'Salih Uçan|1994'],
   'Trabzonspor': ['André Onana|1996', 'Edin Višća|1990', 'Stefan Savić|1991', 'Anthony Nwakaeme|1989', 'Batista Mendy|2000', 'Okay Yokuşlu|1994', 'Ozan Tufan|1995', 'Paul Onuachu|1994', 'Arseniy Batagov|2002', 'Muhammed Cham|2000', 'Pedro Malheiro|2001', 'Ernest Muçi|2001'],
   'İstanbul Başakşehir': ['Eldor Shomurodov|1995', 'Davie Selke|1995', 'Berat Özdemir|1998', 'Muhammed Şengezer|1997', 'Léo Duarte|1996', 'Jérôme Opoku|1998', 'Deniz Türüç|1993', 'Olivier Kemen|1996', 'Abbosbek Fayzullaev|2003', 'Miguel Crespo|1996', 'Ousseynou Ba|1995'],
   'Samsunspor': ['Marius Mouandilmadji|1998', 'Carlo Holse|1999', 'Olivier Ntcham|1996', 'Okan Kocuk|1995', 'Rick van Drongelen|1998', 'Lubomír Šatka|1995', 'Emre Kılınç|1994', 'Antoine Makoumbou|1998', 'Soner Gönül|1997', 'Anthony Musaba|2000', 'Logi Tómasson|2000'],
 
   // Arábia Saudita
-  'Al-Hilal': ['Yassine Bounou|1991', 'Kalidou Koulibaly|1991', 'Théo Hernández|1997', 'Darwin Núñez|1999', 'Kaio César|2004', 'Ali Al-Bulaihi|1989', 'Nasser Al-Dawsari|1998', 'Mohamed Kanno|1994', 'Hassan Al-Tambakti|1999'],
+  'Al-Hilal': ['Yassine Bounou|1991', 'Kalidou Koulibaly|1991', 'Theo Hernández|1997', 'Darwin Núñez|1999', 'Kaio César|2004', 'Ali Al-Bulaihi|1989', 'Nasser Al-Dawsari|1998', 'Mohamed Kanno|1994', 'Hassan Al-Tambakti|1999'],
   'Al-Nassr': ['João Félix|1999', 'Kingsley Coman|1996', 'Iñigo Martínez|1991', 'Ángelo Gabriel|2004', 'Mohamed Simakan|2000', 'Sultan Al-Ghannam|1994', 'Abdullah Al-Khaibari|1996', 'Ayman Yahya|2001'],
-  'Al-Qadsiah': ['Nacho Fernández|1990', 'Julián Quiñones|1997', 'Koen Casteels|1992', 'Cameron Puertas|1998', 'Ezequiel Fernández|2002', 'Nahitan Nández|1995', 'Musab Al-Juwayr|2003', 'Gastón Álvarez|2000', 'Christopher Bonsu Baah|2004'],
+  'Al-Qadsiah': ['Nacho Fernández|1990', 'Julián Quiñones|1997', 'Koen Casteels|1992', 'Cameron Puertas|1998', 'Ezequiel Fernández|2002', 'Nahitan Nández|1995', 'Musab Al-Juwayr|2003', 'Gastón Álvarez|2000', 'Christopher Bonsu Baah|2004', 'Mateo Retegui|1999'],
   'Al-Ettifaq': ['Georginio Wijnaldum|1990', 'Moussa Dembélé|1996', 'Karl Toko Ekambi|1992', 'Álvaro Medrán|1994', 'Jack Hendry|1995', 'Demarai Gray|1996', 'Francisco Calvo|1992'],
   'Al-Shabab': ['Yannick Carrasco|1993', 'Giacomo Bonaventura|1989', 'Abderrazak Hamdallah|1990', 'Wesley Hoedt|1994', 'Josh Brownhill|1995'],
-  'Neom': ['Saïd Benrahma|1995', 'Marcin Bułka|1999', 'Ahmed Hegazi|1991', 'Abdoulaye Doucouré|1993'],
+  'Neom': ['Saïd Benrahma|1995', 'Marcin Bułka|1999', 'Ahmed Hegazi|1991', 'Abdoulaye Doucouré|1993', 'Alexandre Lacazette|1991'],
 
   // Japão
   'Vissel Kobe': ['Daiju Sasaki|1999', 'Taisei Miyashiro|2000', 'Erik|1994', 'Jean Patric|1999', 'Ryuho Kikuchi|1996', 'Tetsushi Yamakawa|1997', 'Daiya Maekawa|1994', 'Takahiro Ogihara|1991', 'Matheus Thuler|1999'],
@@ -78,14 +78,14 @@ mesclarJogadoresReais(JOGADORES_REAIS_CLUBE, {
 
   // Argentina
   'River Plate': ['Gonzalo Montiel|1997', 'Lucas Martínez Quarta|1996', 'Paulo Díaz|1994', 'Enzo Pérez|1986', 'Kevin Castaño|2000', 'Juan Fernando Quintero|1993', 'Maximiliano Salas|1997', 'Sebastián Driussi|1996', 'Giuliano Galoppo|1999', 'Fabricio Bustos|1996'],
-  'Boca Juniors': ['Agustín Marchesín|1988', 'Leandro Paredes|1994', 'Ayrton Costa|1999', 'Lautaro Di Lollo|2004', 'Milton Delgado|2005', 'Exequiel Zeballos|2002', 'Carlos Palacios|2000', 'Rodrigo Battaglia|1991', 'Lautaro Blanco|1999', 'Milton Giménez|1996'],
-  'Racing': ['Facundo Cambeses|1997', 'Marco Di Césare|2002', 'Gabriel Rojas|1997', 'Santiago Solari|1993', 'Maximiliano Salas|1997', 'Gastón Martirena|2000', 'Agustín Almendra|2000', 'Baltasar Rodríguez|2003', 'Matías Zaracho|1998'],
+  'Boca Juniors': ['Agustín Marchesín|1988', 'Leandro Paredes|1994', 'Ayrton Costa|1999', 'Lautaro Di Lollo|2004', 'Milton Delgado|2005', 'Exequiel Zeballos|2002', 'Carlos Palacios|2000', 'Rodrigo Battaglia|1991', 'Lautaro Blanco|1999', 'Milton Giménez|1996', 'Enner Valencia|1989'],
+  'Racing': ['Facundo Cambeses|1997', 'Marco Di Césare|2002', 'Gabriel Rojas|1997', 'Santiago Solari|1993', 'Gastón Martirena|2000', 'Agustín Almendra|2000', 'Matías Zaracho|1998'],
   'Estudiantes': ['Fernando Muslera|1986', 'Guido Carrillo|1991', 'Santiago Ascacíbar|1997', 'Tiago Palacios|2001', 'Edwuin Cetré|1998', 'Santiago Núñez|2000', 'Eric Meza|1999', 'Gastón Benedetti|2001', 'Cristian Medina|2002', 'Leandro González Pírez|1992', 'Mikel Amondarain|2003'],
   'Independiente': ['Rodrigo Rey|1990', 'Felipe Loyola|2000', 'Santiago Montiel|2000', 'Gabriel Ávalos|1990', 'Iván Marcone|1990', 'Kevin Lomónaco|2002', 'Luciano Cabral|1995', 'Diego Tarzia|2004', 'Joaquín Laso|1990', 'Federico Mancuello|1989', 'Santiago Hidalgo|2005'],
   'San Lorenzo': ['Orlando Gill|2000', 'Gastón Hernández|1998', 'Andrés Vombergar|1994', 'Ezequiel Cerutti|1992', 'Elián Irala|2000', 'Nahuel Barrios|1998', 'Malcom Braida|1997', 'Jhohan Romaña|1998', 'Matías Reali|1998'],
   'Vélez Sarsfield': ['Tomás Marchiori|1995', 'Braian Romero|1991', 'Emanuel Mammana|1996', 'Agustín Bouzat|1994', 'Michael Santos|1993', 'Elías Gómez|1994', 'Joaquín García|2001', 'Lenny Lobato|2004', 'Christian Ordóñez|2004', 'Francisco Pizzini|1993'],
-  'Rosario Central': ['Jorge Broun|1986', 'Ignacio Malcorra|1987', 'Carlos Quintana|1988', 'Jaminton Campaz|2000', 'Franco Ibarra|2001', 'Agustín Sández|2000', 'Facundo Mallo|1995', 'Enzo Copetti|1996'],
-  'Lanús': ['Walter Bou|1993', 'Marcelino Moreno|1994', 'Eduardo Salvio|1990', 'Carlos Izquierdoz|1988', 'Nahuel Losada|1993', 'Rodrigo Castillo|1999', 'Raúl Loaiza|1994', 'Felipe Peña Biafore|2001', 'José Canale|1996', 'Ramiro Carrera|1993'],
+  'Rosario Central': ['Jorge Broun|1986', 'Ignacio Malcorra|1987', 'Carlos Quintana|1988', 'Jaminton Campaz|2000', 'Franco Ibarra|2001', 'Agustín Sández|2000', 'Facundo Mallo|1995', 'Enzo Copetti|1996', 'Ángel Di María|1988'],
+  'Lanús': ['Walter Bou|1993', 'Marcelino Moreno|1994', 'Eduardo Salvio|1990', 'Carlos Izquierdoz|1988', 'Nahuel Losada|1993', 'Raúl Loaiza|1994', 'Felipe Peña Biafore|2001', 'José Canale|1996', 'Ramiro Carrera|1993'],
   'Talleres': ['Guido Herrera|1992', 'Rubén Botta|1990', 'Federico Girotti|1999', 'Juan Portilla|1998', 'Matías Galarza|2002', 'Miguel Navarro|1999', 'Gastón Benavídez|1995', 'Ulises Ortegoza|1999', 'Juan Carlos Portillo|2000'],
   'Belgrano': ['Lucas Passerini|1994', 'Lucas Zelarayán|1992', 'Ulises Sánchez|1995', 'Facundo Quignón|1993', 'Federico Ricca|1994', 'Juan Espínola|1994', 'Santiago Longo|1998', 'Franco Jara|1988'],
   'Platense': ['Ignacio Schor|2000', 'Vicente Taborda|2001', 'Juan Cozzani|1998', 'Ronaldo Martínez|1996', 'Leonel Picco|1998', 'Franco Zapiola|2001'],
@@ -107,22 +107,22 @@ mesclarJogadoresReais(JOGADORES_REAIS_CLUBE, {
   'León': ['James Rodríguez|1991', 'Rodrigo Echeverría|1995', 'Iván Moreno|1998', 'Stiven Barreiro|1994', 'Ángel Mena|1988', 'Adonis Frías|1998', 'Jordi Cortizo|1996'],
 
   // Estados Unidos - MLS
-  'Inter Miami': ['Tadeo Allende|1999', 'Telasco Segovia|2003', 'Baltasar Rodríguez|2003', 'Benjamin Cremaschi|2005', 'Noah Allen|2004', 'Maximiliano Falcón|1997', 'Ian Fray|2002', 'Marcelo Weigandt|2000', 'Gonzalo Luján|2001'],
-  'LAFC': ['Ryan Hollingshead|1991', 'Aaron Long|1992', 'Eddie Segura|1997', 'Mark Delgado|1995', 'Jeremy Ebobisse|1997', 'David Martínez|2006', 'Sergi Palencia|1996', 'Nkosi Tafari|1997'],
-  'Los Angeles Galaxy': ['Riqui Puig|1999', 'Gabriel Pec|2001', 'Joseph Paintsil|1997', 'Marco Reus|1989', 'Maya Yoshida|1988', 'Christian Ramirez|1991', 'Mauricio Cuevas|2002', 'Edwin Cerrillo|2000', 'John McCarthy|1992', 'Miki Yamane|1993', 'Julián Aude|2003'],
+  'Inter Miami': ['Tadeo Allende|1999', 'Telasco Segovia|2003', 'Baltasar Rodríguez|2003', 'Benjamin Cremaschi|2005', 'Noah Allen|2004', 'Maximiliano Falcón|1997', 'Ian Fray|2002', 'Marcelo Weigandt|2000', 'Gonzalo Luján|2001', 'Rodrigo De Paul|1994'],
+  'LAFC': ['Ryan Hollingshead|1991', 'Aaron Long|1992', 'Eddie Segura|1997', 'Mark Delgado|1995', 'Jeremy Ebobisse|1997', 'David Martínez|2006', 'Sergi Palencia|1996', 'Nkosi Tafari|1997', 'Son Heung-min|1992'],
+  'Los Angeles Galaxy': ['Riqui Puig|1999', 'Joseph Paintsil|1997', 'Marco Reus|1989', 'Maya Yoshida|1988', 'Christian Ramirez|1991', 'Mauricio Cuevas|2002', 'Edwin Cerrillo|2000', 'John McCarthy|1992', 'Miki Yamane|1993', 'Julián Aude|2003'],
   'Philadelphia Union': ['Andre Blake|1990', 'Kai Wagner|1997', 'Jakob Glesnes|1994', 'Mikael Uhre|1994', 'Tai Baribo|1998', 'Quinn Sullivan|2004', 'Jovan Lukic|2001', 'Danley Jean Jacques|2000', 'Bruno Damiani|2002', 'Indiana Vassilev|2001'],
   'FC Cincinnati': ['Evander|1998', 'Roman Celentano|2000', 'Pavel Bucha|1998', 'Obinna Nwobodo|1996', 'Miles Robinson|1997', 'Matt Miazga|1995', 'Luca Orellano|2000', 'Kévin Denkey|2000', 'Yuya Kubo|1993', 'Gerardo Valenzuela|2001', 'DeAndre Yedlin|1993', 'Teenage Hadebe|1995'],
   'Seattle Sounders': ['Jordan Morris|1994', 'Albert Rusnák|1994', 'Cristian Roldan|1995', 'Obed Vargas|2005', 'Jackson Ragen|1998', 'Yeimar Gómez Andrade|1992', 'Pedro de la Vega|2001', 'Paul Rothrock|1999', 'Alex Roldan|1996', 'Jesús Ferreira|2000', 'Kim Kee-hee|1989', 'Danny Musovski|1995'],
   'Columbus Crew': ['Diego Rossi|1998', 'Darlington Nagbe|1990', 'Patrick Schulte|2001', 'Max Arfsten|2001', 'Steven Moreira|1994', 'Rudy Camacho|1991', 'Sean Zawadzki|2000', 'Mohamed Farsi|1999', 'Malte Amundsen|1998', 'Jacen Russell-Rowe|2002', 'Wessam Abou Ali|1999', 'Dániel Gazdag|1996'],
   'Vancouver Whitecaps': ['Thomas Müller|1989', 'Ryan Gauld|1995', 'Brian White|1996', 'Yohei Takaoka|1996', 'Sebastian Berhalter|2001', 'Andrés Cubas|1996', 'Ranko Veselinović|1999', 'Tristan Blackmon|1996', 'Ali Ahmed|2000', 'Emmanuel Sabbi|1997', 'Mathías Laborda|1999', 'Édier Ocampo|2003', 'Jayden Nelson|2002'],
   'San Diego FC': ['Hirving Lozano|1995', 'Anders Dreyer|1998', 'Jeppe Tverskov|1993', 'Milan Iloski|1999', 'CJ dos Santos|2000', 'Christopher McVey|1997', 'Luca de la Torre|1998', 'Onni Valakari|1999', 'Marcus Ingvartsen|1996', 'Paddy McNair|1995'],
-  'Orlando City': ['Luis Muriel|1991', 'Martín Ojeda|1998', 'Pedro Gallese|1990', 'Robin Jansson|1991', 'Iván Angulo|1999', 'Marco Pašalić|2000', 'César Araújo|2001', 'Rodrigo Schlegel|1997', 'Eduard Atuesta|1997', 'Kyle Smith|1992', 'David Brekalo|1998', 'Duncan McGuire|2001', 'Ramiro Enrique|2001'],
+  'Orlando City': ['Luis Muriel|1991', 'Martín Ojeda|1998', 'Pedro Gallese|1990', 'Robin Jansson|1991', 'Iván Angulo|1999', 'Marco Pašalić|2000', 'César Araújo|2001', 'Rodrigo Schlegel|1997', 'Eduard Atuesta|1997', 'Kyle Smith|1992', 'David Brekalo|1998', 'Duncan McGuire|2001', 'Ramiro Enrique|2001', 'Antoine Griezmann|1991'],
   'New York City FC': ['Matt Freese|1998', 'Maxi Moralez|1987', 'Santiago Rodríguez|2000', 'Alonso Martínez|1998', 'Hannes Wolf|1999', 'Keaton Parks|1997', 'Thiago Martins|1995', 'Strahinja Tanasijević|1997', 'Tayvon Gray|2002', "Kevin O'Toole|1998", 'Andrés Perea|2000', 'Justin Haak|2001'],
   'New York Red Bulls': ['Emil Forsberg|1991', 'Carlos Coronel|1997', 'Lewis Morgan|1996', 'Sean Nealis|1997', 'Dylan Nealis|1998', 'Noah Eile|2002', 'Daniel Edelman|2003', 'Peter Stroud|2002', 'Eric Maxim Choupo-Moting|1989', 'Andrés Reyes|1999', 'Wikelman Carmona|2003', 'Kyle Duncan|1997', 'Cameron Harper|2001'],
   'Atlanta United': ['Miguel Almirón|1994', 'Emmanuel Latte Lath|1998', 'Alexey Miranchuk|1995', 'Saba Lobjanidze|1994', 'Bartosz Slisz|1999', 'Stian Gregersen|1995', 'Derrick Williams|1993', 'Pedro Amador|1998', 'Brooks Lennon|1997', 'Ajani Fortune|2002', 'Tristan Muyumba|1997', 'Jamal Thiaré|1993', 'Ronald Hernández|1997'],
   'Portland Timbers': ['David Da Costa|2001', 'Felipe Mora|1993', 'Kevin Kelsy|2004', 'James Pantemis|1997', 'Santiago Moreno|2000', 'Juan David Mosquera|2002', 'Kamal Miller|1997', 'Finn Surman|2003', 'Cristhian Paredes|1998', 'Eric Miller|1993', 'Jonathan Rodríguez|1993'],
   'Austin FC': ['Brad Stuver|1991', 'Brandon Vázquez|1998', 'Myrto Uzuni|1995', 'Owen Wolff|2004', 'Jon Gallagher|1996', 'Brendan Hines-Ike|1994', 'Oleksandr Svatok|1994', 'Daniel Pereira|2000', 'Ilie Sánchez|1990', 'Osman Bukari|1998', 'Guilherme Biro|2004', 'Žan Kolmanič|2000'],
-  'Chicago Fire': ['Hugo Cuypers|1997', 'Brian Gutiérrez|2003', 'Philip Zinckernagel|1994', 'Jonathan Bamba|1996', 'Chris Brady|2004', 'Kellyn Acosta|1995', 'Andrew Gutman|1996', 'Rominigue Kouamé|1996', 'Jack Elliott|1995', 'Sam Rogers|1999', 'Mauricio Pineda|1997', 'Maren Haile-Selassie|1999'],
+  'Chicago Fire': ['Hugo Cuypers|1997', 'Brian Gutiérrez|2003', 'Philip Zinckernagel|1994', 'Jonathan Bamba|1996', 'Chris Brady|2004', 'Kellyn Acosta|1995', 'Andrew Gutman|1996', 'Rominigue Kouamé|1996', 'Jack Elliott|1995', 'Sam Rogers|1999', 'Mauricio Pineda|1997', 'Maren Haile-Selassie|1999', 'Robert Lewandowski|1988'],
   'D.C. United': ['Christian Benteke|1990', 'Gabriel Pirani|2002', 'Aaron Herrera|1997', 'Lucas Bartlett|1997', 'Boris Enow|2000', 'Jared Stroud|1996', 'Jacob Murrell|2003', 'Kye Rowles|1998', 'João Peglow|2002', 'Luis Barraza|1996'],
   'San Jose Earthquakes': ['Cristian Espinoza|1995', 'Josef Martínez|1993', 'Cristian Arango|1995', 'Hernán López|2000', 'Ian Harkes|1995', 'Preston Judd|1999', 'Benji Kikanović|2000', 'Vítor Costa|1994', 'Rodrigues|1997'],
   'CF Montréal': ['Jonathan Sirois|2001', 'Victor Loturi|2001', 'Prince Owusu|1997', 'Samuel Piette|1994', 'Joaquín Sosa|2002', 'Caden Clark|2003', 'Dante Sealy|2003', 'Luca Petrasso|2000', 'Bryce Duke|2001', 'George Campbell|2001', 'Giacomo Vrioni|1998', 'Iván Jaime|2000'],
@@ -147,7 +147,7 @@ mesclarJogadoresReais(JOGADORES_REAIS_CLUBE, {
   'LDU Quito': ['Alexander Domínguez|1987', 'Álex Arce|1995', 'Lisandro Alzugaray|1990', 'Ricardo Adé|1990', 'José Quintero|1990', 'Gabriel Villamíl|2001', 'Michael Estrada|1996', 'Leonel Quiñónez|1993', 'Fernando Cornejo|1995', 'Ezequiel Piovi|1991'],
   'Universitario': ['Alex Valera|1996', 'Edison Flores|1994', 'Aldo Corzo|1989', 'Sebastián Britos|1988', 'Williams Riveros|1992', 'Rodrigo Ureña|1993', 'Jairo Concha|1999', 'Andy Polo|1994', 'Matías Di Benedetto|1993'],
   'Alianza Lima': ['Guillermo Viscarra|1993', 'Carlos Zambrano|1989', 'Kevin Quevedo|1997', 'Erick Noriega|2001', 'Sergio Peña|1995', 'Pablo Ceppelini|1991', 'Gaspar Gentile|1995', 'Cecilio Waterman|1991'],
-  'Al-Sadd': ['Akram Afif|1996', 'Rafa Mújica|1998', 'Hassan Al-Haydos|1990', 'Romain Saïss|1990', 'Claudinho|1997', 'Pedro Miguel|1990', 'Meshaal Barsham|1998', 'Boualem Khoukhi|1990'],
+  'Al-Sadd': ['Akram Afif|1996', 'Rafa Mújica|1998', 'Hassan Al-Haydos|1990', 'Romain Saïss|1990', 'Claudinho|1997', 'Pedro Miguel|1990', 'Meshaal Barsham|1998', 'Boualem Khoukhi|1990', 'Roberto Firmino|1991'],
   'Al-Duhail': ['Almoez Ali|1996', 'Benjamin Bourigeaud|1994', 'Edmílson Junior|1994', 'Luis Alberto|1992', 'Krzysztof Piątek|1995', 'Sultan Al-Brake|1996'],
   'Al-Ain': ['Soufiane Rahimi|1996', 'Kodjo Fo-Doh Laba|1992', 'Khalid Eisa|1989', 'Matías Palacios|2002', 'Yahia Nader|1998'],
   'Ulsan HD': ['Jo Hyeon-woo|1991', 'Kim Young-gwon|1990', 'Lee Chung-yong|1988', 'Joo Min-kyu|1990', 'Ko Seung-beom|1994', 'Uhm Won-sang|1999', 'Darijan Bojanić|1994', 'Lee Jin-hyun|1997'],

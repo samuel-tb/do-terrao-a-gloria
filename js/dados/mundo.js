@@ -149,7 +149,7 @@ const ESTRELAS_MUNDIAIS = [
   { nome: 'Lamine Yamal', pais: 'ESP', nasc: 2007, clube: 'Barcelona', forca: 91 },
   { nome: 'Mohamed Salah', pais: 'EGI', nasc: 1992, clube: 'Liverpool', forca: 89 },
   { nome: 'Pedri', pais: 'ESP', nasc: 2002, clube: 'Barcelona', forca: 89 },
-  { nome: 'Florian Wirtz', pais: 'ALE', nasc: 2003, clube: 'Bayer Leverkusen', forca: 90 },
+  { nome: 'Florian Wirtz', pais: 'ALE', nasc: 2003, clube: 'Liverpool', forca: 90 },
   { nome: 'Jamal Musiala', pais: 'ALE', nasc: 2003, clube: 'Bayern de Munique', forca: 90 },
   { nome: 'Bukayo Saka', pais: 'ING', nasc: 2001, clube: 'Arsenal', forca: 89 },
   { nome: 'Cole Palmer', pais: 'ING', nasc: 2002, clube: 'Chelsea', forca: 89 },
@@ -157,7 +157,7 @@ const ESTRELAS_MUNDIAIS = [
   { nome: 'Raphinha', pais: 'BRA', nasc: 1996, clube: 'Barcelona', forca: 88 },
   { nome: 'Federico Valverde', pais: 'URU', nasc: 1998, clube: 'Real Madrid', forca: 88 },
   { nome: 'Phil Foden', pais: 'ING', nasc: 2000, clube: 'Manchester City', forca: 88 },
-  { nome: 'Viktor Gyökeres', pais: 'SUE', nasc: 1998, clube: 'Sporting', forca: 88 },
+  { nome: 'Viktor Gyökeres', pais: 'SUE', nasc: 1998, clube: 'Arsenal', forca: 88 },
   { nome: 'Julián Álvarez', pais: 'ARG', nasc: 2000, clube: 'Atlético de Madrid', forca: 88 },
   { nome: 'Estêvão', pais: 'BRA', nasc: 2007, clube: 'Chelsea', forca: 89 },
   { nome: 'Endrick', pais: 'BRA', nasc: 2006, clube: 'Real Madrid', forca: 88 },
@@ -166,7 +166,7 @@ const ESTRELAS_MUNDIAIS = [
   { nome: 'Ousmane Dembélé', pais: 'FRA', nasc: 1997, clube: 'Paris Saint-Germain', forca: 88 },
   { nome: 'Désiré Doué', pais: 'FRA', nasc: 2005, clube: 'Paris Saint-Germain', forca: 88 },
   { nome: 'Vitinha', pais: 'POR', nasc: 2000, clube: 'Paris Saint-Germain', forca: 88 },
-  { nome: 'Franco Mastantuono', pais: 'ARG', nasc: 2007, clube: 'River Plate', forca: 87 },
+  { nome: 'Franco Mastantuono', pais: 'ARG', nasc: 2007, clube: 'Real Madrid', forca: 87 },
   { nome: 'Kenan Yıldız', pais: 'TUR', nasc: 2005, clube: 'Juventus', forca: 86 }
 ];
 
