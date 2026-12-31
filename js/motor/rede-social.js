@@ -1,4 +1,5 @@
 // ===== MOTOR: REDE SOCIAL (FEED PERSISTENTE, REAÇÕES PÓS-JOGO, MUNDO, MÍDIA & LEI DO EX) =====
+const _tmRs = (k, fb, v) => { const r = typeof t === 'function' ? t(k, v) : k; return r !== k ? r : (v ? String(fb).replace(/\{(\w+)\}/g, (_, x) => (v[x] != null ? v[x] : `{${x}}`)) : fb); };
 
 const RS_MAX_POSTS = 80;
 const RS_FILTROS_VALIDOS = ['todos', 'jogador', 'clube', 'mundo'];
@@ -246,7 +247,7 @@ function _rsGerarResumoTemporada(st, res) {
   const vars = {
     jogador: st.j.nome, clube: clubeNome, ano: st.ano, gols, ass,
     nota: nota ? nota.toFixed(1).replace('.', ',') : '-', notaNum: nota || null, comp: compNome,
-    adv: res.estadoLiga?.lider || 'os rivais', placar: '', pos: res.pos || null,
+    adv: res.estadoLiga?.lider || _tmRs('mot.rs.rivais', 'os rivais'), placar: '', pos: res.pos || null,
     fasePos: res.pos ? `${res.pos}º lugar na liga` : 'temporada corrida'
   };
 
@@ -292,7 +293,7 @@ function gerarPostsPosPartida(e, res) {
   rs.contadorPartidas = (rs.contadorPartidas || 0) + 1;
 
   const ehGol = st.j.pos === 'GOL', vit = r.gp > r.gc, der = r.gp < r.gc;
-  const placar = `${r.gp}x${r.gc}`, advNome = r.adv?.nome || 'o adversário', compNome = r.nome || 'campeonato';
+  const placar = `${r.gp}x${r.gc}`, advNome = r.adv?.nome || _tmRs('mot.rs.adversario', 'o adversário'), compNome = r.nome || 'campeonato';
   const clubeNome = r.time?.nome || c.nome, nota = Number(r.nota || 0);
   const etapa = r.rot?.rodada ? `Rodada ${r.rot.rodada}` : (r.rot?.fase || compNome);
   const ctx = _rsContextoAno(st, `${etapa} · ${compNome}`);
@@ -360,7 +361,7 @@ function gerarPostsLeiDoEx(e, info) {
   garantirRedeSocial(st);
 
   const c = _rsClubeAtual(st);
-  const vars = { jogador: st.j.nome, clubeEx: dados.clubeEx || 'o ex-clube', clubeAtual: dados.clubeAtual || c?.nome || 'o clube atual' };
+  const vars = { jogador: st.j.nome, clubeEx: dados.clubeEx || _tmRs('mot.rs.exClube', 'o ex-clube'), clubeAtual: dados.clubeAtual || c?.nome || _tmRs('mot.rs.clubeAtual', 'o clube atual') };
   const ctx = _rsContextoAno(st, 'Lei do Ex'), ctxObj = _rsCtxObj(st, 'lei_ex');
   const midiaSplit = _rsMidia('lei_ex', {
     clube: vars.clubeAtual, clube2: vars.clubeEx, jogador: vars.jogador,

@@ -1,4 +1,5 @@
 // ===== MOTOR: RIVALIDADE, IDOLATRIA, LEI DO EX, FEED SOCIAL, DESAFIOS E SAVE PORTÁTIL =====
+const _tmExt = (k, fb, v) => { const r = typeof t === 'function' ? t(k, v) : k; return r !== k ? r : (v ? String(fb).replace(/\{(\w+)\}/g, (_, x) => (v[x] != null ? v[x] : `{${x}}`)) : fb); };
 
 function garantirExtras(e = E) {
   if (!e) return;
@@ -173,7 +174,7 @@ function resolverLeiDoEx(acao) {
   if (!pend) return null;
   garantirExtras();
   E.leiDoExPendente = null;
-  const clubeEx = pend.clube, clubeAtual = meuClube()?.nome || 'seu clube';
+  const clubeEx = pend.clube, clubeAtual = meuClube()?.nome || _tmExt('mot.ext.seuClube', 'seu clube');
   const rel = obterRelacaoExClube(clubeEx, true);
   const opcao = ['comemorar', 'contido', 'respeito'].includes(acao) ? acao : 'respeito';
   const estavaVetado = !!rel.vetado, moralAntes = rel.moral;
@@ -187,21 +188,21 @@ function resolverLeiDoEx(acao) {
     rel.moral = limitar(Math.min(rel.moral - 55, -55), -100, 100);
     rel.vetado = true; vetouAgora = !estavaVetado; rel.pontosReconquista = 0;
     rel.metaReconquista = estavaVetado ? Math.min(5, Math.max(rel.metaReconquista + 1, 4)) : 3;
-    rel.motivo = `Provocou a torcida ao marcar pelo ${clubeAtual}`;
+    rel.motivo = _tmExt('mot.ext.lei.motivoProvocou', 'Provocou a torcida ao marcar pelo {clubeAtual}', { clubeAtual });
     rel.ultimoAto = 'comemorar';
-    titulo = `Provocação contra o ${clubeEx}!`;
-    torcidaAtualReacao = `A torcida do ${clubeAtual} vibrou com sua entrega e abraçou você no estádio.`;
-    torcidaExReacao = `A torcida do ${clubeEx} ficou furiosa e vetou seu retorno ao clube!`;
-    resumo = `Você provocou o ${clubeEx}! Torcida do ${clubeAtual} vibrou (+${deltaIdolAtual} idolatria), mas o ${clubeEx} vetou seu retorno até você reconquistar a torcida.`;
+    titulo = _tmExt('mot.ext.lei.titProvocou', 'Provocação contra o {clubeEx}!', { clubeEx });
+    torcidaAtualReacao = _tmExt('mot.ext.lei.atualProvocou', 'A torcida do {clubeAtual} vibrou com sua entrega e abraçou você no estádio.', { clubeAtual });
+    torcidaExReacao = _tmExt('mot.ext.lei.exProvocou', 'A torcida do {clubeEx} ficou furiosa e vetou seu retorno ao clube!', { clubeEx });
+    resumo = _tmExt('mot.ext.lei.resProvocou', 'Você provocou o {clubeEx}! Torcida do {clubeAtual} vibrou (+{delta} idolatria), mas o {clubeEx} vetou seu retorno até você reconquistar a torcida.', { clubeEx, clubeAtual, delta: deltaIdolAtual });
   } else if (opcao === 'contido') {
     deltaIdolAtual = ajustarIdolatriaClube(clubeAtual, 4);
     deltaMid = 2; deltaVest = 2; deltaTec = 2; deltaForma = 0.1;
     rel.moral = limitar(rel.moral - 10, -100, 100);
     rel.ultimoAto = 'contido';
-    titulo = `Comemoração profissional contra o ${clubeEx}`;
-    torcidaAtualReacao = `A torcida do ${clubeAtual} aprovou o equilíbrio sem exageros.`;
-    torcidaExReacao = rel.vetado ? `A torcida do ${clubeEx} manteve a bronca e o veto continua ativo.` : `Leve desgaste no ${clubeEx}, mas sem fechar portas para o futuro.`;
-    resumo = `Você comemorou de forma contida contra o ${clubeEx}: agrado moderado no ${clubeAtual} sem abrir crise com o ex-clube.`;
+    titulo = _tmExt('mot.ext.lei.titContido', 'Comemoração profissional contra o {clubeEx}', { clubeEx });
+    torcidaAtualReacao = _tmExt('mot.ext.lei.atualContido', 'A torcida do {clubeAtual} aprovou o equilíbrio sem exageros.', { clubeAtual });
+    torcidaExReacao = rel.vetado ? _tmExt('mot.ext.lei.exContidoVetado', 'A torcida do {clubeEx} manteve a bronca e o veto continua ativo.', { clubeEx }) : _tmExt('mot.ext.lei.exContidoLivre', 'Leve desgaste no {clubeEx}, mas sem fechar portas para o futuro.', { clubeEx });
+    resumo = _tmExt('mot.ext.lei.resContido', 'Você comemorou de forma contida contra o {clubeEx}: agrado moderado no {clubeAtual} sem abrir crise com o ex-clube.', { clubeEx, clubeAtual });
   } else {
     deltaIdolAtual = ajustarIdolatriaClube(clubeAtual, -8);
     deltaMid = 3; deltaVest = -4; deltaTec = 2; deltaForma = -0.15;
@@ -213,20 +214,20 @@ function resolverLeiDoEx(acao) {
         rel.vetado = false; rel.motivo = ''; rel.moral = Math.max(rel.moral, 12); reconciliou = true;
       }
     }
-    titulo = reconciliou ? `Pazes feitas com o ${clubeEx}!` : `Respeito ao ${clubeEx} divide opiniões`;
-    torcidaAtualReacao = `Parte da torcida do ${clubeAtual} ficou irritada e cobrou mais raça pelo manto atual.`;
+    titulo = reconciliou ? _tmExt('mot.ext.lei.titReconciliou', 'Pazes feitas com o {clubeEx}!', { clubeEx }) : _tmExt('mot.ext.lei.titRespeito', 'Respeito ao {clubeEx} divide opiniões', { clubeEx });
+    torcidaAtualReacao = _tmExt('mot.ext.lei.atualRespeito', 'Parte da torcida do {clubeAtual} ficou irritada e cobrou mais raça pelo manto atual.', { clubeAtual });
     torcidaExReacao = reconciliou
-      ? `A torcida do ${clubeEx} aplaudiu de pé e derrubou o veto ao seu retorno!`
+      ? _tmExt('mot.ext.lei.exReconciliou', 'A torcida do {clubeEx} aplaudiu de pé e derrubou o veto ao seu retorno!', { clubeEx })
       : rel.vetado
-        ? `A torcida do ${clubeEx} aplaudiu o gesto: reconquista avançou para ${rel.pontosReconquista}/${rel.metaReconquista}.`
-        : `A torcida do ${clubeEx} aplaudiu de pé e reforçou o respeito por você.`;
+        ? _tmExt('mot.ext.lei.exRespeitoVetado', 'A torcida do {clubeEx} aplaudiu o gesto: reconquista avançou para {pts}/{meta}.', { clubeEx, pts: rel.pontosReconquista, meta: rel.metaReconquista })
+        : _tmExt('mot.ext.lei.exRespeitoLivre', 'A torcida do {clubeEx} aplaudiu de pé e reforçou o respeito por você.', { clubeEx });
     resumo = reconciliou
-      ? `Você não comemorou contra o ${clubeEx}: a ex-torcida perdoou e reabriu as portas, mas a torcida do ${clubeAtual} cobrou raça.`
-      : `Você levantou as mãos contra o ${clubeEx}. A ex-torcida aplaudiu, mas a torcida do ${clubeAtual} ficou irritada cobrando entrega.`;
+      ? _tmExt('mot.ext.lei.resReconciliou', 'Você não comemorou contra o {clubeEx}: a ex-torcida perdoou e reabriu as portas, mas a torcida do {clubeAtual} cobrou raça.', { clubeEx, clubeAtual })
+      : _tmExt('mot.ext.lei.resRespeito', 'Você levantou as mãos contra o {clubeEx}. A ex-torcida aplaudiu, mas a torcida do {clubeAtual} ficou irritada cobrando entrega.', { clubeEx, clubeAtual });
   }
 
   _mexerRepSeguro('mid', deltaMid); _mexerRepSeguro('vest', deltaVest); _mexerRepSeguro('tec', deltaTec);
-  if (E.j) E.j.forma = limitar((E.j.forma || 0) + deltaForma, -3, 3);
+  if (E.j) E.j.forma = limitar((E.j.forma || 0) + deltaForma, -0.8, 0.8);
   E.relacaoExClubes[clubeEx] = rel;
   const res = {
     tipo: 'lei_do_ex', ano: E.ano, clubeEx, clubeAtual, gols: pend.gols || 1, opcao, titulo, resumo,
@@ -240,31 +241,31 @@ function resolverLeiDoEx(acao) {
 }
 
 function executarReconquistaEx(nomeClube, tipoAcao) {
-  if (!E || !nomeClube) return { ok: false, msg: 'Clube inválido.' };
+  if (!E || !nomeClube) return { ok: false, msg: _tmExt('mot.ext.rec.clubeInvalido', 'Clube inválido.') };
   garantirExtras();
   const rel = obterRelacaoExClube(nomeClube, false);
-  if (!rel || !rel.vetado) return { ok: false, msg: `O ${nomeClube} não está com retorno vetado.` };
-  if (rel.cooldownAno === E.ano) return { ok: false, msg: `Você já agiu para reconquistar o ${nomeClube} nesta temporada. Tente novamente no próximo ano ou não comemore em gols contra eles.` };
-  const clubeAtual = meuClube()?.nome || 'seu clube';
+  if (!rel || !rel.vetado) return { ok: false, msg: _tmExt('mot.ext.rec.naoVetado', 'O {clube} não está com retorno vetado.', { clube: nomeClube }) };
+  if (rel.cooldownAno === E.ano) return { ok: false, msg: _tmExt('mot.ext.rec.cooldown', 'Você já agiu para reconquistar o {clube} nesta temporada. Tente novamente no próximo ano ou não comemore em gols contra eles.', { clube: nomeClube }) };
+  const clubeAtual = meuClube()?.nome || _tmExt('mot.ext.seuClube', 'seu clube');
   const acao = ['desculpas', 'doacao', 'elogio'].includes(tipoAcao) ? tipoAcao : 'desculpas';
   let custo = 0, ganhoPts = 1, ganhoMoral = 16, deltaIdolAtual = 0, deltaMid = 0, deltaVest = 0, deltaTec = 0;
   let torcidaAtualReacao = '', torcidaExReacao = '';
 
   if (acao === 'doacao') {
     custo = custoReconquistaDoacao();
-    if ((E.j?.fortuna || 0) < custo) return { ok: false, msg: `Caixa insuficiente para a ação social no ${nomeClube}.` };
+    if ((E.j?.fortuna || 0) < custo) return { ok: false, msg: _tmExt('mot.ext.rec.semCaixa', 'Caixa insuficiente para a ação social no {clube}.', { clube: nomeClube }) };
     E.j.fortuna = Math.round((E.j.fortuna || 0) - custo);
     ganhoPts = 2; ganhoMoral = 28; deltaMid = 3;
-    torcidaAtualReacao = `A torcida do ${clubeAtual} viu a doação como ação social legítima, sem atrito.`;
-    torcidaExReacao = `A doação para a base do ${nomeClube} comoveu a arquibancada (+2 reconquista).`;
+    torcidaAtualReacao = _tmExt('mot.ext.rec.atualDoacao', 'A torcida do {clubeAtual} viu a doação como ação social legítima, sem atrito.', { clubeAtual });
+    torcidaExReacao = _tmExt('mot.ext.rec.exDoacao', 'A doação para a base do {clube} comoveu a arquibancada (+2 reconquista).', { clube: nomeClube });
   } else if (acao === 'desculpas') {
     deltaIdolAtual = ajustarIdolatriaClube(clubeAtual, -6); deltaVest = -4; deltaMid = -3; ganhoPts = 1; ganhoMoral = 18;
-    torcidaAtualReacao = `A torcida do ${clubeAtual} torceu o nariz para o pedido de desculpas público.`;
-    torcidaExReacao = `Parte da torcida do ${nomeClube} aceitou as desculpas públicas (+1 reconquista).`;
+    torcidaAtualReacao = _tmExt('mot.ext.rec.atualDesculpas', 'A torcida do {clubeAtual} torceu o nariz para o pedido de desculpas público.', { clubeAtual });
+    torcidaExReacao = _tmExt('mot.ext.rec.exDesculpas', 'Parte da torcida do {clube} aceitou as desculpas públicas (+1 reconquista).', { clube: nomeClube });
   } else {
     deltaIdolAtual = ajustarIdolatriaClube(clubeAtual, -4); deltaTec = -3; ganhoPts = 1; ganhoMoral = 15;
-    torcidaAtualReacao = `O técnico e a torcida do ${clubeAtual} estranharam o saudosismo na entrevista.`;
-    torcidaExReacao = `Os elogios ao ${nomeClube} repercutiram bem entre os ex-torcedores (+1 reconquista).`;
+    torcidaAtualReacao = _tmExt('mot.ext.rec.atualElogio', 'O técnico e a torcida do {clubeAtual} estranharam o saudosismo na entrevista.', { clubeAtual });
+    torcidaExReacao = _tmExt('mot.ext.rec.exElogio', 'Os elogios ao {clube} repercutiram bem entre os ex-torcedores (+1 reconquista).', { clube: nomeClube });
   }
 
   _mexerRepSeguro('mid', deltaMid); _mexerRepSeguro('vest', deltaVest); _mexerRepSeguro('tec', deltaTec);
@@ -276,15 +277,15 @@ function executarReconquistaEx(nomeClube, tipoAcao) {
   let reconciliou = false;
   if (rel.pontosReconquista >= rel.metaReconquista) {
     rel.vetado = false; rel.motivo = ''; rel.moral = Math.max(rel.moral, 12); reconciliou = true;
-    torcidaExReacao = `Reconciliação concluída! A torcida do ${nomeClube} retirou o veto e o clube voltou a aceitar seu retorno.`;
+    torcidaExReacao = _tmExt('mot.ext.rec.exConcluida', 'Reconciliação concluída! A torcida do {clube} retirou o veto e o clube voltou a aceitar seu retorno.', { clube: nomeClube });
   }
   E.relacaoExClubes[nomeClube] = rel;
   const msg = reconciliou
-    ? `Torcida do ${nomeClube} reconquistada! O veto caiu e o clube pode voltar a enviar propostas.`
-    : `Reaproximação com o ${nomeClube} registrada (${rel.pontosReconquista}/${rel.metaReconquista}).`;
+    ? _tmExt('mot.ext.rec.msgConcluida', 'Torcida do {clube} reconquistada! O veto caiu e o clube pode voltar a enviar propostas.', { clube: nomeClube })
+    : _tmExt('mot.ext.rec.msgProg', 'Reaproximação com o {clube} registrada ({pts}/{meta}).', { clube: nomeClube, pts: rel.pontosReconquista, meta: rel.metaReconquista });
   const resultado = {
     tipo: 'reconquista', ano: E.ano, clubeEx: nomeClube, clubeAtual, opcao: reconciliou ? 'reconciliacao' : 'respeito',
-    titulo: reconciliou ? `Portas reabertas no ${nomeClube}!` : `Reaproximação com o ${nomeClube}`,
+    titulo: reconciliou ? _tmExt('mot.ext.rec.titConcluida', 'Portas reabertas no {clube}!', { clube: nomeClube }) : _tmExt('mot.ext.rec.titProg', 'Reaproximação com o {clube}', { clube: nomeClube }),
     resumo: msg, torcidaAtualReacao, torcidaExReacao, deltaIdolatriaAtual: deltaIdolAtual, deltaMoralEx: rel.moral - moralAntes,
     deltaMid, deltaVest, deltaTec, deltaForma: 0, custo, vetado: rel.vetado, vetouAgora: false, reconciliou,
     pontosReconquista: rel.pontosReconquista, metaReconquista: rel.metaReconquista, moralEx: rel.moral
@@ -302,41 +303,43 @@ function gerarFeedReacoes(reg) {
   const add = (user, handle, txt, likes) => posts.push({ user, handle, txt, likes });
 
   if (tits.length) {
-    const t0 = tits[0].nome;
-    add('Central da Bola', '@centraldabola', `CAMPEÃO! ${nome} levantou a taça de ${t0} com o ${cl} e colocou o nome na história do clube.`, 12400 + Math.floor(rnd() * 35000));
+    const t0 = typeof tCompeticao === 'function' ? tCompeticao(tits[0].nome) : tits[0].nome;
+    add('Central da Bola', '@centraldabola', _tmExt('mot.ext.feed.campeao', 'CAMPEÃO! {nome} levantou a taça de {t0} com o {cl} e colocou o nome na história do clube.', { nome, t0, cl }), 12400 + Math.floor(rnd() * 35000));
   }
   if (reg.mov === 'Promovido') {
-    add('Arquibancada Raiz', '@arquibancada', `O ${cl} SUBIU DE DIVISÃO! E o ${nome} carregou esse time nas costas a temporada inteira.`, 4200 + Math.floor(rnd() * 14000));
+    add('Arquibancada Raiz', '@arquibancada', _tmExt('mot.ext.feed.promovido', 'O {cl} SUBIU DE DIVISÃO! E o {nome} carregou esse time nas costas a temporada inteira.', { cl, nome }), 4200 + Math.floor(rnd() * 14000));
   } else if (reg.mov === 'Rebaixado') {
-    add('Corneta FC', '@cornetafc', `Que fase do ${cl}... caiu de divisão. Será que o ${nome} fica pra tentar subir ou pula fora na janela?`, 3100 + Math.floor(rnd() * 9000));
+    add('Corneta FC', '@cornetafc', _tmExt('mot.ext.feed.rebaixado', 'Que fase do {cl}... caiu de divisão. Será que o {nome} fica pra tentar subir ou pula fora na janela?', { cl, nome }), 3100 + Math.floor(rnd() * 9000));
   }
   if (reg.evolucaoClube?.delta >= 2) {
-    add('Olheiro Nacional', '@olheirobr', `Impressionante o salto do ${cl} com o ${nome} liderando o projeto. Já tá contratando em outro patamar.`, 2800 + Math.floor(rnd() * 8500));
+    add('Olheiro Nacional', '@olheirobr', _tmExt('mot.ext.feed.evolucao', 'Impressionante o salto do {cl} com o {nome} liderando o projeto. Já tá contratando em outro patamar.', { cl, nome }), 2800 + Math.floor(rnd() * 8500));
   }
   if (reg.escandalo) {
-    add('Plantão Esportivo', '@plantaoesp', `URGENTE: ${nome} citado em investigação! Bastidores em polvorosa e patrocinadores já repensando contrato.`, 28000 + Math.floor(rnd() * 60000));
+    add('Plantão Esportivo', '@plantaoesp', _tmExt('mot.ext.feed.escandalo', 'URGENTE: {nome} citado em investigação! Bastidores em polvorosa e patrocinadores já repensando contrato.', { nome }), 28000 + Math.floor(rnd() * 60000));
   }
   const escClube = (E.escandalosClube || []).find(x => x.ano === reg.ano);
   if (escClube) {
     add('Tribunal da Bola', '@tribunaldabola', escClube.comprouJuiz
-      ? `INACREDITÁVEL! Processo contra o ${escClube.clube} foi arquivado de forma suspeita. Torcedores rivais falam em "juiz comprado" no tapetão!`
-      : `BOMBA! ${escClube.clube} condenado por corrupção: ${escClube.cassados.length ? `perdeu ${escClube.cassados.join(', ')}!` : 'sofreu punição pesada e perdeu pontos/prestígio!'}`, 35000 + Math.floor(rnd() * 75000));
+      ? _tmExt('mot.ext.feed.escClubeJuiz', 'INACREDITÁVEL! Processo contra o {cl} foi arquivado de forma suspeita. Torcedores rivais falam em "juiz comprado" no tapetão!', { cl: escClube.clube })
+      : (escClube.cassados.length
+        ? _tmExt('mot.ext.feed.escClubeCassados', 'BOMBA! {cl} condenado por corrupção: perdeu {cassados}!', { cl: escClube.clube, cassados: escClube.cassados.join(', ') })
+        : _tmExt('mot.ext.feed.escClubePunido', 'BOMBA! {cl} condenado por corrupção: sofreu punição pesada e perdeu pontos/prestígio!', { cl: escClube.clube })), 35000 + Math.floor(rnd() * 75000));
   }
   if (E.atrasoSalario && E.atrasoSalario.clube === cl && E.atrasoSalario.mesesRestantes > 0) {
-    add('Bastidores FC', '@bastidoresfc', `Crise no ${cl}: salários atrasados há meses e o elenco dividido entre jogar no amor ou fazer greve.`, 2900 + Math.floor(rnd() * 8000));
+    add('Bastidores FC', '@bastidoresfc', _tmExt('mot.ext.feed.atraso', 'Crise no {cl}: salários atrasados há meses e o elenco dividido entre jogar no amor ou fazer greve.', { cl }), 2900 + Math.floor(rnd() * 8000));
   }
   if (!ehGoleiro() && reg.t?.gols >= 25) {
-    add('Estatística Pura', '@futdados', `${reg.t.gols} gols de ${nome} na temporada pelo ${cl}. Números de videogame.`, 9500 + Math.floor(rnd() * 25000));
+    add('Estatística Pura', '@futdados', _tmExt('mot.ext.feed.gols', '{gols} gols de {nome} na temporada pelo {cl}. Números de videogame.', { gols: reg.t.gols, nome, cl }), 9500 + Math.floor(rnd() * 25000));
   } else if (reg.nota >= 7.5) {
-    add('Mesa Redonda', '@mesaredonda', `Nota ${reg.nota.toFixed(1).replace('.', ',')} de média pro ${nome}. Difícil deixar um cara desses fora da seleção.`, 5100 + Math.floor(rnd() * 15000));
+    add('Mesa Redonda', '@mesaredonda', _tmExt('mot.ext.feed.notaAlta', 'Nota {nota} de média pro {nome}. Difícil deixar um cara desses fora da seleção.', { nota: reg.nota.toFixed(1).replace('.', ','), nome }), 5100 + Math.floor(rnd() * 15000));
   } else if (reg.nota > 0 && reg.nota < 6.2) {
-    add('Torcedor Pistola', '@torcedorpistola', `Temporada abaixo do esperado do ${nome} no ${cl}. Precisa acordar no próximo ano.`, 1200 + Math.floor(rnd() * 4500));
+    add('Torcedor Pistola', '@torcedorpistola', _tmExt('mot.ext.feed.notaBaixa', 'Temporada abaixo do esperado do {nome} no {cl}. Precisa acordar no próximo ano.', { nome, cl }), 1200 + Math.floor(rnd() * 4500));
   }
   if (reg.clubeMeio) {
-    add('Mercado da Bola', '@mercadobola', `Mudança no meio do ano: ${nome} trocou o ${reg.clubeMeio.deNome} pelo ${reg.clubeMeio.paraNome}. Aposta ousada!`, 6300 + Math.floor(rnd() * 18000));
+    add('Mercado da Bola', '@mercadobola', _tmExt('mot.ext.feed.clubeMeio', 'Mudança no meio do ano: {nome} trocou o {de} pelo {para}. Aposta ousada!', { nome, de: reg.clubeMeio.deNome, para: reg.clubeMeio.paraNome }), 6300 + Math.floor(rnd() * 18000));
   }
   if (posts.length < 3) {
-    add('Resenha do Terrão', '@resenhaterrao', `Mais um ano de ${nome} no ${cl} (${reg.pos}º na liga). Vamos ver o que vem na próxima janela.`, 800 + Math.floor(rnd() * 3500));
+    add('Resenha do Terrão', '@resenhaterrao', _tmExt('mot.ext.feed.padrao', 'Mais um ano de {nome} no {cl} ({pos}º na liga). Vamos ver o que vem na próxima janela.', { nome, cl, pos: reg.pos }), 800 + Math.floor(rnd() * 3500));
   }
   return posts.slice(0, 3);
 }
@@ -383,38 +386,33 @@ function prepararAtrasoSalario() {
     ? sorteia([3, 4, 6, 8, 12, 18, 24])
     : medio ? sorteia([2, 3, 4, 6, 12]) : sorteia([2, 3, 4]);
   const valorTotal = Math.round(E.contrato.sal * meses);
-  const textoPrazo = meses >= 12
-    ? (meses === 12 ? '1 ano inteiro' : meses === 24 ? '2 anos inteiros' : `${meses} meses`)
-    : `${meses} meses`;
+  const textoPrazo = meses === 12 ? _tmExt('mot.ext.atr.umAno', '1 ano inteiro') : meses === 24 ? _tmExt('mot.ext.atr.doisAnos', '2 anos inteiros') : _tmExt('mot.ext.atr.meses', '{n} meses', { n: meses });
   E.atrasoEvento = { clube: c.nome, meses, valorTotal, textoPrazo };
 }
 
 function aplicarAtrasoSalario(acao) {
   garantirExtras();
-  const ev = E.atrasoEvento;
-  const c = meuClube();
+  const ev = E.atrasoEvento, c = meuClube();
   if (!ev || !c) return '';
   if (acao === 'jogar') {
     E.atrasoSalario = { clube: c.nome, mesesRestantes: ev.meses, mesesOriginais: ev.meses, jogando: true };
     bonusFidelidadeIdolatria(c.nome);
-    return `Você topou entrar em campo mesmo sem receber pelos próximos ${ev.textoPrazo}. A torcida e o vestiário te abraçaram como líder.`;
+    return _tmExt('mot.ext.atr.jogar', 'Você topou entrar em campo mesmo sem receber pelos próximos {prazo}. A torcida e o vestiário te abraçaram como líder.', { prazo: ev.textoPrazo });
   }
   if (acao === 'greve') {
     const fracaoFora = limitar(ev.meses / 10, 0.25, 0.85);
     E.mod.fora = Math.max(E.mod.fora || 0, fracaoFora);
-    const cedeu = rnd() < 0.35;
-    if (cedeu) {
+    if (rnd() < 0.35) {
       E.atrasoSalario = null;
-      return `Você se recusou a jogar sem salário. Pressionada pela greve, a diretoria arrumou um empréstimo de emergência e quitou tudo, mas o técnico ficou pistola com você.`;
+      return _tmExt('mot.ext.atr.greveCedeu', 'Você se recusou a jogar sem salário. Pressionada pela greve, a diretoria arrumou um empréstimo de emergência e quitou tudo, mas o técnico ficou pistola com você.');
     }
     E.atrasoSalario = { clube: c.nome, mesesRestantes: Math.max(2, Math.round(ev.meses * 0.7)), mesesOriginais: ev.meses, jogando: false };
-    return `Você cruzou os braços e ficou fora de campo durante o calote (${ev.textoPrazo}). O clima no CT azedou de vez.`;
+    return _tmExt('mot.ext.atr.greveFora', 'Você cruzou os braços e ficou fora de campo durante o calote ({prazo}). O clima no CT azedou de vez.', { prazo: ev.textoPrazo });
   }
-  // justiça
   const acordo = Math.round(ev.valorTotal * (0.55 + rnd() * 0.35));
   E.j.fortuna += acordo;
   E.atrasoSalario = null;
-  return `Você acionou a Justiça do Trabalho, recebeu parte dos atrasados em acordo e forçou a saída na próxima janela.`;
+  return _tmExt('mot.ext.atr.justica', 'Você acionou a Justiça do Trabalho, recebeu parte dos atrasados em acordo e forçou a saída na próxima janela.');
 }
 
 function descontarAtrasoNoSalario(salBase, meses) {
@@ -433,7 +431,7 @@ function aplicarCondenacaoClube(comprouJuiz = false) {
   if (!c) return '';
   if (comprouJuiz) {
     E.escandalosClube.push({ ano: E.ano, clube: c.nome, comprouJuiz: true, cassados: [] });
-    return `Nos bastidores, a diretoria do ${c.nome} gastou pesado com advogados e "amigos" no tribunal. O juiz arquivou o processo e nenhum título foi perdido.`;
+    return _tmExt('mot.ext.cor.juiz', 'Nos bastidores, a diretoria do {clube} gastou pesado com advogados e "amigos" no tribunal. O juiz arquivou o processo e nenhum título foi perdido.', { clube: c.nome });
   }
   // Condenação real: cassa de 1 a 3 títulos anteriores do clube (incluindo os seus!)
   const qtd = 1 + Math.floor(rnd() * 3);
@@ -453,44 +451,41 @@ function aplicarCondenacaoClube(comprouJuiz = false) {
   c.rep = Math.round(limitar((c.rep ?? 60) - 16, 15, 99));
   E.escandalosClube.push({ ano: E.ano, clube: c.nome, comprouJuiz: false, cassados: nomesCassados });
   return nomesCassados.length
-    ? `Condenação confirmada! O tribunal cassou ${nomesCassados.join(', ')} do ${c.nome} e aplicou punição pesada ao clube.`
-    : `Condenação confirmada! O ${c.nome} foi multado, perdeu prestígio e sofreu queda forte de força no elenco.`;
+    ? _tmExt('mot.ext.cor.cassados', 'Condenação confirmada! O tribunal cassou {cassados} do {clube} e aplicou punição pesada ao clube.', { cassados: nomesCassados.join(', '), clube: c.nome })
+    : _tmExt('mot.ext.cor.punido', 'Condenação confirmada! O {clube} foi multado, perdeu prestígio e sofreu queda forte de força no elenco.', { clube: c.nome });
 }
 
 // ---------- 8. EXPORTAR / IMPORTAR SAVE ----------
-function exportarSaveJson() {
-  if (!E) return '';
-  return JSON.stringify({ formato: 'dtg-save-v1', salvoEm: new Date().toISOString(), estado: E });
-}
-
+function exportarSaveJson() { return E ? JSON.stringify({ formato: 'dtg-save-v1', salvoEm: new Date().toISOString(), estado: E }) : ''; }
 function exportarSaveCodigo() {
-  const json = exportarSaveJson();
-  if (!json) return '';
-  const bytes = new TextEncoder().encode(json);
-  let bin = '';
+  const json = exportarSaveJson(); if (!json) return '';
+  const bytes = new TextEncoder().encode(json); let bin = '';
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   return 'DTG1:' + btoa(bin);
 }
-
+const _sanitizarCorHex = (cor, fb) => (typeof cor === 'string' && /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(cor.trim()) ? cor.trim() : fb);
 function importarSaveTexto(texto) {
   const limpo = String(texto || '').trim();
-  if (!limpo) return { ok: false, erro: 'Cole um código de save ou selecione um arquivo JSON.' };
+  if (!limpo) return { ok: false, erro: _tmExt('mot.ext.save.vazio', 'Cole um código de save ou selecione um arquivo JSON.') };
   try {
     let jsonStr = limpo;
     if (limpo.startsWith('DTG1:')) {
-      const bin = atob(limpo.slice(5).trim());
-      const bytes = new Uint8Array(bin.length);
+      const bin = atob(limpo.slice(5).trim()), bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       jsonStr = new TextDecoder().decode(bytes);
     }
     const obj = JSON.parse(jsonStr);
     const est = obj?.estado && obj.estado.j ? obj.estado : (obj?.j && obj?.clubes ? obj : null);
-    if (!est || !est.j || !est.clubes) return { ok: false, erro: 'Save inválido ou corrompido.' };
-    E = garantirEstado(est);
-    garantirExtras(E);
-    salvar();
+    const ehObj = v => v && typeof v === 'object' && !Array.isArray(v);
+    if (!ehObj(est) || !ehObj(est.j) || !ehObj(est.clubes) || !Object.keys(est.clubes).length || typeof est.clube !== 'string' || !Object.prototype.hasOwnProperty.call(est.clubes, est.clube)) {
+      return { ok: false, erro: _tmExt('mot.ext.save.invalido', 'Save inválido ou corrompido.') };
+    }
+    for (const c of Object.values(est.clubes)) {
+      if (!ehObj(c)) continue;
+      c.c1 = _sanitizarCorHex(c.c1, '#252d37'); c.c2 = _sanitizarCorHex(c.c2, '#e5be54');
+      for (const k of Object.keys(c)) if (/^c\d+$/.test(k) && k !== 'c1' && k !== 'c2') c[k] = _sanitizarCorHex(c[k], '#14171a');
+    }
+    E = garantirEstado(est); garantirExtras(E); salvar();
     return { ok: true, nome: E.j.nome, ano: E.ano };
-  } catch {
-    return { ok: false, erro: 'Não foi possível ler esse save. Verifique se o código está completo.' };
-  }
+  } catch { return { ok: false, erro: _tmExt('mot.ext.save.erro', 'Não foi possível ler esse save. Verifique se o código está completo.') }; }
 }

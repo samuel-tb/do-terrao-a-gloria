@@ -3,7 +3,7 @@
   'use strict';
 
   const MAX_SUBS = 5;
-  const FASES_PARADA = new Set(['falta', 'penalti', 'impedimento', 'lateral', 'escanteio', 'tiroMeta', 'gol', 'comemoracao', 'intervalo']);
+  const FASES_PARADA = new Set(['falta', 'penalti', 'impedimento', 'lateral', 'escanteio', 'tiroMeta', 'gol', 'comemoracao', 'intervalo', 'contagem']);
   const FASES_CRITICAS = new Set(['falta', 'penalti', 'lateral', 'escanteio', 'tiroMeta', 'var']);
   const SETOR_POS = {
     ZAG: 'def', LD: 'def', LE: 'def',
@@ -46,8 +46,8 @@
     estado.acrescimo2 = 0;
     estado.acrescimoAtivo = 0;
     estado.minExtra = 0;
-    estado.subsFeitas = [];
-    estado.subsPendentes = [0, 0];
+    if (!Array.isArray(estado.subsFeitas)) estado.subsFeitas = [];
+    if (!Array.isArray(estado.subsPendentes)) estado.subsPendentes = [0, 0];
     estado.subAviso = null;
 
     const pontosAcr = [0, 0];
@@ -57,10 +57,16 @@
     let subIntervaloChecado = false;
 
     // Configuração de substituições por time (2 a 4 em média, até MAX_SUBS)
-    const subsCount = [0, 0];
+    const contarSubs = time => (Array.isArray(estado.subsFeitas)
+      ? estado.subsFeitas.reduce((n, s) => n + (s && (s.lado === time || (s.lado == null && s.time === time)) ? 1 : 0), 0)
+      : 0);
     const subsPendentes = estado.subsPendentes;
     const metaSubs = [2 + Math.floor(Math.random() * 3), 2 + Math.floor(Math.random() * 3)];
     const proxSubMin = [56 + Math.random() * 7, 57 + Math.random() * 7];
+    const temBancoEscalacao = [
+      Array.isArray(cfg.bancoMeu) && cfg.bancoMeu.length > 0,
+      Array.isArray(cfg.bancoAdv) && cfg.bancoAdv.length > 0
+    ];
     const bancos = [
       Array.isArray(cfg.bancoMeu) ? cfg.bancoMeu.map(b => ({ ...b })) : [],
       Array.isArray(cfg.bancoAdv) ? cfg.bancoAdv.map(b => ({ ...b })) : []
@@ -111,13 +117,17 @@
         if (idx >= 0) escolhido = banco.splice(idx, 1)[0];
       }
 
+      if (!escolhido && temBancoEscalacao[time]) return null;
+
       let num = escolhido && Number(escolhido.num) > 0 && !usadosNums.has(Number(escolhido.num))
         ? Number(escolhido.num) : 0;
+      if (!num && escolhido && Number(escolhido.num) > 0) num = Number(escolhido.num);
       if (!num) {
+        const numsBanco = new Set(banco.map(b => Number(b?.num)).filter(n => n > 0));
         for (let n = 12; n <= 35; n++) {
-          if (!usadosNums.has(n)) { num = n; break; }
+          if (!usadosNums.has(n) && !numsBanco.has(n)) { num = n; break; }
         }
-        if (!num) num = 12 + subsCount[time];
+        if (!num) num = 12 + contarSubs(time);
       }
 
       let nome = escolhido && escolhido.nome ? String(escolhido.nome) : '';
@@ -160,11 +170,13 @@
     }
 
     function executarSub(time) {
-      if (!FASES_PARADA.has(estado.fase) || subsCount[time] >= MAX_SUBS) return false;
+      if (!FASES_PARADA.has(estado.fase) || contarSubs(time) >= MAX_SUBS) return false;
       const p = escolherQuemSai(time);
       if (!p) return false;
       const res = escolherReserva(time, p.pos);
-      const sai = p.nome, saiNum = p.num;
+      if (!res || !res.nome) return false;
+      const saiRes = window.JogarEstado?.resolverJogadorEscalacao?.(cfg, time, p);
+      const sai = saiRes?.nome || p.nome, saiNum = saiRes?.num || p.num;
       p.nome = res.nome;
       p.num = res.num;
       p.stamina = 1.0;
@@ -172,7 +184,6 @@
       p.caido = 0;
       p._jaSubstituido = true;
 
-      subsCount[time]++;
       const minAtual = Math.floor(estado.min);
       const reg = { min: minAtual, lado: time, sai, saiNum, entra: p.nome, entraNum: p.num, pos: p.pos };
       estado.subsFeitas.push(reg);
@@ -195,7 +206,7 @@
         subIntervaloChecado = true;
         for (let time = 0; time < 2; time++) {
           const limite = limiteSubsTime(time);
-          if (subsCount[time] + subsPendentes[time] >= limite) continue;
+          if (contarSubs(time) + subsPendentes[time] >= limite) continue;
           const perdendo = time === 0 ? estado.gp < estado.gc : estado.gc < estado.gp;
           if (temJogadorUrgente(time, 0.58) || perdendo) subsPendentes[time]++;
         }
@@ -204,7 +215,7 @@
       if (estado.tempoParte !== 2 || estado.min < 55 || estado.min > 88) return;
       for (let time = 0; time < 2; time++) {
         const limite = limiteSubsTime(time);
-        if (subsCount[time] + subsPendentes[time] >= limite) continue;
+        if (contarSubs(time) + subsPendentes[time] >= limite) continue;
         if (estado.min >= proxSubMin[time]) {
           subsPendentes[time]++;
           proxSubMin[time] = estado.min + 5.5 + Math.random() * 5.5;
@@ -216,7 +227,7 @@
       enfileirarSubstituicoes();
       if (estado.encerrado || !FASES_PARADA.has(estado.fase)) return;
       for (let time = 0; time < 2; time++) {
-        while (subsPendentes[time] > 0 && subsCount[time] < MAX_SUBS) {
+        while (subsPendentes[time] > 0 && contarSubs(time) < MAX_SUBS) {
           if (!executarSub(time)) {
             subsPendentes[time] = 0;
             break;

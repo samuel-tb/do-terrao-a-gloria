@@ -1,4 +1,5 @@
 // ===== MOTOR: REPUTAÇÃO, DECISÕES E LEGADO =====
+const _tm = (k, fb, v) => { const r = typeof t === 'function' ? t(k, v) : k; return r !== k ? r : (v ? String(fb).replace(/\{(\w+)\}/g, (_, x) => (v[x] != null ? v[x] : `{${x}}`)) : fb); };
 // ---------- reputação ----------
 const mexer = (k, v) => { E.rep[k] = limitar(E.rep[k] + v, 0, 100); };
 function mudarReputacao(reg, nota) {
@@ -18,13 +19,13 @@ function investigar(reg) {
     if (E.mod.juiz) { const nomes = reg.titulos.filter(t => !t.ind); cassado = nomes.length; E.titulos = E.titulos.filter(t => !nomes.includes(t)); reg.titulos = reg.titulos.filter(t => t.ind); }
     if (j.pego >= 3 || j.sujeira >= 7) {
       E.banido = true;
-      const textoBan = 'A investigação comprovou seu envolvimento em esquemas fora das regras. Você foi banido definitivamente do futebol.';
+      const textoBan = _tm('mot.ban.texto', 'A investigação comprovou seu envolvimento em esquemas fora das regras. Você foi banido definitivamente do futebol.');
       const fimBan = {
         tipo: 'banido',
-        titulo: 'Banido do futebol',
-        nomeReal: 'Banimento definitivo por fraude esportiva',
-        motivo: 'Envolvimento comprovado em esquemas irregulares investigados pela entidade esportiva.',
-        desfecho: 'Banimento permanente do futebol profissional.',
+        titulo: _tm('mot.ban.titulo', 'Banido do futebol'),
+        nomeReal: _tm('mot.ban.nomeReal', 'Banimento definitivo por fraude esportiva'),
+        motivo: _tm('mot.ban.motivo', 'Envolvimento comprovado em esquemas irregulares investigados pela entidade esportiva.'),
+        desfecho: _tm('mot.ban.desfecho', 'Banimento permanente do futebol profissional.'),
         texto: textoBan,
         descricao: textoBan,
         falecido: false,
@@ -71,18 +72,18 @@ function sortearDecisoes() {
 function gerarColegaPiramide() {
   const c = meuClube();
   const nome = (typeof sortearColegaReal === 'function' && sortearColegaReal(c, E.ano))
-    || (typeof gerarNomeRegenParaPais === 'function' ? gerarNomeRegenParaPais(c.pais, E.ano) : 'Um companheiro');
+    || (typeof gerarNomeRegenParaPais === 'function' ? gerarNomeRegenParaPais(c.pais, E.ano) : _tm('mot.pir.companheiro', 'Um companheiro'));
   const confiavel = rnd() < 0.8;
   const papel = sorteia(confiavel
-    ? ['Capitão', 'Veterano do elenco', 'Ídolo da torcida', 'Titular absoluto', 'Líder do vestiário']
-    : ['Reserva', 'Contratação recente', 'Jogador emprestado', 'Titular contestado']);
+    ? [_tm('mot.pir.papel.capitao', 'Capitão'), _tm('mot.pir.papel.veterano', 'Veterano do elenco'), _tm('mot.pir.papel.idolo', 'Ídolo da torcida'), _tm('mot.pir.papel.titular', 'Titular absoluto'), _tm('mot.pir.papel.lider', 'Líder do vestiário')]
+    : [_tm('mot.pir.papel.reserva', 'Reserva'), _tm('mot.pir.papel.recente', 'Contratação recente'), _tm('mot.pir.papel.emprestado', 'Jogador emprestado'), _tm('mot.pir.papel.contestado', 'Titular contestado')]);
   const confianca = confiavel ? 75 + Math.floor(rnd() * 22) : 25 + Math.floor(rnd() * 25);
   const status = confiavel
-    ? sorteia(['Muito confiável', 'Referência do grupo', 'Querido por todos'])
-    : sorteia(['Pouco confiável', 'Visto com desconfiança', 'Ainda sem a confiança do grupo']);
+    ? sorteia([_tm('mot.pir.status.muito', 'Muito confiável'), _tm('mot.pir.status.referencia', 'Referência do grupo'), _tm('mot.pir.status.querido', 'Querido por todos')])
+    : sorteia([_tm('mot.pir.status.pouco', 'Pouco confiável'), _tm('mot.pir.status.desconfianca', 'Visto com desconfiança'), _tm('mot.pir.status.semConfianca', 'Ainda sem a confiança do grupo')]);
   E.piramide = { nome, papel, confiavel, confianca, status };
 }
-const preencherColega = txt => (typeof txt === 'string' ? txt.replace(/{colega}/g, E.piramide?.nome || 'seu companheiro') : txt);
+const preencherColega = txt => (typeof txt === 'string' ? txt.replace(/{colega}/g, E.piramide?.nome || _tm('mot.pir.seuCompanheiro', 'seu companheiro')) : txt);
 function eventoDecisaoValido(ev) {
   if (!ev) return false;
   if (ev.id === 'agiota-oferta' && (agiotaAtivo() || !(dividaBanco() > 0))) return false;
@@ -104,7 +105,8 @@ const decisaoAtual = () => EVENTOS.find(e => e.id === E.decisoes[0]);
 function decidir(i) {
   garantirEstado();
   limparDecisoesInvalidas();
-  const evAtual = decisaoAtual();
+  const evBruto = decisaoAtual();
+  const evAtual = (evBruto && typeof tEvento === 'function') ? tEvento(evBruto) : evBruto;
   if (!evAtual || !Array.isArray(evAtual.op) || !evAtual.op.length) return;
   const op = evAtual.op[i] || evAtual.op[0], j = E.j, antes = { ...E.rep }, dinheiro = j.fortuna, forca = j.ovr;
   let res = op;
@@ -159,19 +161,19 @@ function decidir(i) {
     const textoFim = (typeof fc === 'object' && fc?.texto) ? fc.texto : res.r;
     const nomeRealFim = (typeof fc === 'object' && fc?.nomeReal)
       ? fc.nomeReal
-      : (ehRemedioFatal ? 'Arritmia Ventricular Fulminante por Sobrecarga Metabólica' : evAtual.t);
+      : (ehRemedioFatal ? _tm('mot.fim.remedioNomeReal', 'Arritmia Ventricular Fulminante por Sobrecarga Metabólica') : evAtual.t);
     const motivoFimTxt = (typeof fc === 'object' && fc?.motivo)
       ? fc.motivo
       : (ehRemedioFatal
-        ? 'Reação adversa grave ao composto metabólico experimental administrado fora dos protocolos clínicos homologados.'
+        ? _tm('mot.fim.remedioMotivo', 'Reação adversa grave ao composto metabólico experimental administrado fora dos protocolos clínicos homologados.')
         : evAtual.d || evAtual.t);
     const desfechoFim = (typeof fc === 'object' && fc?.desfecho)
       ? fc.desfecho
-      : (ehFatal ? 'Parada cardiorrespiratória irreversível durante o treinamento (óbito).' : 'Encerramento definitivo da carreira profissional.');
+      : (ehFatal ? _tm('mot.fim.fatalDesfecho', 'Parada cardiorrespiratória irreversível durante o treinamento (óbito).') : _tm('mot.fim.naoFatalDesfecho', 'Encerramento definitivo da carreira profissional.'));
     fimCarreira = {
       tipo: ehFatal ? (fc?.tipo || 'infarto') : (typeof fc === 'object' && fc?.tipo ? fc.tipo : (typeof fc === 'string' ? fc : 'doenca')),
       causa,
-      titulo: (typeof fc === 'object' && fc?.titulo) ? fc.titulo : (ehRemedioFatal ? 'Morte súbita por complicação cardíaca' : evAtual.t),
+      titulo: (typeof fc === 'object' && fc?.titulo) ? fc.titulo : (ehRemedioFatal ? _tm('mot.fim.remedioTitulo', 'Morte súbita por complicação cardíaca') : evAtual.t),
       nomeReal: nomeRealFim,
       motivo: motivoFimTxt,
       desfecho: desfechoFim,
@@ -202,8 +204,8 @@ function decidir(i) {
   let txtResp = extraTxt || preencherColega(res.r);
   if (ef.agiota?.bens && resAgiota) {
     txtResp += resAgiota.quitou
-      ? ' Dívida com o agiota quitada.'
-      : (resAgiota.pago > 0 ? ` Abatido ${fmtReaisMotor(resAgiota.pago)} da dívida (restam ${fmtReaisMotor(resAgiota.saldoRestante)}).` : '');
+      ? ' ' + _tm('mot.agiota.quitada', 'Dívida com o agiota quitada.')
+      : (resAgiota.pago > 0 ? ' ' + _tm('mot.agiota.abatido', 'Abatido {pago} da dívida (restam {restante}).', { pago: fmtReaisMotor(resAgiota.pago), restante: fmtReaisMotor(resAgiota.saldoRestante) }) : '');
   }
   E.resposta = { t: evAtual.t, escolha: op.t, txt: txtResp, saidaForcada: !!ef.saidaForcada, dinheiro: deltaDinheiro, ovr: +(j.ovr - forca).toFixed(1), fora: ef.fora || 0,
     perdeTudo: !!ef.perdeTudo, fimCarreira, devendo: dividaBanco(),
@@ -232,27 +234,27 @@ function legado() {
   const baseNome = nomes.find(n => pts >= n[0])[1];
   const fm = E.fimMotivo || E.motivoFim || E.encerradoPor;
   const ehFatal = !!(fm?.falecido || fm?.fatal);
-  let nome = baseNome, epilogo = 'Pendurou as chuteiras no próprio tempo.';
+  let nome = baseNome, epilogo = _tm('mot.leg.epilogoPadrao', 'Pendurou as chuteiras no próprio tempo.');
   if (E.banido || fm?.tipo === 'banido') {
-    epilogo = fm?.texto || 'Carreira encerrada após banimento definitivo do futebol.';
+    epilogo = fm?.texto || _tm('mot.leg.epilogoBanido', 'Carreira encerrada após banimento definitivo do futebol.');
   } else if (fm?.tipo === 'agiota') {
     nome = `${baseNome} · Vida interrompida`;
     epilogo = fm.texto;
   } else if (ehFatal) {
     nome = pts >= 230 ? 'Lenda eternizada em campo' : `${baseNome} · Eternizado em campo`;
-    epilogo = fm.texto || 'Partiu fazendo o que mais amava dentro das quatro linhas.';
+    epilogo = fm.texto || _tm('mot.leg.epilogoFatal', 'Partiu fazendo o que mais amava dentro das quatro linhas.');
   } else if (fm?.tipo === 'infarto') {
     nome = `${baseNome} · Interrompido pelo coração`;
-    epilogo = fm.texto || 'Um susto cardíaco em campo interrompeu a carreira antes da hora.';
+    epilogo = fm.texto || _tm('mot.leg.epilogoInfarto', 'Um susto cardíaco em campo interrompeu a carreira antes da hora.');
   } else if (fm?.tipo === 'doenca') {
     nome = `${baseNome} · Aposentadoria médica`;
-    epilogo = fm.texto || 'Uma doença rara encerrou a carreira precocemente.';
+    epilogo = fm.texto || _tm('mot.leg.epilogoDoenca', 'Uma doença rara encerrou a carreira precocemente.');
   }
   return {
     pts: Math.round(pts),
     nome,
     epilogo,
-    motivo: fm || (E.banido ? { tipo: 'banido', titulo: 'Banido do futebol', texto: epilogo, descricao: epilogo, fatal: false, falecido: false, encerraCarreira: true } : { tipo: 'aposentou', titulo: 'Aposentadoria', texto: epilogo, descricao: epilogo, fatal: false, falecido: false, encerraCarreira: true }),
+    motivo: fm || (E.banido ? { tipo: 'banido', titulo: _tm('mot.ban.titulo', 'Banido do futebol'), texto: epilogo, descricao: epilogo, fatal: false, falecido: false, encerraCarreira: true } : { tipo: 'aposentou', titulo: _tm('mot.leg.tituloAposentadoria', 'Aposentadoria'), texto: epilogo, descricao: epilogo, fatal: false, falecido: false, encerraCarreira: true }),
     imprevistoFatal: E.imprevistoFatal || (ehFatal ? fm : null),
     pico,
     ptsLegadoForaCampo: resFin.pontosLegado,

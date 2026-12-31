@@ -35,6 +35,74 @@ const escVagaPosicao = pos => {
 };
 const escNumCamisa = slot => (typeof NUM_CAMISA !== 'undefined' ? NUM_CAMISA[slot] : ESC_SLOTS[slot]?.num) || (slot + 1);
 const escNormNome = nome => String(nome || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const escNumeroValido = n => { const num = Number(n); return Number.isInteger(num) && num >= 1 && num <= 99 ? num : null; };
+
+function garantirCamisasUnicasTime(titulares, banco, opts = {}) {
+  const tits = Array.isArray(titulares) ? titulares : [];
+  const ban = Array.isArray(banco) ? banco : [];
+  const todos = [...tits, ...ban].filter(Boolean);
+  if (!todos.length) return;
+
+  const usuario = todos.find(p => p.ehUsuario) || null;
+  const numUsuarioForcado = escNumeroValido(opts.numUsuario);
+  let numPreferido = escNumeroValido(opts.numPreferido);
+  let numVagaEu = null;
+
+  if (usuario) {
+    const vaga = usuario.slot != null && usuario.slot < 11 ? usuario.slot : escVagaPosicao(usuario.pos);
+    numVagaEu = escNumeroValido(escNumCamisa(vaga));
+    if (numUsuarioForcado && usuario.num !== numUsuarioForcado) {
+      if (!numPreferido && escNumeroValido(usuario.num)) numPreferido = usuario.num;
+      usuario.num = numUsuarioForcado;
+    }
+  }
+
+  const usados = new Set(), reservados = new Set();
+  for (const p of todos) { const n = escNumeroValido(p.num); if (n) reservados.add(n); }
+  if (usuario) {
+    const nEu = escNumeroValido(usuario.num) || numVagaEu || numPreferido || 99;
+    usuario.num = nEu;
+    usados.add(nEu);
+    reservados.add(nEu);
+  }
+
+  const escolherLivre = p => {
+    const ehGol = p.pos === 'GOL', cands = [];
+    for (const c of [numVagaEu, numPreferido]) {
+      if (c && (!ehGol || c === 1 || c === 12 || c === 23)) cands.push(c);
+    }
+    if (ehGol) cands.push(1, 12, 23, 22, 13);
+    for (const c of cands) if (!usados.has(c) && !reservados.has(c)) return c;
+    for (let n = 2; n <= 99; n++) if (!usados.has(n) && !reservados.has(n)) return n;
+    for (let n = 1; n <= 99; n++) if (!usados.has(n)) return n;
+    return 99;
+  };
+
+  for (const p of todos) {
+    if (p === usuario) continue;
+    const n = escNumeroValido(p.num);
+    if (n && !usados.has(n)) { p.num = n; usados.add(n); }
+    else { const novo = escolherLivre(p); p.num = novo; usados.add(novo); reservados.add(novo); }
+  }
+}
+
+function garantirCamisasUnicasEscalacao(escalacao, opts = {}) {
+  if (!escalacao) return escalacao;
+  garantirCamisasUnicasTime(escalacao.titulares, escalacao.banco, opts);
+  if (Array.isArray(escalacao.subs) && escalacao.subs.length) {
+    const mapa = new Map();
+    for (const p of [...(escalacao.titulares || []), ...(escalacao.banco || [])]) {
+      if (p?.nome && escNumeroValido(p.num)) mapa.set(p.nome, p.num);
+    }
+    for (const s of escalacao.subs) {
+      if (!s) continue;
+      if (s.sai && mapa.has(s.sai)) s.numSai = mapa.get(s.sai);
+      if (s.entra && mapa.has(s.entra)) s.numEntra = mapa.get(s.entra);
+    }
+  }
+  if (escalacao.adversario) garantirCamisasUnicasTime(escalacao.adversario.titulares, escalacao.adversario.banco);
+  return escalacao;
+}
 
 function escEmbaralhar(lista) {
   const arr = [...lista];
@@ -139,25 +207,75 @@ function obterElencoSelecao(ag, prox) {
   return ag.sel.elenco;
 }
 
+function obterRivalDoClube({ clubeId = null, clubeNome = '', ehSelecao = false } = {}) {
+  if (ehSelecao || typeof E === 'undefined' || !E) return null;
+  const rival = E.carrasco || E.carreiraNov?.rival || null;
+  if (!rival || !rival.nome) return null;
+  const idMatch = clubeId != null && rival.clubeId != null && String(clubeId) === String(rival.clubeId);
+  const nomeA = escNormNome(clubeNome), nomeB = escNormNome(rival.clubeNome);
+  return (idMatch || (nomeA && nomeB && nomeA === nomeB)) ? rival : null;
+}
+
+function escolherSlotTitularParaRival(titulares, pos, setor) {
+  const ehGol = pos === 'GOL';
+  let idx = titulares.findIndex(t => t && !t.ehUsuario && t.pos === pos);
+  if (idx < 0 && setor) idx = titulares.findIndex(t => t && !t.ehUsuario && (t.pos === 'GOL') === ehGol && (ESC_SETOR_POS[t.pos] || '') === setor);
+  if (idx < 0) idx = titulares.findIndex(t => t && !t.ehUsuario && (t.pos === 'GOL') === ehGol);
+  if (idx < 0) idx = titulares.findIndex(t => t && !t.ehUsuario);
+  return idx;
+}
+
+function aplicarRivalNaEscalacaoClube(titulares, banco, infoClube = {}, optsCamisa = null) {
+  if (!Array.isArray(titulares) || !Array.isArray(banco)) return false;
+  const rival = obterRivalDoClube(infoClube);
+  if (!rival) return false;
+  const rivalNorm = escNormNome(rival.nome);
+  if (titulares.some(p => p && escNormNome(p.nome) === rivalNorm)) return false;
+
+  const rivalPos = (rival.pos && ESC_SETOR_POS[rival.pos]) ? rival.pos : 'MEI';
+  const rivalSetor = ESC_SETOR_POS[rivalPos] || 'MEI';
+  const rivalNum = escNumeroValido(rival.camisa ?? rival.num);
+  const idxB = banco.findIndex(p => p && escNormNome(p.nome) === rivalNorm);
+  const idxT = escolherSlotTitularParaRival(titulares, idxB >= 0 ? (banco[idxB].pos || rivalPos) : rivalPos, rivalSetor);
+  if (idxT < 0) return false;
+
+  const antigo = titulares[idxT];
+  if (idxB >= 0) {
+    const prom = banco[idxB];
+    titulares[idxT] = { slot: antigo.slot, num: prom.num || rivalNum || antigo.num, pos: prom.pos || rivalPos, nome: prom.nome, ehUsuario: false };
+    banco[idxB] = { slot: prom.slot, num: antigo.num, pos: antigo.pos, nome: antigo.nome, ehUsuario: false };
+  } else {
+    titulares[idxT] = { slot: antigo.slot, num: rivalNum || antigo.num || escNumCamisa(antigo.slot), pos: rivalPos, nome: rival.nome, ehUsuario: false };
+  }
+  if (optsCamisa !== false) garantirCamisasUnicasTime(titulares, banco, optsCamisa || {});
+  return true;
+}
+
 function montarElencoAdversario(prox) {
   if (!prox?.adv) return null;
   const ehSelecao = prox.k === 'sel', advId = prox.adv.id, advNome = prox.adv.nome;
   const cAdv = !ehSelecao ? E?.clubes?.[advId] : null;
   const base = criarBaseElenco({ clubeId: advId, clubeNome: advNome, pais: escPaisDoTime(advId, ehSelecao), ehSelecao, div: cAdv?.div ?? 0, chave: `adv-${advId}` });
   const mapJog = p => ({ slot: p.slot, num: p.num, pos: p.pos, nome: p.nome, ehUsuario: false });
-  return { formacao: ESC_FORMACAO_NOME, timeId: advId, nomeTime: advNome, ehSelecao, titulares: base.titulares.map(mapJog), banco: base.banco.map(mapJog), ausentes: [], subs: [] };
+  const titulares = base.titulares.map(mapJog), banco = base.banco.map(mapJog);
+  aplicarRivalNaEscalacaoClube(titulares, banco, { clubeId: advId, clubeNome: advNome, ehSelecao }, false);
+  garantirCamisasUnicasTime(titulares, banco);
+  return { formacao: ESC_FORMACAO_NOME, timeId: advId, nomeTime: advNome, ehSelecao, titulares, banco, ausentes: [], subs: [] };
 }
 
-function montarTimeComUsuario(base, statusUsuario, dadosAusente = null) {
+function montarTimeComUsuario(base, statusUsuario, dadosAusente = null, infoClube = null) {
   const j = E.j, posEu = j.pos, vagaEu = escVagaPosicao(posEu), setorEu = ESC_SETOR_POS[posEu] || 'ATA';
+  const numEu = typeof obterCamisaJogador === 'function' ? obterCamisaJogador(E) : null;
   const mapJog = p => ({ slot: p.slot, num: p.num, pos: p.pos, nome: p.nome, ehUsuario: false });
   const titulares = base.titulares.map(mapJog);
   const banco = base.banco.map(mapJog);
   const ausentes = [];
+  let numPreferido = escNumCamisa(vagaEu);
 
   if (statusUsuario === 'titular') {
     const antigo = titulares[vagaEu];
-    titulares[vagaEu] = { slot: vagaEu, num: escNumCamisa(vagaEu), pos: posEu, nome: j.nome, ehUsuario: true };
+    numPreferido = antigo?.num || numPreferido;
+    titulares[vagaEu] = { slot: vagaEu, num: numEu || escNumCamisa(vagaEu), pos: posEu, nome: j.nome, ehUsuario: true };
     if (antigo) {
       let idxB = banco.findIndex(b => (ESC_SETOR_POS[b.pos] || '') === setorEu);
       if (idxB < 0) idxB = banco.length - 1;
@@ -166,7 +284,8 @@ function montarTimeComUsuario(base, statusUsuario, dadosAusente = null) {
   } else if (statusUsuario === 'banco') {
     let idxB = banco.findIndex(b => (ESC_SETOR_POS[b.pos] || '') === setorEu);
     if (idxB < 0) idxB = posEu === 'GOL' ? 0 : banco.length - 1;
-    banco[idxB] = { slot: banco[idxB].slot, num: posEu === 'GOL' ? 12 : (banco[idxB].num || 19), pos: posEu, nome: j.nome, ehUsuario: true };
+    numPreferido = banco[idxB]?.num || numPreferido;
+    banco[idxB] = { slot: banco[idxB].slot, num: numEu || (posEu === 'GOL' ? 12 : (banco[idxB].num || 19)), pos: posEu, nome: j.nome, ehUsuario: true };
   } else {
     ausentes.push({
       nome: j.nome, pos: posEu, motivo: dadosAusente?.motivo || statusUsuario || 'lesao',
@@ -174,6 +293,8 @@ function montarTimeComUsuario(base, statusUsuario, dadosAusente = null) {
       jogosTotal: dadosAusente?.jogosTotal ?? null, ehUsuario: true
     });
   }
+  if (infoClube && !infoClube.ehSelecao) aplicarRivalNaEscalacaoClube(titulares, banco, infoClube, false);
+  garantirCamisasUnicasTime(titulares, banco, { numPreferido });
   return { titulares, banco, ausentes };
 }
 
@@ -209,7 +330,10 @@ function sortearSubstituicoes(titulares, banco, opcoes = {}) {
   if (usuarioEntrouMin > 0) {
     const userBanco = banco.find(b => b.ehUsuario);
     const vagaEu = escVagaPosicao(E.j.pos);
-    const titVaga = titulares[vagaEu]?.pos !== 'GOL' ? titulares[vagaEu] : titulares.find(t => t.pos !== 'GOL' && !sairam.has(t.nome));
+    const ehGolEu = userBanco?.pos === 'GOL' || E.j.pos === 'GOL';
+    const titVaga = ehGolEu
+      ? (titulares.find(t => t.pos === 'GOL' && !sairam.has(t.nome)) || titulares[0])
+      : (titulares[vagaEu]?.pos !== 'GOL' ? titulares[vagaEu] : titulares.find(t => t.pos !== 'GOL' && !sairam.has(t.nome)));
     if (userBanco && titVaga) {
       const m = limitar(Math.round(usuarioEntrouMin), 46, 89);
       usadosMin.add(m); sairam.add(titVaga.nome); entraram.add(userBanco.nome);
@@ -266,8 +390,9 @@ function prepararEscalacaoProx(ag, prox) {
     statusUsuario = ((typeof ehSuper99 === 'function' && ehSuper99(E.j)) || limitar(pBase + bonus, 0, 1) >= 0.55) ? 'titular' : 'banco';
   }
 
-  const montado = montarTimeComUsuario(base, statusUsuario, dadosAusente);
+  const montado = montarTimeComUsuario(base, statusUsuario, dadosAusente, { clubeId: timeId, clubeNome: nomeTime, ehSelecao });
   const adv = prox.escalacao?.adversario?.timeId === prox.adv?.id ? prox.escalacao.adversario : montarElencoAdversario(prox);
+  if (adv) aplicarRivalNaEscalacaoClube(adv.titulares, adv.banco, { clubeId: adv.timeId, clubeNome: adv.nomeTime, ehSelecao: !!adv.ehSelecao });
   prox.escalacao = {
     formacao: ESC_FORMACAO_NOME, timeId, nomeTime, ehSelecao, prevista: true, statusUsuario,
     titulares: montado.titulares, banco: montado.banco, ausentes: montado.ausentes, subs: [], adversario: adv
@@ -293,7 +418,7 @@ function anexarEscalacaoPartida(ag, prox, r) {
     };
   } else statusUsuario = (!r.jogou || r.entrou > 0) ? 'banco' : 'titular';
 
-  const montado = montarTimeComUsuario(base, statusUsuario, dadosAusente);
+  const montado = montarTimeComUsuario(base, statusUsuario, dadosAusente, { clubeId: timeId, clubeNome: nomeTime, ehSelecao });
   const subs = sortearSubstituicoes(montado.titulares, montado.banco, {
     r, podeSubUsuario: statusUsuario === 'titular', usuarioEntrouMin: r.jogou && r.entrou > 0 ? r.entrou : 0
   });
@@ -302,6 +427,7 @@ function anexarEscalacaoPartida(ag, prox, r) {
   let adversario = null;
   if (advBase) {
     const titAdv = advBase.titulares.map(p => ({ ...p })), banAdv = advBase.banco.map(p => ({ ...p }));
+    aplicarRivalNaEscalacaoClube(titAdv, banAdv, { clubeId: advBase.timeId, clubeNome: advBase.nomeTime, ehSelecao: !!advBase.ehSelecao });
     adversario = { formacao: advBase.formacao || ESC_FORMACAO_NOME, timeId: advBase.timeId, nomeTime: advBase.nomeTime, ehSelecao: !!advBase.ehSelecao, titulares: titAdv, banco: banAdv, ausentes: [], subs: sortearSubstituicoes(titAdv, banAdv) };
   }
 

@@ -1,4 +1,5 @@
 // ===== MOTOR: AJUDANTES DE SIMULAÇÃO =====
+const _tmSim = (k, fb, v) => { const r = typeof t === 'function' ? t(k, v) : k; return r !== k ? r : (v ? String(fb).replace(/\{(\w+)\}/g, (_, x) => (v[x] != null ? v[x] : `{${x}}`)) : fb); };
 // ---------- ajudantes de simulação ----------
 const criarTotais = () => ({ jogos: 0, gols: 0, ass: 0, des: 0, def: 0, sg: 0, sofridos: 0, total: 0 });
 function somarComps(lista) {
@@ -67,7 +68,14 @@ function rolarLesaoSemestre(j, efFin) {
   if (rnd() >= riscoLesao) return { lesao: null, disponivel: 1 };
   const meses = rnd() < 0.72 ? 1 : rnd() < 0.75 ? 2 + Math.floor(rnd() * 2) : 4 + Math.floor(rnd() * 2);
   const disponivel = Math.max(0.05, 1 - meses / 5);
-  const lesao = `${meses >= 4 ? 'Ruptura de ligamento' : meses >= 2 ? 'Lesão no joelho' : sorteia(['Lesão muscular', 'Entorse no tornozelo', 'Lesão na coxa'])}: ${meses} ${meses === 1 ? 'mês' : 'meses'} fora`;
+  const tipoLesao = meses >= 4
+    ? _tmSim('mot.sim.lesao.ligamento', 'Ruptura de ligamento')
+    : meses >= 2
+      ? _tmSim('mot.sim.lesao.joelho', 'Lesão no joelho')
+      : sorteia([_tmSim('mot.sim.lesao.muscular', 'Lesão muscular'), _tmSim('mot.sim.lesao.tornozelo', 'Entorse no tornozelo'), _tmSim('mot.sim.lesao.coxa', 'Lesão na coxa')]);
+  const lesao = meses === 1
+    ? _tmSim('mot.sim.lesao.fora1', '{tipo}: {n} mês fora', { tipo: tipoLesao, n: meses })
+    : _tmSim('mot.sim.lesao.foraN', '{tipo}: {n} meses fora', { tipo: tipoLesao, n: meses });
   return { lesao, disponivel };
 }
 const limparComp = l => { const { _tipo, ...resto } = l; return resto; };

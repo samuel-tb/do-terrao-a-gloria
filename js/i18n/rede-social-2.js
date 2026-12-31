@@ -87,11 +87,11 @@
       'Crisi nera in casa {clube}! Perdere così contro {adv} in {comp} è inaccettabile.'
     ],
     rival_secando: [
-      'Che goduria vedere {clube} prendere {placar} da {adv} 😂 avanti così!',
+      'Che goduria vedere {clube} prendere {placar} da {adv} avanti così!',
       'Dove sono i tifosi di {clube} che ieri facevano i fenomeni? Ci ha pensato {adv}!'
     ],
     clube_titulo: [
-      'SIAMO CAMPIONI!! {clube} alza il trofeo e stanotte la città non dorme!! 🏆',
+      'SIAMO CAMPIONI!! {clube} alza il trofeo e stanotte la città non dorme!!',
       'Storia scritta! {clube} conquista {comp} con pieno merito!'
     ],
     clube_eliminacao: [
@@ -103,26 +103,26 @@
       'Striscioni e protesta dei tifosi di {clube} fuori dal centro sportivo. Clima pesantissimo.'
     ],
     mundo_mercado: [
-      '🚨 BOMBA DI MERCATO: {clubeDestino} tratta con {clubeOrigem} per {outroJogador} sulla base di {valor}!',
-      '✍️ CI SIAMO QUASI: {outroJogador} ha già l’intesa sull’ingaggio con {clubeDestino}. Manca il sì di {clubeOrigem}.',
-      '💰 OFFERTA PESANTE: {clubeDestino} prepara {valor} per strappare {outroJogador} a {clubeOrigem}.',
-      '🔄 TELENOVELA ESTIVA: {clubeOrigem} e {clubeDestino} discutono un pacchetto milionario per {outroJogador}.',
-      '👀 OSSERVATORI IN TRIBUNA: emissari di {clubeDestino} hanno promosso {outroJogador} ({clubeOrigem}).',
-      '💣 COLPO DI SCENA: {outroJogador} frena il rinnovo con {clubeOrigem} e {clubeDestino} prova l’inserimento.',
-      '✈️ AVVISTATO IN AEROPORTO: {outroJogador} parte senza rilasciare dichiarazioni, esplodono le voci su {clubeDestino}!'
+      'BOMBA DI MERCATO: {clubeDestino} tratta con {clubeOrigem} per {outroJogador} sulla base di {valor}!',
+      'CI SIAMO QUASI: {outroJogador} ha già l’intesa sull’ingaggio con {clubeDestino}. Manca il sì di {clubeOrigem}.',
+      'OFFERTA PESANTE: {clubeDestino} prepara {valor} per strappare {outroJogador} a {clubeOrigem}.',
+      'TELENOVELA ESTIVA: {clubeOrigem} e {clubeDestino} discutono un pacchetto milionario per {outroJogador}.',
+      'OSSERVATORI IN TRIBUNA: emissari di {clubeDestino} hanno promosso {outroJogador} ({clubeOrigem}).',
+      'COLPO DI SCENA: {outroJogador} frena il rinnovo con {clubeOrigem} e {clubeDestino} prova l’inserimento.',
+      'AVVISTATO IN AEROPORTO: {outroJogador} parte senza rilasciare dichiarazioni, esplodono le voci su {clubeDestino}!'
     ],
     mundo_fofoca: [
-      '🔥 SCANDALO NELLA NOTTE: {outroJogador} ({clubeOrigem}) paparazzato all’uscita di un locale VIP alle 3 del mattino!',
-      '💥 GOSSIP ROVENTE: chat trapelate mettono nei guai {outroJogador} ({clubeOrigem}) prima del ritiro.',
-      '💔 ROTTURA SOCIAL: la compagna di {outroJogador} cancella tutte le foto dopo lo scatto in discoteca.',
-      '🎙️ AUDIO RUBATO: l’agente di {outroJogador} attacca il tecnico di {clubeOrigem}. Vertice d’urgenza in sede!',
-      '🚁 ARRIVO SHOW: {outroJogador} arriva con 40 minuti di ritardo in elicottero all’allenamento di {clubeOrigem}.',
-      '🍾 FESTA SEGRETA: dopo il ko di {clubeOrigem}, {outroJogador} festeggia fino all’alba. Intervengono i vicini.',
-      '🥊 LITE AL CAMPO: seduta di {clubeOrigem} interrotta dopo uno scontro duro tra {outroJogador} e un compagno.',
-      '⚖️ GUAI FUORI DAL CAMPO: {outroJogador} ({clubeOrigem}) coinvolto in una causa milionaria.',
-      '📱 SCIVOLONE SOCIAL: {outroJogador} mette like a un post contro il mister di {clubeOrigem} e parla di "hacker".',
-      '🚨 CONTESTAZIONE IN AEROPORTO: {outroJogador} ride scambiando la maglia dopo la sconfitta e i tifosi di {clubeOrigem} insorgono.',
-      '🤑 OFFERTA DALL’ARABIA: pronti ingaggio triplicato, villa e jet privato per portare {outroJogador} via da {clubeOrigem}.'
+      'SCANDALO NELLA NOTTE: {outroJogador} ({clubeOrigem}) paparazzato all’uscita di un locale VIP alle 3 del mattino!',
+      'GOSSIP ROVENTE: chat trapelate mettono nei guai {outroJogador} ({clubeOrigem}) prima del ritiro.',
+      'ROTTURA SOCIAL: la compagna di {outroJogador} cancella tutte le foto dopo lo scatto in discoteca.',
+      'AUDIO RUBATO: l’agente di {outroJogador} attacca il tecnico di {clubeOrigem}. Vertice d’urgenza in sede!',
+      'ARRIVO SHOW: {outroJogador} arriva con 40 minuti di ritardo in elicottero all’allenamento di {clubeOrigem}.',
+      'FESTA SEGRETA: dopo il ko di {clubeOrigem}, {outroJogador} festeggia fino all’alba. Intervengono i vicini.',
+      'LITE AL CAMPO: seduta di {clubeOrigem} interrotta dopo uno scontro duro tra {outroJogador} e un compagno.',
+      'GUAI FUORI DAL CAMPO: {outroJogador} ({clubeOrigem}) coinvolto in una causa milionaria.',
+      'SCIVOLONE SOCIAL: {outroJogador} mette like a un post contro il mister di {clubeOrigem} e parla di "hacker".',
+      'CONTESTAZIONE IN AEROPORTO: {outroJogador} ride scambiando la maglia dopo la sconfitta e i tifosi di {clubeOrigem} insorgono.',
+      'OFFERTA DALL’ARABIA: pronti ingaggio triplicato, villa e jet privato per portare {outroJogador} via da {clubeOrigem}.'
     ],
     lei_ex_comemorar_ex: [
       'Che mancanza di rispetto di {jogador}! Esultare così contro {clubeEx} cancella tutto il passato.',
@@ -145,16 +145,16 @@
       'Chiedere scusa a {clubeEx} con la maglia di {clubeAtual}... la curva non ha gradito!'
     ],
     lei_ex_reconciliou: [
-      '🤝 PACE FATTA: {jogador} chiede scusa ai tifosi di {clubeEx} e riporta il sereno.',
+      'PACE FATTA: {jogador} chiede scusa ai tifosi di {clubeEx} e riporta il sereno.',
       'Porte riaperte a {clubeEx}: apprezzato il gesto di distensione di {jogador}.'
     ],
     lei_ex_vetado: [
-      '🚫 PORTE CHIUSE: comunicato della curva di {clubeEx} che esclude qualsiasi ritorno di {jogador}.',
+      'PORTE CHIUSE: comunicato della curva di {clubeEx} che esclude qualsiasi ritorno di {jogador}.',
       'Non basta: per i tifosi di {clubeEx} {jogador} resta indesiderato.'
     ],
     lei_ex_imprensa: [
-      '⚡ GOL DELL’EX IN PRIMA PAGINA: il gesto di {jogador} contro {clubeEx} spacca in due i tifosi.',
-      '📺 BUFERA SOCIAL: il faccia a faccia tra {jogador}, {clubeAtual} e {clubeEx} domina i talk show.'
+      'GOL DELL’EX IN PRIMA PAGINA: il gesto di {jogador} contro {clubeEx} spacca in due i tifosi.',
+      'BUFERA SOCIAL: il faccia a faccia tra {jogador}, {clubeAtual} e {clubeEx} domina i talk show.'
     ],
     inicial_clube: ['Grande entusiasmo per la stagione di {clube}! Se la squadra gira, si può sognare in grande.'],
     inicial_jogador: ['Riflettori puntati su {jogador} quest’anno con {clube}. Tifosi e stampa osservano da vicino.'],
@@ -246,11 +246,11 @@
       'Krise bei {clube}! So gegen {adv} in {comp} zu verlieren, ist absolut inakzeptabel.'
     ],
     rival_secando: [
-      'Herrlich, wie {clube} gegen {adv} mit {placar} baden geht 😂 bitte weiter so!',
+      'Herrlich, wie {clube} gegen {adv} mit {placar} baden geht bitte weiter so!',
       'Wo sind die {clube}-Fans mit der großen Klappe von gestern? {adv} hat geliefert!'
     ],
     clube_titulo: [
-      'MEISTER!! {clube} holt den Pokal und die ganze Stadt feiert bis zum Morgengrauen!! 🏆',
+      'MEISTER!! {clube} holt den Pokal und die ganze Stadt feiert bis zum Morgengrauen!!',
       'Geschichte geschrieben! {clube} gewinnt {comp} absolut verdient!'
     ],
     clube_eliminacao: [
@@ -262,26 +262,26 @@
       'Fans von {clube} protestierten mit Bannern vor dem Trainingsgelände. Eisige Stimmung.'
     ],
     mundo_mercado: [
-      '🚨 TRANSFER-HAMMER: {clubeDestino} verhandelt mit {clubeOrigem} über {outroJogador} — Ablöse rund {valor}!',
-      '✍️ HEISSE SPUR: {outroJogador} soll sich mit {clubeDestino} bereits einig sein. Jetzt liegt es an {clubeOrigem}.',
-      '💰 MEGA-ANGEBOT: {clubeDestino} schnürt ein {valor}-Paket für {clubeOrigem}-Star {outroJogador}.',
-      '🔄 TRANSFER-POKER: {clubeOrigem} und {clubeDestino} feilschen um Millionen für {outroJogador}.',
-      '👀 SCOUTS VOR ORT: Späher von {clubeDestino} beobachteten {outroJogador} ({clubeOrigem}) mit Top-Fazit.',
-      '💣 WENDE: {outroJogador} blockiert die Verlängerung bei {clubeOrigem} — {clubeDestino} lauert.',
-      '✈️ AM FLUGHAFEN GESPOTTET: {outroJogador} reiste wortlos ab — Gerüchte um {clubeDestino} kochen hoch!'
+      'TRANSFER-HAMMER: {clubeDestino} verhandelt mit {clubeOrigem} über {outroJogador} — Ablöse rund {valor}!',
+      'HEISSE SPUR: {outroJogador} soll sich mit {clubeDestino} bereits einig sein. Jetzt liegt es an {clubeOrigem}.',
+      'MEGA-ANGEBOT: {clubeDestino} schnürt ein {valor}-Paket für {clubeOrigem}-Star {outroJogador}.',
+      'TRANSFER-POKER: {clubeOrigem} und {clubeDestino} feilschen um Millionen für {outroJogador}.',
+      'SCOUTS VOR ORT: Späher von {clubeDestino} beobachteten {outroJogador} ({clubeOrigem}) mit Top-Fazit.',
+      'WENDE: {outroJogador} blockiert die Verlängerung bei {clubeOrigem} — {clubeDestino} lauert.',
+      'AM FLUGHAFEN GESPOTTET: {outroJogador} reiste wortlos ab — Gerüchte um {clubeDestino} kochen hoch!'
     ],
     mundo_fofoca: [
-      '🔥 NACHT-SKANDAL: {outroJogador} ({clubeOrigem}) um 3 Uhr vor einem VIP-Club erwischt — Netz steht Kopf!',
-      '💥 BOULEVARD-BEBEN: geleakte Chats bringen {outroJogador} ({clubeOrigem}) vor dem Spiel in Bedrängnis.',
-      '💔 BEZIEHUNGSDRAMA: Partnerin von {outroJogador} löschte alle gemeinsamen Fotos nach Club-Vorfall.',
-      '🎙️ SPRACHNACHRICHT GELEAKT: Berater von {outroJogador} schoss gegen den {clubeOrigem}-Coach. Krisensitzung!',
-      '🚁 HELI-EKLAT: {outroJogador} kam 40 Minuten zu spät per Hubschrauber zum {clubeOrigem}-Training.',
-      '🍾 GEHEIMPARTY: trotz herber {clubeOrigem}-Pleite feierte {outroJogador} bis 5 Uhr früh. Polizei rückte an.',
-      '🥊 ZOFF IM TRAINING: Einheit bei {clubeOrigem} abgebrochen nach handfestem Streit mit {outroJogador}.',
-      '⚖️ GERICHTSÄRGER: {outroJogador} ({clubeOrigem}) sorgt wegen eines Millionenstreits abseits des Platzes für Schlagzeilen.',
-      '📱 SOCIAL-PANNE: {outroJogador} likte Kritik am eigenen {clubeOrigem}-Trainer und behauptete, gehackt worden zu sein.',
-      '🚨 EMPFANG AM AIRPORT: {outroJogador} lachte nach der Pleite beim Trikottausch — {clubeOrigem}-Ultras tobten.',
-      '🤑 SAUDI-LOCKRUF: Berichten zufolge lockt ein Saudi-Klub {outroJogador} mit dreifachem Gehalt, Villa und Privatjet.'
+      'NACHT-SKANDAL: {outroJogador} ({clubeOrigem}) um 3 Uhr vor einem VIP-Club erwischt — Netz steht Kopf!',
+      'BOULEVARD-BEBEN: geleakte Chats bringen {outroJogador} ({clubeOrigem}) vor dem Spiel in Bedrängnis.',
+      'BEZIEHUNGSDRAMA: Partnerin von {outroJogador} löschte alle gemeinsamen Fotos nach Club-Vorfall.',
+      'SPRACHNACHRICHT GELEAKT: Berater von {outroJogador} schoss gegen den {clubeOrigem}-Coach. Krisensitzung!',
+      'HELI-EKLAT: {outroJogador} kam 40 Minuten zu spät per Hubschrauber zum {clubeOrigem}-Training.',
+      'GEHEIMPARTY: trotz herber {clubeOrigem}-Pleite feierte {outroJogador} bis 5 Uhr früh. Polizei rückte an.',
+      'ZOFF IM TRAINING: Einheit bei {clubeOrigem} abgebrochen nach handfestem Streit mit {outroJogador}.',
+      'GERICHTSÄRGER: {outroJogador} ({clubeOrigem}) sorgt wegen eines Millionenstreits abseits des Platzes für Schlagzeilen.',
+      'SOCIAL-PANNE: {outroJogador} likte Kritik am eigenen {clubeOrigem}-Trainer und behauptete, gehackt worden zu sein.',
+      'EMPFANG AM AIRPORT: {outroJogador} lachte nach der Pleite beim Trikottausch — {clubeOrigem}-Ultras tobten.',
+      'SAUDI-LOCKRUF: Berichten zufolge lockt ein Saudi-Klub {outroJogador} mit dreifachem Gehalt, Villa und Privatjet.'
     ],
     lei_ex_comemorar_ex: [
       'Null Respekt von {jogador}! Gegen {clubeEx} so zu jubeln, tritt die gemeinsame Geschichte mit Füßen.',
@@ -304,16 +304,16 @@
       'Sich bei {clubeEx} entschuldigen im Trikot von {clubeAtual}... kam in der Kurve gar nicht gut an!'
     ],
     lei_ex_reconciliou: [
-      '🤝 FRIEDEN GESCHLOSSEN: {jogador} entschuldigte sich öffentlich bei den {clubeEx}-Fans.',
+      'FRIEDEN GESCHLOSSEN: {jogador} entschuldigte sich öffentlich bei den {clubeEx}-Fans.',
       'Wogen geglättet: die Anhänger von {clubeEx} nahmen die Geste von {jogador} an.'
     ],
     lei_ex_vetado: [
-      '🚫 TÜREN ZU: Fangruppe von {clubeEx} lehnt per Statement jede Rückkehr von {jogador} ab.',
+      'TÜREN ZU: Fangruppe von {clubeEx} lehnt per Statement jede Rückkehr von {jogador} ab.',
       'Zu spät: bei {clubeEx} ist {jogador} bei den Fans endgültig unten durch.'
     ],
     lei_ex_imprensa: [
-      '⚡ EX-KLUB-DEBATTE: {jogador}s Verhalten gegen {clubeEx} spaltet beide Fanlager.',
-      '📺 TOP-THEMA: das Wiedersehen von {jogador}, {clubeAtual} und {clubeEx} dominiert alle Sportsendungen.'
+      'EX-KLUB-DEBATTE: {jogador}s Verhalten gegen {clubeEx} spaltet beide Fanlager.',
+      'TOP-THEMA: das Wiedersehen von {jogador}, {clubeAtual} und {clubeEx} dominiert alle Sportsendungen.'
     ],
     inicial_clube: ['Riesige Vorfreude auf die Saison von {clube}! Wenn das Team harmoniert, ist alles drin.'],
     inicial_jogador: ['Alle Augen auf {jogador} in dieser Saison bei {clube}. Fans und Medien schauen genau hin.'],
@@ -405,11 +405,11 @@
       'Crise ouverte à {clube} ! Perdre ainsi contre {adv} en {comp} est inacceptable.'
     ],
     rival_secando: [
-      'Quel bonheur de voir {clube} prendre {placar} contre {adv} 😂 continuez comme ça !',
+      'Quel bonheur de voir {clube} prendre {placar} contre {adv} continuez comme ça !',
       'Ils sont où les fans de {clube} qui bombaient le torse hier ? Merci {adv} !'
     ],
     clube_titulo: [
-      'ON EST CHAMPIONS !! {clube} soulève un nouveau trophée et la ville ne dort plus !! 🏆',
+      'ON EST CHAMPIONS !! {clube} soulève un nouveau trophée et la ville ne dort plus !!',
       'Dans l’histoire ! {clube} remporte {comp} avec la manière !'
     ],
     clube_eliminacao: [
@@ -421,26 +421,26 @@
       'Banderoles de protestation devant le camp d’entraînement de {clube}. Climat explosif.'
     ],
     mundo_mercado: [
-      '🚨 BOMBE MERCATO : {clubeDestino} négocie avec {clubeOrigem} pour {outroJogador} autour de {valor} !',
-      '✍️ ÇA CHAUFFE : {outroJogador} aurait déjà un accord salarial avec {clubeDestino}. Reste {clubeOrigem}.',
-      '💰 OFFRE XXL : {clubeDestino} prépare {valor} pour arracher {outroJogador} à {clubeOrigem}.',
-      '🔄 FEUILLETON : {clubeOrigem} et {clubeDestino} discutent d’un montage millionnaire pour {outroJogador}.',
-      '👀 SCOUTS EN TRIBUNE : les émissaires de {clubeDestino} ont validé le profil de {outroJogador} ({clubeOrigem}).',
-      '💣 REBONDISSEMENT : {outroJogador} bloque sa prolongation à {clubeOrigem} et {clubeDestino} passe à l’attaque.',
-      '✈️ APERÇU À L’AÉROPORT : {outroJogador} a embarqué sans un mot, la rumeur {clubeDestino} explose !'
+      'BOMBE MERCATO : {clubeDestino} négocie avec {clubeOrigem} pour {outroJogador} autour de {valor} !',
+      'ÇA CHAUFFE : {outroJogador} aurait déjà un accord salarial avec {clubeDestino}. Reste {clubeOrigem}.',
+      'OFFRE XXL : {clubeDestino} prépare {valor} pour arracher {outroJogador} à {clubeOrigem}.',
+      'FEUILLETON : {clubeOrigem} et {clubeDestino} discutent d’un montage millionnaire pour {outroJogador}.',
+      'SCOUTS EN TRIBUNE : les émissaires de {clubeDestino} ont validé le profil de {outroJogador} ({clubeOrigem}).',
+      'REBONDISSEMENT : {outroJogador} bloque sa prolongation à {clubeOrigem} et {clubeDestino} passe à l’attaque.',
+      'APERÇU À L’AÉROPORT : {outroJogador} a embarqué sans un mot, la rumeur {clubeDestino} explose !'
     ],
     mundo_fofoca: [
-      '🔥 SCANDALE NOCTURNE : {outroJogador} ({clubeOrigem}) aperçu en boîte VIP à 3h du matin — tollé sur les réseaux !',
-      '💥 AFFAIRE EXTRA-SPORTIVE : des captures fuitées plongent {outroJogador} ({clubeOrigem}) dans la tourmente.',
-      '💔 CRISE PEOPLE : la compagne de {outroJogador} a supprimé toutes leurs photos après un cliché en carré VIP.',
-      '🎙️ AUDIO FUITÉ : l’agent de {outroJogador} a dézingué le coach de {clubeOrigem}. Réunion de crise !',
-      '🚁 RETARD DE LUXE : {outroJogador} est arrivé avec 40 min de retard en hélicoptère à l’entraînement de {clubeOrigem}.',
-      '🍾 FÊTE SECRÈTE : malgré la lourde défaite de {clubeOrigem}, {outroJogador} a fait la fête jusqu’à 5h.',
-      '🥊 CLASH À L’ENTRAÎNEMENT : séance écourtée à {clubeOrigem} après une grosse altercation avec {outroJogador}.',
-      '⚖️ COULISSES TENDUES : {outroJogador} ({clubeOrigem}) empêtré dans une affaire judiciaire à plusieurs millions.',
-      '📱 BOULETTE SOCIALE : {outroJogador} a liké une critique de son coach à {clubeOrigem} avant de plaider le piratage.',
-      '🚨 ACCUEIL HOULEUX : {outroJogador} a ri en échangeant son maillot après la défaite — les ultras de {clubeOrigem} l’ont attendu.',
-      '🤑 OFFRE SAOUDIENNE : salaire triplé, villa et jet privé sur la table pour arracher {outroJogador} à {clubeOrigem}.'
+      'SCANDALE NOCTURNE : {outroJogador} ({clubeOrigem}) aperçu en boîte VIP à 3h du matin — tollé sur les réseaux !',
+      'AFFAIRE EXTRA-SPORTIVE : des captures fuitées plongent {outroJogador} ({clubeOrigem}) dans la tourmente.',
+      'CRISE PEOPLE : la compagne de {outroJogador} a supprimé toutes leurs photos après un cliché en carré VIP.',
+      'AUDIO FUITÉ : l’agent de {outroJogador} a dézingué le coach de {clubeOrigem}. Réunion de crise !',
+      'RETARD DE LUXE : {outroJogador} est arrivé avec 40 min de retard en hélicoptère à l’entraînement de {clubeOrigem}.',
+      'FÊTE SECRÈTE : malgré la lourde défaite de {clubeOrigem}, {outroJogador} a fait la fête jusqu’à 5h.',
+      'CLASH À L’ENTRAÎNEMENT : séance écourtée à {clubeOrigem} après une grosse altercation avec {outroJogador}.',
+      'COULISSES TENDUES : {outroJogador} ({clubeOrigem}) empêtré dans une affaire judiciaire à plusieurs millions.',
+      'BOULETTE SOCIALE : {outroJogador} a liké une critique de son coach à {clubeOrigem} avant de plaider le piratage.',
+      'ACCUEIL HOULEUX : {outroJogador} a ri en échangeant son maillot après la défaite — les ultras de {clubeOrigem} l’ont attendu.',
+      'OFFRE SAOUDIENNE : salaire triplé, villa et jet privé sur la table pour arracher {outroJogador} à {clubeOrigem}.'
     ],
     lei_ex_comemorar_ex: [
       'Aucun respect de la part de {jogador} ! Célébrer comme ça contre {clubeEx}, c’est effacer son histoire.',
@@ -463,16 +463,16 @@
       'S’excuser devant {clubeEx} avec le maillot de {clubeAtual}... la tribune n’a pas apprécié !'
     ],
     lei_ex_reconciliou: [
-      '🤝 PAIX SIGNÉE : {jogador} a présenté ses excuses aux supporters de {clubeEx} et apaisé les tensions.',
+      'PAIX SIGNÉE : {jogador} a présenté ses excuses aux supporters de {clubeEx} et apaisé les tensions.',
       'Portes rouvertes : le public de {clubeEx} a salué la démarche de {jogador}.'
     ],
     lei_ex_vetado: [
-      '🚫 PORTES CLOSES : les groupes de {clubeEx} ont publié un communiqué contre tout retour de {jogador}.',
+      'PORTES CLOSES : les groupes de {clubeEx} ont publié un communiqué contre tout retour de {jogador}.',
       'Trop tard : pour le stade de {clubeEx}, {jogador} reste persona non grata.'
     ],
     lei_ex_imprensa: [
-      '⚡ LOI DE L’EX À LA UNE : l’attitude de {jogador} contre {clubeEx} divise les deux camps.',
-      '📺 BUZZ TOTAL : les retrouvailles entre {jogador}, {clubeAtual} et {clubeEx} enflamment les débats.'
+      'LOI DE L’EX À LA UNE : l’attitude de {jogador} contre {clubeEx} divise les deux camps.',
+      'BUZZ TOTAL : les retrouvailles entre {jogador}, {clubeAtual} et {clubeEx} enflamment les débats.'
     ],
     inicial_clube: ['Énorme attente autour de {clube} cette saison ! Si la mayonnaise prend, tout est possible.'],
     inicial_jogador: ['Tous les regards sont braqués sur {jogador} cette saison à {clube}.'],

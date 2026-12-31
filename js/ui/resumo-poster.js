@@ -103,9 +103,10 @@ function desenharPosterTopo(P, y) {
   ctx.font = `600 12px ${FONTE_MONO}`;
   ctx.fillText(trTxt('resumo.subtitulo', 'DOSSIÊ OFICIAL DE CARREIRA').toUpperCase(), PAD + 178, y + 5);
 
+  const tempLbl = trTxt(dados.hist.length === 1 ? 'resumo.temporadaSing' : 'resumo.temporadaPlur', dados.hist.length === 1 ? 'temporada' : 'temporadas').toUpperCase();
   const periodoTxt = dados.anoInicio === dados.anoFim
-    ? `${dados.anoInicio} · ${plural(dados.hist.length, 'TEMPORADA', 'TEMPORADAS').toUpperCase()}`
-    : `${dados.anoInicio} — ${dados.anoFim} · ${plural(dados.hist.length, 'TEMPORADA', 'TEMPORADAS').toUpperCase()}`;
+    ? `${dados.anoInicio} · ${dados.hist.length} ${tempLbl}`
+    : `${dados.anoInicio} — ${dados.anoFim} · ${dados.hist.length} ${tempLbl}`;
   ctx.textAlign = 'right';
   ctx.fillStyle = '#c9d1d9';
   ctx.font = `600 13px ${FONTE_MONO}`;
@@ -183,7 +184,7 @@ function desenharPosterHero(P, y) {
 
   const posNomeHero = (typeof tPosicao === 'function' ? tPosicao(dados.j.pos) : POSICOES[dados.j.pos].nome).toUpperCase();
   const posSiglaHero = typeof tPos === 'function' ? tPos(dados.j.pos) : dados.j.pos;
-  const metaHero = `${(dados.nacNome || dados.nac.nome).toUpperCase()}  ·  ${posNomeHero} (${posSiglaHero})  ·  ${dados.j.idadeInicial}–${dados.j.idade} ANOS`;
+  const metaHero = `${(dados.nacNome || dados.nac.nome).toUpperCase()}  ·  ${posNomeHero} (${posSiglaHero})  ·  ${dados.j.idadeInicial}–${dados.j.idade} ${trTxt('resumo.anos', 'anos').toUpperCase()}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#d3dbe3';
@@ -195,15 +196,23 @@ function desenharPosterHero(P, y) {
   let corSeloBg = 'rgba(226, 184, 75, 0.16)', corSeloTxt = '#f0cc6c', corSeloBorda = 'rgba(226, 184, 75, 0.45)';
   const nomeMotivoUp = dados.motivoEncerramentoNome ? dados.motivoEncerramentoNome.toUpperCase() : '';
   if (dados.ehFalecido) {
-    seloEsp = nomeMotivoUp ? `EM MEMÓRIA · ${nomeMotivoUp}` : 'EM MEMÓRIA · ETERNIZADO EM CAMPO';
+    seloEsp = nomeMotivoUp
+      ? `${trTxt('resumo.seloEmMemoria', 'EM MEMÓRIA').toUpperCase()} · ${nomeMotivoUp}`
+      : trTxt('resumo.seloEmMemoriaCompleto', 'EM MEMÓRIA · ETERNIZADO EM CAMPO').toUpperCase();
   } else if (dados.ehBanido) {
-    seloEsp = nomeMotivoUp ? `BANIDO · ${nomeMotivoUp}` : 'BANIDO DO FUTEBOL';
+    seloEsp = nomeMotivoUp
+      ? `${trTxt('resumo.seloBanido', 'BANIDO').toUpperCase()} · ${nomeMotivoUp}`
+      : trTxt('resumo.seloBanidoCompleto', 'BANIDO DO FUTEBOL').toUpperCase();
     corSeloBg = 'rgba(209, 60, 60, 0.22)'; corSeloTxt = '#ff9a9a'; corSeloBorda = 'rgba(209, 60, 60, 0.55)';
   } else if (dados.ehInfarto) {
-    seloEsp = nomeMotivoUp ? `EMERGÊNCIA CARDÍACA · ${nomeMotivoUp}` : 'CARREIRA INTERROMPIDA · EMERGÊNCIA CARDÍACA';
+    seloEsp = nomeMotivoUp
+      ? `${trTxt('resumo.seloCardiaca', 'EMERGÊNCIA CARDÍACA').toUpperCase()} · ${nomeMotivoUp}`
+      : trTxt('resumo.seloCardiacaCompleto', 'CARREIRA INTERROMPIDA · EMERGÊNCIA CARDÍACA').toUpperCase();
     corSeloBg = 'rgba(209, 60, 60, 0.18)'; corSeloTxt = '#ffb0b0'; corSeloBorda = 'rgba(209, 60, 60, 0.45)';
   } else if (dados.ehDoenca) {
-    seloEsp = nomeMotivoUp ? `APOSENTADORIA MÉDICA · ${nomeMotivoUp}` : 'APOSENTADORIA MÉDICA';
+    seloEsp = nomeMotivoUp
+      ? `${trTxt('resumo.seloMedica', 'APOSENTADORIA MÉDICA').toUpperCase()} · ${nomeMotivoUp}`
+      : trTxt('resumo.seloMedica', 'APOSENTADORIA MÉDICA').toUpperCase();
     corSeloBg = 'rgba(178, 146, 224, 0.18)'; corSeloTxt = '#d8c3f7'; corSeloBorda = 'rgba(178, 146, 224, 0.45)';
   } else if (nomeMotivoUp) {
     seloEsp = nomeMotivoUp;
@@ -251,8 +260,8 @@ function desenharPosterHero(P, y) {
   const rodHeroY = y + altHero - 36;
   ctx.font = `600 13px ${FONTE_MONO}`;
   ctx.fillStyle = '#8f9ba8';
-  const ultClubeTxt = dados.c ? `ÚLTIMO CLUBE: ${dados.c.nome.toUpperCase()}` : '';
-  const ptsTxt = `LEGADO: ${num(dados.l.pts)} PTS`;
+  const ultClubeTxt = dados.c ? `${trTxt('resumo.ultimoClube', 'ÚLTIMO CLUBE').toUpperCase()}: ${dados.c.nome.toUpperCase()}` : '';
+  const ptsTxt = trTxt('resumo.legadoPts', 'LEGADO: {pts} PTS', { pts: num(dados.l.pts) }).toUpperCase();
   ctx.fillText(`${ptsTxt}${ultClubeTxt ? '   ·   ' + ultClubeTxt : ''}`, hx, rodHeroY);
 
   // Lado direito do Hero: Escudo OVR + Camisa

@@ -1,0 +1,366 @@
+/* ===== MODO JOGAR: PAISAGEM TELA CHEIA (CONTROLES TOUCH FLUTUANTES + HUD + SORTEIO) ===== */
+body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(4px, env(safe-area-inset-bottom));
+  z-index: 10;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: .22rem;
+  padding: 2px 6px;
+  max-width: min(440px, calc(100vw - 260px));
+  border-radius: 999px;
+  background: rgba(6, 15, 32, .5);
+  border: 1px solid rgba(255, 255, 255, .14);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini::-webkit-scrollbar {
+  display: none;
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini .jogar-stat,
+body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini .jogar-nota {
+  padding: .06rem .34rem;
+  gap: .2rem;
+  background: transparent;
+  border: 0;
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jogar-stat-lbl {
+  font-size: .58rem;
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini b,
+body.partida-mobile-paisagem .ao-vivo-jogar .jogar-hud-mini strong {
+  font-size: .68rem;
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jogar-controles {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 11;
+  min-height: 0;
+  padding: 0 max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-dicas-pc {
+  display: none !important;
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-controles {
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-joy-zona,
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-acoes {
+  display: grid;
+  pointer-events: auto;
+  opacity: .56;
+  transition: opacity .12s ease;
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-joy-zona:active,
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-acoes:active {
+  opacity: .92;
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-joy-zona {
+  width: clamp(80px, 23dvh, 108px);
+  height: clamp(80px, 23dvh, 108px);
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-joy-base {
+  width: clamp(74px, 21dvh, 100px);
+  height: clamp(74px, 21dvh, 100px);
+  background: rgba(10, 27, 56, .28);
+  border-color: rgba(255, 255, 255, .48);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-joy-knob {
+  width: clamp(30px, 9dvh, 42px);
+  height: clamp(30px, 9dvh, 42px);
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-acoes {
+  grid-template-columns: repeat(2, minmax(clamp(48px, 13.5dvh, 62px), 1fr));
+  gap: clamp(4px, 1.2dvh, 8px);
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-btn {
+  min-width: clamp(48px, 13.5dvh, 62px);
+  height: clamp(34px, 10.5dvh, 44px);
+  min-height: clamp(34px, 10.5dvh, 44px);
+  padding: .16rem .34rem;
+  font-size: clamp(.6rem, 1.8dvh, .72rem);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-btn.primario {
+  height: clamp(38px, 12dvh, 50px);
+  min-height: clamp(38px, 12dvh, 50px);
+}
+
+body.partida-mobile-paisagem .ao-vivo-jogar .jg-btn.sprint {
+  height: clamp(30px, 9.2dvh, 40px);
+  min-height: clamp(30px, 9.2dvh, 40px);
+}
+
+body.partida-mobile-paisagem .jg-sorteio-overlay {
+  padding: .35rem .6rem;
+  z-index: 20;
+  overflow-y: auto;
+}
+
+body.partida-mobile-paisagem .jg-sorteio-card {
+  width: min(460px, 96%);
+  max-height: calc(100dvh - 48px);
+  padding: .5rem .8rem;
+  gap: .32rem;
+  overflow-y: auto;
+}
+
+body.partida-mobile-paisagem .jg-sorteio-tit { font-size: 1.05rem; }
+body.partida-mobile-paisagem .jg-sorteio-sub { font-size: .74rem; margin-top: .1rem; }
+body.partida-mobile-paisagem .jg-moeda-palco { min-height: 82px; padding-top: 8px; gap: .24rem; }
+body.partida-mobile-paisagem .jg-moeda { width: 62px; height: 62px; }
+body.partida-mobile-paisagem .jg-moeda-sombra { width: 50px; height: 10px; bottom: 20px; }
+body.partida-mobile-paisagem .jg-moeda-badge { padding: .1rem .45rem; font-size: .66rem; }
+body.partida-mobile-paisagem .jg-sorteio-status { min-height: 1rem; font-size: .8rem; }
+body.partida-mobile-paisagem .jg-sorteio-acoes { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .4rem; }
+body.partida-mobile-paisagem .jg-sorteio-btn { padding: .36rem .5rem; gap: .12rem; }
+body.partida-mobile-paisagem .jg-sorteio-btn-topo kbd { display: none; }
+body.partida-mobile-paisagem .jg-sorteio-btn-topo b { font-size: .8rem; }
+body.partida-mobile-paisagem .jg-sorteio-btn small { font-size: .68rem; line-height: 1.15; }
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .ao-vivo-jogar .jogar-hud-mini {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(4px, env(safe-area-inset-bottom));
+    z-index: 10;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: .22rem;
+    padding: 2px 6px;
+    max-width: min(440px, calc(100vw - 260px));
+    border-radius: 999px;
+    background: rgba(6, 15, 32, .5);
+    border: 1px solid rgba(255, 255, 255, .14);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: none;
+  }
+
+  .ao-vivo-jogar .jogar-hud-mini::-webkit-scrollbar { display: none; }
+
+  .ao-vivo-jogar .jogar-hud-mini .jogar-stat,
+  .ao-vivo-jogar .jogar-hud-mini .jogar-nota {
+    padding: .06rem .34rem;
+    gap: .2rem;
+    background: transparent;
+    border: 0;
+  }
+
+  .ao-vivo-jogar .jogar-stat-lbl { font-size: .58rem; }
+  .ao-vivo-jogar .jogar-hud-mini b,
+  .ao-vivo-jogar .jogar-hud-mini strong { font-size: .68rem; }
+
+  .ao-vivo-jogar .jogar-controles {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 11;
+    min-height: 0;
+    padding: 0 max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .ao-vivo-jogar .jg-dicas-pc { display: none !important; }
+
+  .ao-vivo-jogar .jg-controles {
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .ao-vivo-jogar .jg-joy-zona,
+  .ao-vivo-jogar .jg-acoes {
+    display: grid;
+    pointer-events: auto;
+    opacity: .56;
+    transition: opacity .12s ease;
+  }
+
+  .ao-vivo-jogar .jg-joy-zona:active,
+  .ao-vivo-jogar .jg-acoes:active { opacity: .92; }
+
+  .ao-vivo-jogar .jg-joy-zona {
+    width: clamp(80px, 23dvh, 108px);
+    height: clamp(80px, 23dvh, 108px);
+  }
+
+  .ao-vivo-jogar .jg-joy-base {
+    width: clamp(74px, 21dvh, 100px);
+    height: clamp(74px, 21dvh, 100px);
+    background: rgba(10, 27, 56, .28);
+    border-color: rgba(255, 255, 255, .48);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
+  .ao-vivo-jogar .jg-joy-knob {
+    width: clamp(30px, 9dvh, 42px);
+    height: clamp(30px, 9dvh, 42px);
+  }
+
+  .ao-vivo-jogar .jg-acoes {
+    grid-template-columns: repeat(2, minmax(clamp(48px, 13.5dvh, 62px), 1fr));
+    gap: clamp(4px, 1.2dvh, 8px);
+  }
+
+  .ao-vivo-jogar .jg-btn {
+    min-width: clamp(48px, 13.5dvh, 62px);
+    height: clamp(34px, 10.5dvh, 44px);
+    min-height: clamp(34px, 10.5dvh, 44px);
+    padding: .16rem .34rem;
+    font-size: clamp(.6rem, 1.8dvh, .72rem);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
+  .ao-vivo-jogar .jg-btn.primario {
+    height: clamp(38px, 12dvh, 50px);
+    min-height: clamp(38px, 12dvh, 50px);
+  }
+
+  .ao-vivo-jogar .jg-btn.sprint {
+    height: clamp(30px, 9.2dvh, 40px);
+    min-height: clamp(30px, 9.2dvh, 40px);
+  }
+
+  .jg-sorteio-overlay {
+    padding: .35rem .6rem;
+    z-index: 20;
+    overflow-y: auto;
+  }
+
+  .jg-sorteio-card {
+    width: min(460px, 96%);
+    max-height: calc(100dvh - 48px);
+    padding: .5rem .8rem;
+    gap: .32rem;
+    overflow-y: auto;
+  }
+
+  .jg-sorteio-tit { font-size: 1.05rem; }
+  .jg-sorteio-sub { font-size: .74rem; margin-top: .1rem; }
+  .jg-moeda-palco { min-height: 82px; padding-top: 8px; gap: .24rem; }
+  .jg-moeda { width: 62px; height: 62px; }
+  .jg-moeda-sombra { width: 50px; height: 10px; bottom: 20px; }
+  .jg-moeda-badge { padding: .1rem .45rem; font-size: .66rem; }
+  .jg-sorteio-status { min-height: 1rem; font-size: .8rem; }
+  .jg-sorteio-acoes { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .4rem; }
+  .jg-sorteio-btn { padding: .36rem .5rem; gap: .12rem; }
+  .jg-sorteio-btn-topo kbd { display: none; }
+  .jg-sorteio-btn-topo b { font-size: .8rem; }
+  .jg-sorteio-btn small { font-size: .68rem; line-height: 1.15; }
+}
+
+/* ===== MODO JOGAR: PC TELA CHEIA (HUD + ATALHOS FLUTUANTES DISCRETOS) ===== */
+body.partida-pc-tela-cheia .ao-vivo-jogar .jogar-hud-mini {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 42px;
+  z-index: 10;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: .35rem;
+  padding: 3px 12px;
+  max-width: min(620px, 90vw);
+  border-radius: 999px;
+  background: rgba(6, 15, 32, .58);
+  border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+body.partida-pc-tela-cheia .ao-vivo-jogar .jogar-hud-mini .jogar-stat,
+body.partida-pc-tela-cheia .ao-vivo-jogar .jogar-hud-mini .jogar-nota {
+  padding: .08rem .42rem;
+  gap: .26rem;
+  background: transparent;
+  border: 0;
+}
+
+body.partida-pc-tela-cheia .ao-vivo-jogar .jogar-stat-lbl {
+  font-size: .68rem;
+  color: rgba(235, 243, 255, .78);
+}
+
+body.partida-pc-tela-cheia .ao-vivo-jogar .jogar-hud-mini b,
+body.partida-pc-tela-cheia .ao-vivo-jogar .jogar-hud-mini strong {
+  font-size: .8rem;
+  color: #ffffff;
+}
+
+body.partida-pc-tela-cheia .ao-vivo-jogar .jogar-controles {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 8px;
+  z-index: 10;
+  width: auto;
+  max-width: min(860px, 94vw);
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+body.partida-pc-tela-cheia .ao-vivo-jogar .jg-controles {
+  justify-content: center;
+  min-height: 0;
+}
+
+body.partida-pc-tela-cheia .ao-vivo-jogar .jg-dicas-pc {
+  background: rgba(6, 15, 32, .56);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 999px;
+  padding: 2px 12px;
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: .84;
+}
+
+body.partida-pc-tela-cheia .jg-sorteio-overlay {
+  z-index: 20;
+}

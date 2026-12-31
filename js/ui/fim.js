@@ -1,8 +1,21 @@
 // ===== TELAS: HISTÓRICO, TROFÉUS E FIM DA CARREIRA =====
 // ---------- histórico e troféus ----------
+function blocoIdentidadeCarreira() {
+  if (!E?.j) return '';
+  const numCam = typeof obterCamisaJogador === 'function' ? obterCamisaJogador(E) : (E.j.camisa || null);
+  const visObj = typeof VISUAIS_CABELO !== 'undefined' ? VISUAIS_CABELO.find(v => v.id === (E.j.visual || 'normal')) : null;
+  const cap = typeof ehCapitaoClube === 'function' && ehCapitaoClube(E);
+  const tags = [];
+  if (numCam) tags.push(`<span class="clube-pill"><b>${esc(_resTr('nov.camisaNum', 'Camisa #{n}', { n: numCam }))}</b>${cap ? ` · ${esc(_resTr('nov.capitao', 'Capitão'))}` : ''}</span>`);
+  if (visObj) tags.push(`<span class="clube-pill"><b>${esc(_resTr('nov.visual.' + visObj.id, visObj.nome))}</b></span>`);
+  const cardCar = E.carrasco && typeof renderCardCarrasco === 'function' ? renderCardCarrasco(E) : '';
+  if (!tags.length && !cardCar) return '';
+  return `<div class="bloco-sub">${tags.length ? `<h3>${esc(_resTr('nov.identidadeVisual', 'Identidade & Visual'))}</h3><div class="clubes-carreira">${tags.join('')}</div>` : ''}${cardCar}</div>`;
+}
+
 function abaCarreira() {
   if (!E.hist.length) {
-    return `<section class="painel-jogo vazio"><h2>${esc(_resTr('carreira.recemIniciada', 'Carreira recém-iniciada'))}</h2><p class="lead-txt">${esc(_resTr('carreira.recemIniciadaDesc', 'Jogue sua primeira temporada para desbloquear estatísticas, gráfico de evolução e linha do tempo.'))}</p></section>`;
+    return `<section class="painel-jogo vazio"><h2>${esc(_resTr('carreira.recemIniciada', 'Carreira recém-iniciada'))}</h2><p class="lead-txt">${esc(_resTr('carreira.recemIniciadaDesc', 'Jogue sua primeira temporada para desbloquear estatísticas, gráfico de evolução e linha do tempo.'))}</p>${blocoIdentidadeCarreira()}</section>`;
   }
   const cs = _resColunas(), tot = totais(), s = E.j, l = legado(), selJog = _resSelecaoAtual();
   const selNome = _resPais(selJog.id) || selJog.nome;
@@ -47,6 +60,7 @@ function abaCarreira() {
       </table>
     </div>
     ${_resLegenda()}
+    ${blocoIdentidadeCarreira()}
     ${typeof blocoRivalidadesCarreira === 'function' ? blocoRivalidadesCarreira() : ''}
   </section>`;
 }
@@ -168,7 +182,7 @@ function telaFim() {
           <span class="final-sub-item final-sub-pat">${esc(_resTr('hub.patrimonioTotal', 'Patrimônio total'))}: <b>${_resDinHtml(l.patrimonioTotal, E)}</b></span>
         </p>
       </div>
-      <div class="heroi-camisa">${camisa(c, E.j.nome, NUMERO[E.j.pos])}</div>
+      <div class="heroi-camisa">${camisa(c, E.j.nome, typeof obterCamisaJogador === 'function' ? obterCamisaJogador(E) : NUMERO[E.j.pos])}</div>
     </div>
   </header>
 

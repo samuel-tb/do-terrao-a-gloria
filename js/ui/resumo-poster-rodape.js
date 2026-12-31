@@ -13,7 +13,7 @@ function desenharPosterEvolucao(P, y) {
   ctx.textAlign = 'right';
   ctx.fillStyle = '#e5be54';
   ctx.font = `600 12px ${FONTE_MONO}`;
-  ctx.fillText(`AUGE ${dados.l.pico}  ·  ${dados.j.idadeInicial} AOS ${dados.j.idade} ANOS`, PAD + colEsqW - 18, y + 17);
+  ctx.fillText(trTxt('resumo.augeIdade', 'AUGE {pico}  ·  {ini} AOS {fim} ANOS', { pico: dados.l.pico, ini: dados.j.idadeInicial, fim: dados.j.idade }).toUpperCase(), PAD + colEsqW - 18, y + 17);
 
   const v = dados.serieOvr;
   if (v.length >= 2) {
@@ -92,16 +92,17 @@ function desenharPosterEvolucao(P, y) {
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#7e8a97';
     ctx.font = `500 11px ${FONTE_MONO}`;
+    const anosLbl = trTxt('resumo.anos', 'anos');
     ctx.textAlign = 'left';
-    ctx.fillText(`${dados.j.idadeInicial} anos`, gx, gy + gh + 10);
+    ctx.fillText(`${dados.j.idadeInicial} ${anosLbl}`, gx, gy + gh + 10);
     ctx.textAlign = 'right';
-    ctx.fillText(`${dados.j.idade} anos`, gx + gw, gy + gh + 10);
+    ctx.fillText(`${dados.j.idade} ${anosLbl}`, gx + gw, gy + gh + 10);
   } else {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#8b96a3';
     ctx.font = `500 14px ${FONTE_TXT}`;
-    ctx.fillText(`Overall registrado: ${dados.l.pico} (${dados.j.idade} anos)`, PAD + colEsqW / 2, y + altInferior / 2 + 8);
+    ctx.fillText(trTxt('resumo.overallRegistrado', 'Overall registrado: {ovr} ({idade} anos)', { ovr: dados.l.pico, idade: dados.j.idade }), PAD + colEsqW / 2, y + altInferior / 2 + 8);
   }
 }
 
@@ -140,15 +141,16 @@ function desenharPosterMarcos(P, y) {
     itensMarcos.push({
       tag: String(m.ano),
       txt: m.nome,
-      extra: `+${m.pts} pts`,
+      extra: `+${m.pts} ${trTxt('comum.pts', 'pts')}`,
       cor: '#e5be54'
     });
   }
   // Completa com dados marcantes se sobrar espaço
   if (itensMarcos.length < 4 && dados.j.jogosSel > 0) {
+    const jogosSelLbl = `${dados.j.jogosSel} ${trTxt(dados.j.jogosSel === 1 ? 'resumo.jogoSing' : 'resumo.jogoPlur', dados.j.jogosSel === 1 ? 'jogo' : 'jogos')}`;
     itensMarcos.push({
-      tag: 'SEL',
-      txt: `${dados.nacNome || dados.nac.nome}: ${plural(dados.j.jogosSel, 'jogo', 'jogos')}${dados.gol ? '' : `, ${dados.j.golsSel}G ${dados.j.assSel}A`}`,
+      tag: trTxt('resumo.tagSelecao', 'SEL'),
+      txt: `${dados.nacNome || dados.nac.nome}: ${jogosSelLbl}${dados.gol ? '' : `, ${dados.j.golsSel}${trTxt('comum.colG', 'G')} ${dados.j.assSel}${trTxt('comum.colA', 'A')}`}`,
       extra: dados.nac.id,
       cor: '#63cc94'
     });
@@ -157,20 +159,24 @@ function desenharPosterMarcos(P, y) {
     const imps = dados.hist.flatMap(h => (h.imprevistos || []).map(im => ({ ano: h.ano, im })));
     if (imps.length) {
       const ult = imps[imps.length - 1];
-      const metaCurto = typeof IMPREVISTO_META !== 'undefined' ? IMPREVISTO_META[ult.im.tipo]?.curto : '';
+      const metaCurto = typeof IMPREVISTO_META !== 'undefined' && IMPREVISTO_META[ult.im.tipo]
+        ? trTxt('imprevisto.curto.' + ult.im.tipo, IMPREVISTO_META[ult.im.tipo].curto)
+        : '';
       itensMarcos.push({
         tag: String(ult.ano),
         txt: ult.im.nomeReal || metaCurto || ult.im.titulo,
-        extra: 'Imprevisto',
+        extra: trTxt('resumo.imprevisto', 'Imprevisto'),
         cor: '#eb7474'
       });
     }
   }
   if (!itensMarcos.length) {
+    const tempTxt = `${dados.hist.length} ${trTxt(dados.hist.length === 1 ? 'resumo.temporadaSing' : 'resumo.temporadaPlur', dados.hist.length === 1 ? 'temporada' : 'temporadas')}`;
+    const clubeTxt = `${dados.clubes.length} ${trTxt(dados.clubes.length === 1 ? 'resumo.clubeSing' : 'resumo.clubePlur', dados.clubes.length === 1 ? 'clube' : 'clubes')}`;
     itensMarcos.push({
       tag: String(dados.anoFim),
-      txt: `${plural(dados.hist.length, 'temporada', 'temporadas')} · ${plural(dados.clubes.length, 'clube', 'clubes')}`,
-      extra: `${dados.l.pts} pts`,
+      txt: `${tempTxt} · ${clubeTxt}`,
+      extra: `${dados.l.pts} ${trTxt('comum.pts', 'pts')}`,
       cor: '#e5be54'
     });
   }
@@ -268,5 +274,6 @@ function desenharPosterRodape(P, y) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#8b96a3';
   ctx.font = `600 12px ${FONTE_MONO}`;
-  ctx.fillText(`${dados.j.nome.toUpperCase()}  ·  OVR AUGE ${dados.l.pico}  ·  ${E.titulos.length} ${E.titulos.length === 1 ? 'TÍTULO' : 'TÍTULOS'}`, PAD + IW, by + 16);
+  const titLbl = trTxt(E.titulos.length === 1 ? 'resumo.tituloSing' : 'resumo.tituloPlur', E.titulos.length === 1 ? 'TÍTULO' : 'TÍTULOS').toUpperCase();
+  ctx.fillText(`${dados.j.nome.toUpperCase()}  ·  ${trTxt('resumo.rodapeOvrAuge', 'OVR AUGE {ovr}', { ovr: dados.l.pico }).toUpperCase()}  ·  ${E.titulos.length} ${titLbl}`, PAD + IW, by + 16);
 }

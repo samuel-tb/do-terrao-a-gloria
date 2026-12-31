@@ -104,6 +104,7 @@ function criarAgenda() {
 
   E.agenda = ag; E.fase = 'agenda'; E.ofertas = null;
   acontecimentos(ag);
+  if (typeof garantirCarrasco === 'function') garantirCarrasco(E);
   proximaPartida(ag);
   if (ag.prox) {
     const idx = ordemMesesSalario(c.pais, metade).indexOf(ag.prox.mes);
@@ -247,9 +248,8 @@ function aplicarPartida(ag, r) {
     rodarLiga(ag.lg, jogo.rodada + 1, { id, rodada: jogo.rodada, gp: r.gp, gc: r.gc });
     if (ag.metade === 2) {
       const est = estadoTituloLiga(ag.lg, id, ligaDe(clube(id)).jogos);
-      if (est.campeaoConfirmado) {
-        registrarDesfecho(ag, { k: 'liga', nome: jogo.nome, status: 'campeao', fase: 'Campeão', para: null, mes: jogo.mes }, r);
-      } else if (est.encerrou) {
+      if (est.campeaoConfirmado) registrarDesfecho(ag, { k: 'liga', nome: jogo.nome, status: 'campeao', fase: 'Campeão', para: null, mes: jogo.mes }, r);
+      else if (est.encerrou) {
         const liderNome = est.lider ? clube(est.lider)?.nome || null : null;
         registrarDesfecho(ag, { k: 'liga', nome: jogo.nome, status: est.pos === 2 ? 'vice' : 'fim', fase: est.pos + 'º lugar', para: liderNome, mes: jogo.mes }, r);
       }
@@ -262,10 +262,7 @@ function aplicarPartida(ag, r) {
         advNome: jogo.adv.nome, passou: !!r.passou,
         pen: r.gp === r.gc ? (r.passou === jogo.casa ? [5, 4] : [4, 5]) : null
       };
-      if (!r.passou) {
-        ag.copa.fora = true;
-        registrarDesfecho(ag, { k: 'copa', nome: jogo.nome, status: 'eliminado', fase: '1ª fase', para: jogo.adv.nome, mes: jogo.mes }, r);
-      }
+      if (!r.passou) { ag.copa.fora = true; registrarDesfecho(ag, { k: 'copa', nome: jogo.nome, status: 'eliminado', fase: '1ª fase', para: jogo.adv.nome, mes: jogo.mes }, r); }
     } else {
       const ch = (r.k === 'estadual' ? ag.est : ag[r.k]).chave;
       if (jogo.decide) {
@@ -307,14 +304,12 @@ function aplicarPartida(ag, r) {
   if (!daSelecao) ag.feitos++; // lesão e suspensão contam em jogos do clube
   acontecimentos(ag);
   proximaPartida(ag);
+  if (typeof processarNovidadesPosPartida === 'function') processarNovidadesPosPartida(E, r, ag.prox);
   if (ag.prox && typeof creditarSalarioMeses === 'function') {
     const ord = ordemMesesSalario(clube(ag.clube).pais, ag.metade);
     const idxAnt = ag.mesSal != null ? ag.mesSal : ord.indexOf(jogo.mes);
     const idxNovo = ord.indexOf(ag.prox.mes);
-    if (idxNovo > idxAnt && idxAnt >= 0) {
-      creditarSalarioMeses(idxNovo - idxAnt, ag.metade);
-      ag.mesSal = idxNovo;
-    }
+    if (idxNovo > idxAnt && idxAnt >= 0) { creditarSalarioMeses(idxNovo - idxAnt, ag.metade); ag.mesSal = idxNovo; }
   }
   return r;
 }
@@ -383,16 +378,10 @@ function jogarRestoAgenda() {
 }
 function compactarJogosAgenda(ag, sem, c) {
   if (!ag?.hist?.length) return [];
-  return ag.hist.map(r => {
-    if (!r) return null;
-    const { lances, escalacao, ...limpo } = r;
-    return {
-      ...limpo,
-      sem: r.sem || sem || ag.metade || 1,
-      clubeId: r.clubeId || c?.id || ag.clube || null,
-      clubeNome: r.clubeNome || c?.nome || null
-    };
-  }).filter(Boolean);
+  return ag.hist.filter(Boolean).map(({ lances, escalacao, ...limpo }) => ({
+    ...limpo, sem: limpo.sem || sem || ag.metade || 1,
+    clubeId: limpo.clubeId || c?.id || ag.clube || null, clubeNome: limpo.clubeNome || c?.nome || null
+  }));
 }
 function comecarAoVivo(tempo) {
   const ag = E.agenda, jogo = proximaPartida(ag);
@@ -400,20 +389,24 @@ function comecarAoVivo(tempo) {
   const r = prepararPartida(ag, jogo, true);
   let tempoFinal = tempo;
   if (tempoFinal === 'jogar') {
-    if (r.ausente) tempoFinal = 'padrao';
-    else {
-      r.jogou = true;
-      r.entrou = 0;
-      r.saiu = 0;
+    if (r.ausente || E?.novidades?.suspensoCPI > 0) {
+      if (E?.novidades?.suspensoCPI > 0) { r.ausente = 'suspensao'; r.jogou = false; r.gols = 0; r.ass = 0; r.des = 0; r.def = 0; r.sg = 0; r.nota = 0; }
+      tempoFinal = 'padrao';
+    } else {
+      r.jogou = true; r.entrou = 0; r.saiu = 0;
       if (r.escalacao) {
-        const tits = r.escalacao.titulares, banco = r.escalacao.banco;
+        const { titulares: tits, banco } = r.escalacao;
         if (Array.isArray(tits) && Array.isArray(banco) && !tits.some(t => t?.ehUsuario)) {
           const idxB = banco.findIndex(b => b?.ehUsuario);
           if (idxB >= 0) {
             const vagaEu = typeof escVagaPosicao === 'function' ? escVagaPosicao(E.j.pos) : 9;
             const antigo = tits[vagaEu], euB = banco[idxB];
-            tits[vagaEu] = { slot: vagaEu, num: typeof escNumCamisa === 'function' ? escNumCamisa(vagaEu) : (antigo?.num || 9), pos: E.j.pos, nome: E.j.nome, ehUsuario: true };
+            const numEu = (typeof obterCamisaJogador === 'function' ? obterCamisaJogador(E) : null) || (typeof escNumCamisa === 'function' ? escNumCamisa(vagaEu) : (antigo?.num || 9));
+            tits[vagaEu] = { slot: vagaEu, num: numEu, pos: E.j.pos, nome: E.j.nome, ehUsuario: true };
             if (antigo) banco[idxB] = { slot: euB.slot, num: euB.num || 19, pos: antigo.pos, nome: antigo.nome, ehUsuario: false };
+            r.escalacao.statusUsuario = 'titular';
+            if (typeof garantirCamisasUnicasEscalacao === 'function') garantirCamisasUnicasEscalacao(r.escalacao, { numUsuario: numEu });
+            else if (typeof garantirCamisasUnicasTime === 'function') garantirCamisasUnicasTime(tits, banco, { numUsuario: numEu });
           }
         }
         r.escalacao.subs = [];
@@ -428,27 +421,20 @@ function finalizarAoVivoJogado(res) {
   const ag = E?.agenda, av = ag?.aoVivo;
   if (!ag || !av?.r || !res) return null;
   const r = av.r, jogo = ag.prox || proximaPartida(ag);
-  const gp = Math.max(0, Math.round(Number(res.gp) || 0));
-  const gc = Math.max(0, Math.round(Number(res.gc) || 0));
-  r.gp = gp;
-  r.gc = gc;
-  r.dif = gp - gc;
-  r.gols = Math.max(0, Math.round(Number(res.gols) || 0));
-  r.ass = Math.max(0, Math.round(Number(res.ass) || 0));
-  r.des = Math.max(0, Math.round(Number(res.des) || 0));
-  r.def = Math.max(0, Math.round(Number(res.def) || 0));
-  r.sofridos = gc;
-  r.sg = gc === 0 ? 1 : 0;
-  r.jogou = true;
-  r.ausente = null;
-  r.entrou = typeof res.entrou === 'number' && Number.isFinite(res.entrou) && res.entrou > 0 ? Math.round(res.entrou) : 0;
-  r.saiu = typeof res.saiu === 'number' && Number.isFinite(res.saiu) && res.saiu > 0 ? Math.round(res.saiu) : 0;
-  r.pen = Array.isArray(res.pen) && res.pen.length === 2 ? [res.pen[0], res.pen[1]] : null;
-  const cartoes = res.cartoes && typeof res.cartoes === 'object' ? {
-    euAmarelos: Math.max(0, Math.round(Number(res.cartoes.euAmarelos) || 0)),
-    euVermelho: Boolean(res.cartoes.euVermelho)
-  } : null;
-  if (cartoes) r.cartoes = cartoes;
+  const num0 = v => Math.max(0, Math.round(Number(v) || 0));
+  const minPos = v => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
+  const gp = num0(res.gp), gc = num0(res.gc);
+  Object.assign(r, {
+    gp, gc, dif: gp - gc, gols: num0(res.gols), ass: num0(res.ass), des: num0(res.des), def: num0(res.def),
+    sofridos: gc, sg: gc === 0 ? 1 : 0, jogou: true, ausente: null,
+    entrou: minPos(res.entrou), saiu: minPos(res.saiu),
+    pen: Array.isArray(res.pen) && res.pen.length === 2 ? [res.pen[0], res.pen[1]] : null
+  });
+  const cartoes = res.cartoes && typeof res.cartoes === 'object'
+    ? { euAmarelos: num0(res.cartoes.euAmarelos), euVermelho: Boolean(res.cartoes.euVermelho) } : null;
+  if (cartoes) { r.cartoes = cartoes; r.amarelo = cartoes.euAmarelos > 0; r.expulso = cartoes.euVermelho; }
+  if (Array.isArray(res.comemoracoesEu)) r.comemoracoesEu = res.comemoracoesEu;
+  if (res.teveInvasao) r.teveInvasao = true;
 
   if (typeof res.nota === 'number' && Number.isFinite(res.nota)) {
     r.nota = +Math.min(10, Math.max(4, res.nota)).toFixed(1);
@@ -467,18 +453,13 @@ function finalizarAoVivoJogado(res) {
         const venci = rnd() < logistica((r.dif || 0) / 12), perde = 2 + Math.floor(rnd() * 3);
         r.pen = venci ? [perde + 1, perde] : [perde, perde + 1];
       }
-    } else {
-      r.pen = null;
-    }
+    } else r.pen = null;
     r.passou = saldo > 0 || (saldo === 0 && r.pen[0] > r.pen[1]);
-  } else {
-    r.pen = null;
-  }
+  } else r.pen = null;
 
   jogarProxima(false);
   if (cartoes?.euVermelho && !ag.completa && ag.fora <= 0) {
-    ag.fora = 1;
-    ag.foraMotivo = 'suspensao';
+    ag.fora = 1; ag.foraMotivo = 'suspensao';
     if (ag.prox && typeof prepararEscalacaoProx === 'function') prepararEscalacaoProx(ag, ag.prox);
   }
   if (ag.aoVivo) ag.aoVivo = null;

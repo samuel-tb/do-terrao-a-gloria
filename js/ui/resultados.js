@@ -308,8 +308,8 @@ function painelResultado(h) {
       ${mostrarNotaBdoLegado ? `<li class="nota-item nota-ouro">${esc(_resTr('resultados.bolaDeOuroSuaColocacao', 'Sua colocação na Bola de Ouro: {pos}º lugar', { pos: posBdoLegado }))}</li>` : ''}
       ${h.voltou ? `<li class="nota-item">${esc(_resTr('resultado.fimEmprestimo', 'Fim do empréstimo: você retornou a {clube}', { clube: h.voltou }))}</li>` : ''}
       ${h.evolucaoClube ? `<li class="nota-item nota-ouro">${escudoInline(h.clube)} <b>${esc(h.clube)}</b> · ${esc(h.evolucaoClube.anos >= 2
-        ? `Projeto em alta (${h.evolucaoClube.anos} temporadas): o clube se reforçou ao seu redor e subiu de força (${h.evolucaoClube.antes} → ${h.evolucaoClube.depois}).`
-        : `Elenco reforçado: sua campanha impulsionou o clube para um novo patamar de força (${h.evolucaoClube.antes} → ${h.evolucaoClube.depois}).`)}</li>` : ''}
+        ? _resTr('resultado.evolucaoClubeProjeto', 'Projeto em alta ({anos} temporadas): o clube se reforçou ao seu redor e subiu de força ({antes} → {depois}).', { anos: h.evolucaoClube.anos, antes: h.evolucaoClube.antes, depois: h.evolucaoClube.depois })
+        : _resTr('resultado.evolucaoClubeElenco', 'Elenco reforçado: sua campanha impulsionou o clube para um novo patamar de força ({antes} → {depois}).', { antes: h.evolucaoClube.antes, depois: h.evolucaoClube.depois }))}</li>` : ''}
     </ul>` : ''}
 
     ${typeof renderPainelQuadros === 'function' && Array.isArray(h.quadros) && h.quadros.length

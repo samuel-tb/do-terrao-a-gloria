@@ -160,6 +160,8 @@
           ctx.arc(rx, ry, (5.5 - i * 0.6) * esc, 0, Math.PI * 2);
           ctx.fill();
         }
+      } else if (com.gesto === 'siuuu') {
+        window.JogarComemoracao?.desenharEfeitoSiuuu?.(ctx, ax, ay, com, esc);
       } else if (com.gesto === 'pulo') {
         const r = (18 + prog * 28) * esc;
         ctx.strokeStyle = `rgba(255, 216, 74, ${(1 - prog).toFixed(2)})`;
@@ -481,6 +483,7 @@
     desenharCartaoAnim(ctx, dim, st, esc);
     window.JogarEventos?.desenharOverlaysExtras?.(ctx, dim, st, esc, tempo);
     desenharBanner(ctx, dim, st, esc);
+    window.JogarContagem?.desenhar?.(ctx, dim, st, esc);
   }
 
   function limpar() {

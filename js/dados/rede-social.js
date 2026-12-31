@@ -137,11 +137,11 @@ const RS_TEMPLATES = {
   ],
   rival_secando: [
     'Adorei ver o {clube} levando {placar} de {adv} kkkkk continua assim que tá lindo de assistir!',
-    'Cadê o pessoal do {clube} que tava se achando ontem? {adv} deu um choque de realidade bonito hoje 😂',
+    'Cadê o pessoal do {clube} que tava se achando ontem? {adv} deu um choque de realidade bonito hoje',
     'Mais um dia maravilhoso vendo o {clube} tropeçar contra {adv}. O futebol respira!'
   ],
   clube_titulo: [
-    'É CAMPEÃO!! O {clube} levanta mais uma taça e a cidade inteira não dorme hoje!! 🏆',
+    'É CAMPEÃO!! O {clube} levanta mais uma taça e a cidade inteira não dorme hoje!!',
     'Chupa secadores!! {clube} campeão com autoridade! Que festa absurda da torcida nas ruas!',
     'História escrita! O {clube} conquista {comp} e entra pra galeria eterna do clube. Merecido demais!'
   ],
@@ -154,26 +154,26 @@ const RS_TEMPLATES = {
     'Torcida do {clube} fez protesto na porta do CT no fechamento do ano. Clima pesadíssimo nos bastidores.'
   ],
   mundo_mercado: [
-    '🚨 BOMBA NO MERCADO: {clubeDestino} abriu conversas pra tirar {outroJogador} do {clubeOrigem} por cerca de {valor}! Negociação esquentou nas últimas horas.',
-    '✍️ ESQUENTOU: segundo apuração, {outroJogador} já alinhou bases salariais com o {clubeDestino}. Falta só convencer o {clubeOrigem} a liberar.',
-    '💰 PROPOSTA PESADA: {clubeDestino} prepara oferta na casa de {valor} por {outroJogador}, destaque do {clubeOrigem}.',
-    '🔄 NOVELA DA JANELA: {clubeOrigem} e {clubeDestino} discutem pacote milionário envolvendo {outroJogador}. Empresário desembarcou hoje.',
-    '👀 OLHEIROS NA ÁREA: representantes do {clubeDestino} observaram {outroJogador} ({clubeOrigem}) de perto e aprovaram o nome pra próxima janela.',
-    '💣 REVIRAVOLTA: {outroJogador} travou a renovação com o {clubeOrigem} e o {clubeDestino} já monitora pra atravessar o negócio.',
-    '✈️ FLAGRA NO AEROPORTO: {outroJogador} embarcou sem dar entrevista e cresceu o rumor de acerto com o {clubeDestino}. Torcida do {clubeOrigem} tá na bronca!'
+    'BOMBA NO MERCADO: {clubeDestino} abriu conversas pra tirar {outroJogador} do {clubeOrigem} por cerca de {valor}! Negociação esquentou nas últimas horas.',
+    'ESQUENTOU: segundo apuração, {outroJogador} já alinhou bases salariais com o {clubeDestino}. Falta só convencer o {clubeOrigem} a liberar.',
+    'PROPOSTA PESADA: {clubeDestino} prepara oferta na casa de {valor} por {outroJogador}, destaque do {clubeOrigem}.',
+    'NOVELA DA JANELA: {clubeOrigem} e {clubeDestino} discutem pacote milionário envolvendo {outroJogador}. Empresário desembarcou hoje.',
+    'OLHEIROS NA ÁREA: representantes do {clubeDestino} observaram {outroJogador} ({clubeOrigem}) de perto e aprovaram o nome pra próxima janela.',
+    'REVIRAVOLTA: {outroJogador} travou a renovação com o {clubeOrigem} e o {clubeDestino} já monitora pra atravessar o negócio.',
+    'FLAGRA NO AEROPORTO: {outroJogador} embarcou sem dar entrevista e cresceu o rumor de acerto com o {clubeDestino}. Torcida do {clubeOrigem} tá na bronca!'
   ],
   mundo_fofoca: [
-    '🔥 VAZOU NA MADRUGADA: {outroJogador}, do {clubeOrigem}, foi flagrado saindo de balada VIP e a esposa descobriu traição pelos stories. Internet pegou fogo!',
-    '💥 ESCÂNDALO EXTRACAMPO: prints vazados apontam que {outroJogador} ({clubeOrigem}) traiu a esposa com influenciadora horas antes da concentração.',
-    '💔 NOVELA COMPLETA: esposa de {outroJogador} apagou todas as fotos com o jogador do {clubeOrigem} após flagra em camarote. Assessoria sumiu!',
-    '🎙️ ÁUDIO VAZADO: empresário de {outroJogador} detonou o técnico do {clubeOrigem} no WhatsApp: "só escala os amigos dele". Diretoria marcou reunião urgente!',
-    '🚁 LUXO E ATRASO: {outroJogador} chegou 40 minutos atrasado no treino do {clubeOrigem} de helicóptero e ainda saiu rindo. Veteranos fecharam a cara.',
-    '🍾 FESTA SECRETA: mesmo após derrota feia do {clubeOrigem}, {outroJogador} bancou pagode até 5h da manhã. Vizinhos chamaram a polícia pelo barulho.',
-    '🥊 CLIMA QUENTE NO CT: treino do {clubeOrigem} acabou mais cedo após discussão pesada entre {outroJogador} e um colega de defesa. Turma do deixa-disso separou!',
-    '⚖️ BASTIDOR TENSO: {outroJogador} ({clubeOrigem}) virou assunto fora de campo por processo de pensão milionária e bloqueio de carros de luxo.',
-    '📱 GAFE NAS REDES: {outroJogador} curtiu sem querer um post detonando o próprio treinador do {clubeOrigem} e depois jurou que "foi hackeado". Ninguém engoliu.',
-    '🚨 COBRANÇA NO DESEMBARQUE: {outroJogador} trocou camisa dando risada após derrota do {clubeOrigem} e a organizada já marcou recepção quente no aeroporto.',
-    '🤑 PROPOSTA DAS ARÁBIAS: bastidores garantem que fundo saudita ofereceu o triplo do salário, mansão e jatinho pra tirar {outroJogador} do {clubeOrigem}.'
+    'VAZOU NA MADRUGADA: {outroJogador}, do {clubeOrigem}, foi flagrado saindo de balada VIP e a esposa descobriu traição pelos stories. Internet pegou fogo!',
+    'ESCÂNDALO EXTRACAMPO: prints vazados apontam que {outroJogador} ({clubeOrigem}) traiu a esposa com influenciadora horas antes da concentração.',
+    'NOVELA COMPLETA: esposa de {outroJogador} apagou todas as fotos com o jogador do {clubeOrigem} após flagra em camarote. Assessoria sumiu!',
+    'ÁUDIO VAZADO: empresário de {outroJogador} detonou o técnico do {clubeOrigem} no WhatsApp: "só escala os amigos dele". Diretoria marcou reunião urgente!',
+    'LUXO E ATRASO: {outroJogador} chegou 40 minutos atrasado no treino do {clubeOrigem} de helicóptero e ainda saiu rindo. Veteranos fecharam a cara.',
+    'FESTA SECRETA: mesmo após derrota feia do {clubeOrigem}, {outroJogador} bancou pagode até 5h da manhã. Vizinhos chamaram a polícia pelo barulho.',
+    'CLIMA QUENTE NO CT: treino do {clubeOrigem} acabou mais cedo após discussão pesada entre {outroJogador} e um colega de defesa. Turma do deixa-disso separou!',
+    'BASTIDOR TENSO: {outroJogador} ({clubeOrigem}) virou assunto fora de campo por processo de pensão milionária e bloqueio de carros de luxo.',
+    'GAFE NAS REDES: {outroJogador} curtiu sem querer um post detonando o próprio treinador do {clubeOrigem} e depois jurou que "foi hackeado". Ninguém engoliu.',
+    'COBRANÇA NO DESEMBARQUE: {outroJogador} trocou camisa dando risada após derrota do {clubeOrigem} e a organizada já marcou recepção quente no aeroporto.',
+    'PROPOSTA DAS ARÁBIAS: bastidores garantem que fundo saudita ofereceu o triplo do salário, mansão e jatinho pra tirar {outroJogador} do {clubeOrigem}.'
   ],
   lei_ex_comemorar_ex: [
     'Traíra demais esse {jogador}! Jogou a história no {clubeEx} no lixo só pra fazer média comemorando gol em cima da gente!',
@@ -198,16 +198,16 @@ const RS_TEMPLATES = {
     'Ah não, {jogador} pedindo desculpa pro {clubeEx} vestindo a camisa do {clubeAtual}... torcida aqui não gostou nem um pouco!'
   ],
   lei_ex_reconciliou: [
-    '🤝 PAZES FEITAS: {jogador} se reaproximou da torcida do {clubeEx}, pediu desculpas públicas e o clima de guerra finalmente baixou.',
+    'PAZES FEITAS: {jogador} se reaproximou da torcida do {clubeEx}, pediu desculpas públicas e o clima de guerra finalmente baixou.',
     'Depois de tanta treta, {jogador} voltou a ter as portas abertas no {clubeEx}. Torcida reconheceu a atitude de homem.'
   ],
   lei_ex_vetado: [
-    '🚫 PORTAS FECHADAS: torcida organizada do {clubeEx} soltou nota oficial vetando qualquer chance de volta de {jogador}. "A gente não esquece."',
+    'PORTAS FECHADAS: torcida organizada do {clubeEx} soltou nota oficial vetando qualquer chance de volta de {jogador}. "A gente não esquece."',
     'Tentou fazer média, mas não colou: a arquibancada do {clubeEx} deixou claro que {jogador} é persona non grata no estádio.'
   ],
   lei_ex_imprensa: [
-    '⚡ LEI DO EX NA PAUTA: a postura de {jogador} no reencontro com o {clubeEx} dividiu opiniões entre as duas torcidas e dominou os debates pós-jogo.',
-    '📺 REPERCUSSÃO TOTAL: o episódio envolvendo {jogador}, {clubeAtual} e {clubeEx} virou o assunto mais comentado das redes esportivas hoje.'
+    'LEI DO EX NA PAUTA: a postura de {jogador} no reencontro com o {clubeEx} dividiu opiniões entre as duas torcidas e dominou os debates pós-jogo.',
+    'REPERCUSSÃO TOTAL: o episódio envolvendo {jogador}, {clubeAtual} e {clubeEx} virou o assunto mais comentado das redes esportivas hoje.'
   ],
   inicial_clube: [
     'Expectativa lá em cima pra temporada do {clube}! Se o elenco encaixar, dá pra brigar forte em todas as frentes.'

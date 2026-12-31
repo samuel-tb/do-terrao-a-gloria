@@ -1,4 +1,5 @@
 // ===== MOTOR: MERCADO E TRANSFERÊNCIAS =====
+const _tmMer = (k, fb, v) => { const r = typeof t === 'function' ? t(k, v) : k; return r !== k ? r : (v ? String(fb).replace(/\{(\w+)\}/g, (_, x) => (v[x] != null ? v[x] : `{${x}}`)) : fb); };
 function enriquecerOferta(o, isArabeMilionaria = false) {
   if (!o) return o;
   const cl = clube(o.clube);
@@ -196,13 +197,19 @@ function pedirSaidaMeio() {
   const m = gerarMercadoMeio(true);
   const np = m.propostas.length, ne = m.emprestimos.length;
   if (np && ne) {
-    E.parcial.saidaMsg = `O pedido gerou atrito no CT, mas a diretoria liberou seu empresário: chegaram ${np} ${np === 1 ? 'proposta definitiva' : 'propostas definitivas'} e ${ne} ${ne === 1 ? 'opção de empréstimo' : 'opções de empréstimo'}.`;
+    const prop = np === 1 ? _tmMer('mot.mer.prop1', '1 proposta definitiva') : _tmMer('mot.mer.propN', '{n} propostas definitivas', { n: np });
+    const emp = ne === 1 ? _tmMer('mot.mer.emp1', '1 opção de empréstimo') : _tmMer('mot.mer.empN', '{n} opções de empréstimo', { n: ne });
+    E.parcial.saidaMsg = _tmMer('mot.mer.saidaAmbos', 'O pedido gerou atrito no CT, mas a diretoria liberou seu empresário: chegaram {prop} e {emp}.', { prop, emp });
   } else if (np) {
-    E.parcial.saidaMsg = `A diretoria não gostou da pressão, mas aceitou negociar: ${np} ${np === 1 ? 'clube enviou proposta' : 'clubes enviaram propostas'}.`;
+    E.parcial.saidaMsg = np === 1
+      ? _tmMer('mot.mer.saidaProp1', 'A diretoria não gostou da pressão, mas aceitou negociar: 1 clube enviou proposta.')
+      : _tmMer('mot.mer.saidaPropN', 'A diretoria não gostou da pressão, mas aceitou negociar: {n} clubes enviaram propostas.', { n: np });
   } else if (ne) {
-    E.parcial.saidaMsg = `O clube só aceitou liberar você por empréstimo nesta janela: ${ne} ${ne === 1 ? 'clube apareceu interessado' : 'clubes apareceram interessados'}.`;
+    E.parcial.saidaMsg = ne === 1
+      ? _tmMer('mot.mer.saidaEmp1', 'O clube só aceitou liberar você por empréstimo nesta janela: 1 clube apareceu interessado.')
+      : _tmMer('mot.mer.saidaEmpN', 'O clube só aceitou liberar você por empréstimo nesta janela: {n} clubes apareceram interessados.', { n: ne });
   } else {
-    E.parcial.saidaMsg = 'A diretoria liberou você para ouvir propostas, mas nenhum clube apresentou oferta neste meio de temporada.';
+    E.parcial.saidaMsg = _tmMer('mot.mer.saidaNenhuma', 'A diretoria liberou você para ouvir propostas, mas nenhum clube apresentou oferta neste meio de temporada.');
   }
   salvarEstado();
   return m;
@@ -212,6 +219,8 @@ function aceitar(o) {
   if (o && o.tipo !== 'renovacao' && _clubeVetadoMercado(clube(o.clube))) return false;
   const emMeio = E.fase === 'meio';
   const clubeAntes = E.clube ? clube(E.clube)?.nome : null;
+  const idAntes = E.clube;
+  const trocarCamisa = () => { if ((o.tipo === 'transferencia' || o.tipo === 'emprestimo') && E.clube !== idAntes && typeof resetarCamisaNovoClube === 'function') resetarCamisaNovoClube(E); };
   if (o.tipo === 'renovacao' && clubeAntes && typeof bonusFidelidadeIdolatria === 'function') bonusFidelidadeIdolatria(clubeAntes);
   if ((o.tipo === 'transferencia' || o.tipo === 'emprestimo') && clubeAntes && o.clube !== E.clube && typeof registrarExClube === 'function') registrarExClube(clubeAntes);
   if (emMeio) {
@@ -226,6 +235,7 @@ function aceitar(o) {
     if (o.tipo === 'transferencia' || o.tipo === 'emprestimo') {
       E.rep.vest = 48 + (E.rep.vest - 50) * 0.3; E.rep.tec = 52 + (E.rep.tec - 50) * 0.25;
     }
+    trocarCamisa();
     if (E.parcial) {
       E.parcial.transferido = true;
       E.parcial.clubeNovo = E.clube;
@@ -243,6 +253,7 @@ function aceitar(o) {
   if (o.tipo === 'transferencia' || o.tipo === 'emprestimo') { // vestiário e técnico novos: quase recomeça do zero
     E.rep.vest = 48 + (E.rep.vest - 50) * 0.3; E.rep.tec = 52 + (E.rep.tec - 50) * 0.25;
   }
+  trocarCamisa();
   E.ofertas = null; E.metade = 1; E.parcial = null; E.fase = 'temporada';
 }
 // pedir mais dinheiro: o clube melhora a proposta ou desiste

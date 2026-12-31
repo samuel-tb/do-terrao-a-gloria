@@ -202,16 +202,17 @@ function evoluirElencosMundo(anoAlvo = emAnoAtual()) {
 }
 
 // Obtém (criando ou evoluindo) o registro persistente do time
-function obterRegistroElencoMundo({ timeId = null, clubeNome = '', pais = 'BRA', ehSelecao = false }) {
-  const ano = emAnoAtual();
+function obterRegistroElencoMundo({ timeId = null, clubeNome = '', pais = 'BRA', ehSelecao = false, estado = null }) {
+  const st = estado && typeof estado === 'object' ? estado : (typeof E !== 'undefined' && E ? E : null);
+  const ano = st?.ano || emAnoAtual();
   const chave = emChaveTime(timeId, ehSelecao, pais || clubeNome);
-  if (typeof E === 'undefined' || !E) return emCriarRegistro({ clubeNome, pais, ehSelecao, ano });
-  if (!E.elencosMundo || typeof E.elencosMundo !== 'object' || Array.isArray(E.elencosMundo)) E.elencosMundo = {};
-  let reg = E.elencosMundo[chave];
+  if (!st) return emCriarRegistro({ clubeNome, pais, ehSelecao, ano });
+  if (!st.elencosMundo || typeof st.elencosMundo !== 'object' || Array.isArray(st.elencosMundo)) st.elencosMundo = {};
+  let reg = st.elencosMundo[chave];
   const valido = reg && Array.isArray(reg.jogadores) && reg.jogadores.length >= EM_TOTAL;
   if (!valido) {
     reg = emCriarRegistro({ clubeNome, pais, ehSelecao, ano });
-    E.elencosMundo[chave] = reg;
+    st.elencosMundo[chave] = reg;
   } else if (reg.ano < ano) {
     emEvoluirRegistro(reg, pais, ano);
   }
@@ -219,8 +220,8 @@ function obterRegistroElencoMundo({ timeId = null, clubeNome = '', pais = 'BRA',
 }
 
 // Converte para o formato usado por js/motor/escalacao.js e js/ui/escalacao.js
-function elencoMundoParaBase({ clubeId = null, clubeNome = '', pais = 'BRA', ehSelecao = false, chave = '' }) {
-  const reg = obterRegistroElencoMundo({ timeId: clubeId, clubeNome, pais, ehSelecao });
+function elencoMundoParaBase({ clubeId = null, clubeNome = '', pais = 'BRA', ehSelecao = false, chave = '', estado = null }) {
+  const reg = obterRegistroElencoMundo({ timeId: clubeId, clubeNome, pais, ehSelecao, estado });
   const tit = typeof ESC_SLOTS !== 'undefined' ? ESC_SLOTS : [];
   const banco = typeof ESC_BANCO_SLOTS !== 'undefined' ? ESC_BANCO_SLOTS : [];
   const numTit = slot => (typeof escNumCamisa === 'function' ? escNumCamisa(slot) : slot + 1);

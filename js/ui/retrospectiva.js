@@ -85,7 +85,7 @@ function _retroEscudo(time, cls = 'mini') {
 
 function _retroPlacar(r) {
   if (typeof placarTxt === 'function') return placarTxt(r);
-  return `${r.gp}–${r.gc}${r.pen ? ` (${r.pen[0]}–${r.pen[1]} pên.)` : ''}`;
+  return `${r.gp}–${r.gc}${r.pen ? ` (${r.pen[0]}–${r.pen[1]} ${_retroTr('retro.penAbrev', 'pên.')})` : ''}`;
 }
 
 function _retroNotaFmt(n) {

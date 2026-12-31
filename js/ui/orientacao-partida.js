@@ -1,5 +1,6 @@
-// ===== ORIENTACAO AUTOMATICA EM PARTIDAS AO VIVO (MOBILE) =====
-// Forca tela cheia / paisagem durante partidas ao vivo no celular e restaura ao encerrar.
+// ===== ORIENTACAO E TELA CHEIA EM PARTIDAS AO VIVO (MOBILE E PC) =====
+// No celular, forca tela cheia/paisagem durante partidas ao vivo e restaura ao encerrar.
+// No PC, oferece alternancia manual de tela cheia durante a partida ao vivo.
 const OrientacaoPartida = (function () {
   'use strict';
 
@@ -8,6 +9,7 @@ const OrientacaoPartida = (function () {
     'partida-mobile-ativa',
     'partida-mobile-paisagem',
     'partida-mobile-retrato',
+    'partida-pc-tela-cheia',
     'partida-modo-jogar',
     'partida-modo-assistido'
   ];
@@ -23,6 +25,8 @@ const OrientacaoPartida = (function () {
   let ativo = false;
   let modoAtual = null;
   let dispensado = false;
+  let pcTelaCheia = false;
+  let entrouFullscreenNativo = false;
   let listenersAtivos = false;
 
   function ehMobileTouch() {
@@ -36,6 +40,10 @@ const OrientacaoPartida = (function () {
     return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
   }
 
+  function estaEmTelaCheia() {
+    return Boolean(pcTelaCheia || emFullscreen());
+  }
+
   function ehPaisagem() {
     return window.innerWidth > window.innerHeight;
   }
@@ -47,7 +55,7 @@ const OrientacaoPartida = (function () {
     } catch (_) {}
   }
 
-  function tentarTelaCheiaELock() {
+  function pedirFullscreenNativo(aoFinal) {
     const docEl = document.documentElement;
     if (!emFullscreen() && docEl) {
       const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
@@ -56,18 +64,51 @@ const OrientacaoPartida = (function () {
           const p = req.call(docEl);
           if (p && typeof p.then === 'function') {
             p.then(() => {
-              tentarTravarPaisagem();
-              sincronizar();
+              entrouFullscreenNativo = true;
+              if (aoFinal) aoFinal(true);
             }).catch(() => {
-              tentarTravarPaisagem();
-              sincronizar();
+              if (aoFinal) aoFinal(false);
             });
             return;
           }
+          entrouFullscreenNativo = true;
         } catch (_) {}
       }
     }
-    tentarTravarPaisagem();
+    if (aoFinal) aoFinal(emFullscreen());
+  }
+
+  function sairFullscreenNativo() {
+    if (!emFullscreen()) return;
+    const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+    if (typeof exitFn === 'function') {
+      try {
+        const p = exitFn.call(document);
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
+    }
+  }
+
+  function tentarTelaCheiaELock() {
+    pedirFullscreenNativo(() => {
+      tentarTravarPaisagem();
+      sincronizar();
+    });
+  }
+
+  function atualizarBotaoTelaCheia() {
+    const btn = document.getElementById('av-tela-cheia');
+    if (!btn) return;
+    const emTc = estaEmTelaCheia();
+    const tr = typeof _tempTr === 'function' ? _tempTr : (_, fb) => fb;
+    const lbl = emTc
+      ? tr('partida.sairTelaCheia', 'Sair da tela cheia')
+      : tr('partida.telaCheia', 'Tela cheia');
+    btn.classList.toggle('ativo', emTc);
+    btn.setAttribute('aria-pressed', String(emTc));
+    btn.setAttribute('aria-label', lbl);
+    btn.title = lbl;
+    btn.textContent = emTc ? '⤡' : '⛶';
   }
 
   function removerOverlay() {
@@ -83,12 +124,20 @@ const OrientacaoPartida = (function () {
     el.className = 'girar-celular-overlay';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
+    const tr = (chave, fb) => {
+      if (typeof t === 'function') {
+        const res = t(chave);
+        if (res && res !== chave) return res;
+      }
+      return fb;
+    };
+    const escHtml = typeof esc === 'function' ? esc : s => String(s);
     el.innerHTML = '<div class="girar-celular-card">'
       + `<div class="girar-celular-icone">${SVG_GIRAR}</div>`
-      + '<h3 class="girar-celular-titulo">Gire o celular para jogar</h3>'
-      + '<p class="girar-celular-desc">O campo fica em tela cheia na horizontal.</p>'
-      + '<button type="button" class="girar-celular-btn-principal">Tela cheia na horizontal</button>'
-      + '<button type="button" class="girar-celular-btn-sec">Continuar em pé</button>'
+      + `<h3 class="girar-celular-titulo">${escHtml(tr('orientacao.girarTitulo', 'Gire o celular para jogar'))}</h3>`
+      + `<p class="girar-celular-desc">${escHtml(tr('orientacao.girarDesc', 'O campo fica em tela cheia na horizontal.'))}</p>`
+      + `<button type="button" class="girar-celular-btn-principal">${escHtml(tr('orientacao.telaCheiaHorizontal', 'Tela cheia na horizontal'))}</button>`
+      + `<button type="button" class="girar-celular-btn-sec">${escHtml(tr('orientacao.continuarEmPe', 'Continuar em pé'))}</button>`
       + '</div>';
     el.querySelector('.girar-celular-btn-principal')?.addEventListener('click', () => {
       tentarTelaCheiaELock();
@@ -104,29 +153,59 @@ const OrientacaoPartida = (function () {
   }
 
   function sincronizar() {
-    if (!ativo || !document.body) return;
+    if (!document.body) return;
     const cl = document.body.classList;
-    cl.add('partida-mobile-ativa');
-    cl.toggle('partida-modo-jogar', modoAtual === 'jogar');
-    cl.toggle('partida-modo-assistido', modoAtual === 'assistido');
-    if (ehPaisagem()) {
-      cl.add('partida-mobile-paisagem');
-      cl.remove('partida-mobile-retrato');
-      removerOverlay();
-    } else {
-      cl.remove('partida-mobile-paisagem');
-      if (dispensado) {
+    if (ehMobileTouch()) {
+      cl.remove('partida-pc-tela-cheia');
+      if (!ativo) { atualizarBotaoTelaCheia(); return; }
+      cl.add('partida-mobile-ativa');
+      cl.toggle('partida-modo-jogar', modoAtual === 'jogar');
+      cl.toggle('partida-modo-assistido', modoAtual === 'assistido');
+      if (ehPaisagem()) {
+        cl.add('partida-mobile-paisagem');
         cl.remove('partida-mobile-retrato');
         removerOverlay();
       } else {
-        cl.add('partida-mobile-retrato');
-        garantirOverlay();
+        cl.remove('partida-mobile-paisagem');
+        if (dispensado) {
+          cl.remove('partida-mobile-retrato');
+          removerOverlay();
+        } else {
+          cl.add('partida-mobile-retrato');
+          garantirOverlay();
+        }
       }
+      atualizarBotaoTelaCheia();
+      return;
     }
+
+    // Modo PC: tela cheia opcional acionada pelo botao
+    cl.remove('partida-mobile-ativa', 'partida-mobile-paisagem', 'partida-mobile-retrato');
+    removerOverlay();
+    if (pcTelaCheia && ativo) {
+      cl.add('partida-pc-tela-cheia');
+      cl.toggle('partida-modo-jogar', modoAtual === 'jogar');
+      cl.toggle('partida-modo-assistido', modoAtual === 'assistido');
+    } else {
+      cl.remove('partida-pc-tela-cheia', 'partida-modo-jogar', 'partida-modo-assistido');
+    }
+    atualizarBotaoTelaCheia();
   }
 
   function aoMudarTela() {
+    if (!ehMobileTouch() && pcTelaCheia && entrouFullscreenNativo && !emFullscreen()) {
+      pcTelaCheia = false;
+      entrouFullscreenNativo = false;
+    }
     sincronizar();
+  }
+
+  function aoTecla(ev) {
+    if (ev.key === 'Escape' && !ehMobileTouch() && pcTelaCheia && !emFullscreen()) {
+      pcTelaCheia = false;
+      entrouFullscreenNativo = false;
+      sincronizar();
+    }
   }
 
   function ligarListeners() {
@@ -136,6 +215,7 @@ const OrientacaoPartida = (function () {
     window.addEventListener('orientationchange', aoMudarTela);
     document.addEventListener('fullscreenchange', aoMudarTela);
     document.addEventListener('webkitfullscreenchange', aoMudarTela);
+    document.addEventListener('keydown', aoTecla);
   }
 
   function desligarListeners() {
@@ -145,42 +225,72 @@ const OrientacaoPartida = (function () {
     window.removeEventListener('orientationchange', aoMudarTela);
     document.removeEventListener('fullscreenchange', aoMudarTela);
     document.removeEventListener('webkitfullscreenchange', aoMudarTela);
+    document.removeEventListener('keydown', aoTecla);
   }
 
   function entrar(modo) {
-    if (!ehMobileTouch() || !document.body) return;
+    if (!document.body) return;
     const novoModo = modo === 'jogar' ? 'jogar' : 'assistido';
     if (!ativo) dispensado = false;
     ativo = true;
     modoAtual = novoModo;
     ligarListeners();
+    if (ehMobileTouch()) {
+      sincronizar();
+      tentarTelaCheiaELock();
+    } else {
+      sincronizar();
+    }
+  }
+
+  function alternarTelaCheia() {
+    if (!document.body) return false;
+    if (ehMobileTouch()) {
+      if (emFullscreen()) {
+        sairFullscreenNativo();
+      } else {
+        tentarTelaCheiaELock();
+      }
+      sincronizar();
+      return emFullscreen();
+    }
+    if (!ativo) {
+      ativo = true;
+      modoAtual = document.querySelector('.ao-vivo-jogar') ? 'jogar' : 'assistido';
+      ligarListeners();
+    }
+    if (pcTelaCheia || emFullscreen()) {
+      pcTelaCheia = false;
+      entrouFullscreenNativo = false;
+      sairFullscreenNativo();
+      sincronizar();
+      return false;
+    }
+    pcTelaCheia = true;
+    entrouFullscreenNativo = false;
     sincronizar();
-    tentarTelaCheiaELock();
+    pedirFullscreenNativo(() => sincronizar());
+    return true;
   }
 
   function sair() {
-    const estavaAtivo = ativo;
+    const estavaAtivo = ativo || pcTelaCheia;
     ativo = false;
     modoAtual = null;
     dispensado = false;
+    pcTelaCheia = false;
+    entrouFullscreenNativo = false;
     desligarListeners();
     removerOverlay();
     if (document.body) document.body.classList.remove(...CLASSES_BODY);
     if (estavaAtivo || emFullscreen()) {
       try { screen.orientation?.unlock?.(); } catch (_) {}
-      if (emFullscreen()) {
-        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
-        if (typeof exitFn === 'function') {
-          try {
-            const p = exitFn.call(document);
-            if (p && typeof p.catch === 'function') p.catch(() => {});
-          } catch (_) {}
-        }
-      }
+      sairFullscreenNativo();
     }
+    atualizarBotaoTelaCheia();
   }
 
-  return { entrar, sair, ehMobileTouch };
+  return { entrar, sair, alternarTelaCheia, estaEmTelaCheia, ehMobileTouch };
 })();
 
 if (typeof window !== 'undefined') window.OrientacaoPartida = OrientacaoPartida;

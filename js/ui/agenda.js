@@ -237,9 +237,11 @@ function telaAgendaConcluida(ag) {
 
   const avisosAgenda = [
     typeof bannerLeiDoEx === 'function' ? bannerLeiDoEx() : '',
+    blocoBotoesNovidadesAgenda(),
     blocoDesfechosAgenda(ag),
     _tempImprevistos(ag.imprevistos, E)
   ].filter(Boolean).join('');
+  agendarModaisNovidadesAgenda();
 
   return `<section class="painel-jogo agenda">
     <div class="secao-topo">
@@ -278,13 +280,26 @@ function telaAgenda() {
     tagsFormatoPartida(jogo.rot, { neutro: jogo.neutro, taca: jogo.rot?.taca, ida: jogo.rot?.ida, nomeComp: jogo.nome }),
     typeof tagConfrontoExtra === 'function' ? tagConfrontoExtra(jogo) : ''
   ].filter(Boolean).join('');
+  const suspCPI = E.novidades?.suspensoCPI || 0;
+  const ehCarrascoHoje = !!(jogo.k !== 'sel' && E.carrasco && (
+    (jogo.adv?.id && jogo.adv.id === E.carrasco.clubeId) ||
+    (jogo.adv?.nome && E.carrasco.clubeNome && jogo.adv.nome.toLowerCase() === E.carrasco.clubeNome.toLowerCase())
+  ));
+  const avisoCPI = suspCPI > 0
+    ? `<div class="alerta-box" role="status"><b>${esc(_tempTr('novc.agenda.cpiTitulo', 'Suspensão da CPI do Futebol:'))}</b> ${esc(_tempTr('novc.agenda.cpiTexto', 'restam {n} jogo(s) de gancho. Você não pode entrar em campo no Modo Jogar até cumprir a pena.', { n: suspCPI }))}</div>`
+    : '';
+  const cardCarrascoHoje = ehCarrascoHoje && typeof renderCardCarrasco === 'function' ? renderCardCarrasco(E, jogo.adv) : '';
   const avisosAgenda = [
     typeof bannerLeiDoEx === 'function' ? bannerLeiDoEx() : '',
+    blocoBotoesNovidadesAgenda(),
+    avisoCPI,
+    cardCarrascoHoje,
     blocoAusenciaAgenda(ag),
     avisoSelecao(ag, jogo),
     blocoDesfechosAgenda(ag),
     _tempImprevistos(ag.imprevistos, E)
   ].filter(Boolean).join('');
+  agendarModaisNovidadesAgenda();
 
   return `<section class="painel-jogo agenda">
     <div class="secao-topo">
@@ -342,23 +357,28 @@ function controlesAgenda(vel, jogo) {
         title: _tempTr('esc.proxResumo', 'Próximo confronto: {confronto}', { confronto: `${nomeTime(pCasa)} × ${nomeTime(pFora)}` })
       })
     : '';
+  const camNum = typeof obterCamisaJogador === 'function' ? obterCamisaJogador(E) : (E.j.camisa || NUMERO[E.j.pos]);
+  const btnVest = typeof abrirModalVestiarioVisual === 'function'
+    ? `<button type="button" class="btn-sec" data-a="vestiarioVisual">${esc(_tempTr('novc.agenda.btnVest', 'Vestiário & Visual · #{n}', { n: camNum }))}</button>`
+    : '';
   const mes = _vel('btnMes', { mes: nomeMes(jogo.mes) }), P = 'btn-primario btn-xl';
   const trocar = `<details class="trocar-vel"><summary>${esc(_vel('trocar'))}</summary>${seletorVelocidade()}</details>`;
   if (vel === 'boomer') {
     const tempo = tempoJogoAtual();
     const rotTempo = k => _tempTr('vel.tempo.' + k, k === 'jogar' ? 'Jogar' : k);
     const descTempo = k => _tempTr('vel.tempo.' + k + 'Desc', k === 'jogar' ? '4 min · 2 min/tempo' : '');
+    const suspCPI = E.novidades?.suspensoCPI || 0;
     const btnJogoTxt = tempo === 'jogar'
-      ? _tempTr('vel.btnJogarPartida', 'Jogar partida')
+      ? (suspCPI > 0 ? `${_vel('btnSimularJogo')} (${_tempTr('novc.agenda.suspCpiTag', 'Suspenso CPI')})` : _tempTr('vel.btnJogarPartida', 'Jogar partida'))
       : _vel(tempo === 'instante' ? 'btnSimularJogo' : 'btnAssistir');
     return `<div class="tempos" role="group" aria-label="${esc(_vel('tempo'))}">${Object.keys(TEMPOS_JOGO).map(k => {
       const desc = descTempo(k);
       return `<button type="button" class="${k === tempo ? 'on' : ''}" data-a="tempoJogo" data-v="${k}" aria-pressed="${k === tempo}"><b>${esc(rotTempo(k))}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</button>`;
     }).join('')}</div>
-      <div class="acoes">${bt('jogo', btnJogoTxt, P)}${btnEsc}${bt('mes', mes)}${bt('resto', _vel('btnSemestre'))}</div>${trocar}`;
+      <div class="acoes">${bt('jogo', btnJogoTxt, P)}${btnEsc}${btnVest}${bt('mes', mes)}${bt('resto', _vel('btnSemestre'))}</div>${trocar}`;
   }
   const texto = { x: mes, y: _vel('btnSemestre'), z: _vel('btnRestoTemporada'), tiktok: _vel('btnCarreira') }[vel];
-  return `<div class="acoes">${bt(vel === 'x' ? 'mes' : 'resto', texto, P)}${btnEsc}${vel === 'x' ? bt('resto', _vel('btnSemestre')) : ''}</div>${trocar}`;
+  return `<div class="acoes">${bt(vel === 'x' ? 'mes' : 'resto', texto, P)}${btnEsc}${btnVest}${vel === 'x' ? bt('resto', _vel('btnSemestre')) : ''}</div>${trocar}`;
 }
 
 function blocoQuadrosAgenda(ag) {
@@ -379,14 +399,67 @@ function tabelaAoVivo(ag) {
     <tbody>${linhas.map((l, i) => { const s = l.gp - l.gc; return `<tr class="${l.id === ag.clube ? 'minha' : ''}"><td>${i + 1}</td><td>${esc(clube(l.id).nome)}</td><td><b>${l.pts}</b></td><td>${l.j}</td><td dir="ltr">${s > 0 ? '+' : ''}${s}</td></tr>`; }).join('')}</tbody></table></div></details>`;
 }
 
+let _entrevistaAutoId = null, _bastidoresAutoRef = null;
+
+function blocoBotoesNovidadesAgenda() {
+  const btns = [];
+  if (E?.entrevistaPendente && typeof abrirModalEntrevista === 'function') {
+    btns.push(`<button type="button" class="btn-primario" data-a="abrirEntrevista">${esc(_tempTr('novc.agenda.btnEntrevista', 'Entrevista Coletiva'))}</button>`);
+  }
+  if (E?.novidades?.bastidoresPendente && typeof abrirModalBastidores === 'function') {
+    const b = E.novidades.bastidoresPendente;
+    const tit = b.tituloKey ? _tempTr(b.tituloKey, b.titulo || _tempTr('zb.cat.padrao', 'Bastidores'), b.vars) : (b.titulo || _tempTr('zb.cat.padrao', 'Bastidores'));
+    btns.push(`<button type="button" class="btn-sec" data-a="abrirBastidores">${esc(tit)}</button>`);
+  }
+  return btns.length ? `<div class="acoes" style="margin:.4rem 0">${btns.join('')}</div>` : '';
+}
+
+function _abrirBastidoresPendente(ev) {
+  if (!ev || typeof abrirModalBastidores !== 'function') return;
+  abrirModalBastidores(ev, () => {
+    if (E?.novidades) E.novidades.bastidoresPendente = null;
+    if (typeof salvar === 'function') salvar();
+    if (typeof render === 'function') render();
+    else if (typeof desenhar === 'function') desenhar(false);
+  });
+}
+
+function agendarModaisNovidadesAgenda() {
+  if (typeof E === 'undefined' || !E || E.fase !== 'agenda' || E.agenda?.aoVivo) return;
+  if (document.getElementById('modal-entrevista-nov') || document.getElementById('modal-bastidores-zoeira')) return;
+  const ent = E.entrevistaPendente;
+  if (ent && typeof abrirModalEntrevista === 'function') {
+    if (_entrevistaAutoId !== ent.id) {
+      _entrevistaAutoId = ent.id;
+      setTimeout(() => {
+        if (E?.entrevistaPendente?.id === ent.id && !document.getElementById('modal-entrevista-nov')) abrirModalEntrevista();
+      }, 60);
+    }
+    return;
+  }
+  const bast = E.novidades?.bastidoresPendente;
+  if (bast && typeof abrirModalBastidores === 'function' && _bastidoresAutoRef !== bast) {
+    _bastidoresAutoRef = bast;
+    setTimeout(() => {
+      if (E?.novidades?.bastidoresPendente === bast && !document.getElementById('modal-entrevista-nov') && !document.getElementById('modal-bastidores-zoeira')) {
+        _abrirBastidoresPendente(bast);
+      }
+    }, 60);
+  }
+}
+
+ACOES.abrirEntrevista = () => { if (typeof abrirModalEntrevista === 'function') abrirModalEntrevista(); };
+ACOES.abrirBastidores = () => { if (E?.novidades?.bastidoresPendente) _abrirBastidoresPendente(E.novidades.bastidoresPendente); };
 ACOES.tempoJogo = v => { definirTempoJogo(v); salvar(); desenhar(false); };
 ACOES.agenda = (v, b) => {
   if (typeof fecharModalEscalacao === 'function') fecharModalEscalacao();
   if (typeof fecharModalRetrospectiva === 'function') fecharModalRetrospectiva();
+  document.getElementById('modal-vestiario-nov')?.remove();
   const vel = velocidadeAtual();
   let topo = true;
   if (v === 'jogo') {
-    if (tempoJogoAtual() === 'instante') { jogarProxima(false); topo = E.fase !== 'agenda' || !!E.agenda?.completa; }
+    const bloqueadoCPI = (E.novidades?.suspensoCPI || 0) > 0 && tempoJogoAtual() === 'jogar';
+    if (tempoJogoAtual() === 'instante' || bloqueadoCPI) { jogarProxima(false); topo = E.fase !== 'agenda' || !!E.agenda?.completa; }
     else {
       const av = comecarAoVivo(tempoJogoAtual());
       aoVivoPausado = false;

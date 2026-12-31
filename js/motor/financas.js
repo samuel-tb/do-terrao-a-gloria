@@ -1,4 +1,5 @@
 // ===== MOTOR: FINANÇAS, PATRIMÔNIO, STAFF, NEGÓCIOS & LEGADO =====
+const _tmFin = (k, fb, v) => { const r = typeof t === 'function' ? t(k, v) : k; return r !== k ? r : (v ? String(fb).replace(/\{(\w+)\}/g, (_, x) => (v[x] != null ? v[x] : `{${x}}`)) : fb); };
 function criarEstadoFinancas() {
   return { itens: {}, jaComprou: {}, eventosAno: {}, beneficentes: 0, marcos: [], ultimoBalanco: null, historico: [], alertasPendentes: [], perdas: [], salAno: null };
 }
@@ -67,7 +68,7 @@ function aplicarPerdaTotal(motivo = 'Perda total', detalhes = null) {
   fin.perdas.push(registro);
   if (!Array.isArray(fin.eventosAno._perdas)) fin.eventosAno._perdas = [];
   fin.eventosAno._perdas.push(registro);
-  fin.alertasPendentes.push(`${nomeReal}: perda total do caixa e patrimônio (${fmtReaisMotor(totalPerdido)}).`);
+  fin.alertasPendentes.push(_tmFin('mot.fin.alertaPerdaTotal', '{nome}: perda total do caixa e patrimônio ({valor}).', { nome: nomeReal, valor: fmtReaisMotor(totalPerdido) }));
 
   return registro;
 }
@@ -119,7 +120,12 @@ function aplicarResgateSequestro(pct, motivo = 'Sequestro', detalhes = null) {
   if (!Array.isArray(fin.eventosAno._perdas)) fin.eventosAno._perdas = [];
   fin.eventosAno._perdas.push(registro);
   if (totalPago > 0) {
-    fin.alertasPendentes.push(`${nomeReal}: desembolso de ${fmtReaisMotor(totalPago)}${itensLiquidados.length ? ` (${itensLiquidados.length} ${itensLiquidados.length === 1 ? 'bem liquidado' : 'bens liquidados'})` : ''}.`);
+    const varsR = { nome: nomeReal, valor: fmtReaisMotor(totalPago), n: itensLiquidados.length };
+    fin.alertasPendentes.push(itensLiquidados.length
+      ? (itensLiquidados.length === 1
+        ? _tmFin('mot.fin.alertaResgateBem1', '{nome}: desembolso de {valor} ({n} bem liquidado).', varsR)
+        : _tmFin('mot.fin.alertaResgateBens', '{nome}: desembolso de {valor} ({n} bens liquidados).', varsR))
+      : _tmFin('mot.fin.alertaResgate', '{nome}: desembolso de {valor}.', varsR));
   }
 
   return registro;
@@ -191,9 +197,9 @@ function listarCategoriasFinancas() {
 
 function listarItensFinancas(catId = null) {
   const fin = garantirFinancas();
-  const bloqueioCarreira = !E ? 'Sem carreira ativa' : (E.fase === 'fim' || E.fimMotivo || E.motivoFim || E.encerradoPor || E.imprevistoFatal) ? 'Carreira encerrada' : E.banido ? 'Jogador banido' : null;
-  const acaoPorCat = { staff: 'Contratar', patrimonio: 'Comprar', negocios: 'Investir', legado: 'Apoiar' };
-  const vendaPorCat = { staff: 'Dispensar', patrimonio: 'Vender', negocios: 'Resgatar', legado: null };
+  const bloqueioCarreira = !E ? _tmFin('financas.semCarreira', 'Sem carreira ativa') : (E.fase === 'fim' || E.fimMotivo || E.motivoFim || E.encerradoPor || E.imprevistoFatal) ? _tmFin('financas.carreiraEncerrada', 'Carreira encerrada') : E.banido ? _tmFin('financas.jogadorBanido', 'Jogador banido') : null;
+  const acaoPorCat = { staff: _tmFin('financas.btnContratar', 'Contratar'), patrimonio: _tmFin('financas.btnComprar', 'Comprar'), negocios: _tmFin('financas.btnInvestir', 'Investir'), legado: _tmFin('financas.btnApoiar', 'Apoiar') };
+  const vendaPorCat = { staff: _tmFin('financas.btnDispensar', 'Dispensar'), patrimonio: _tmFin('financas.btnVender', 'Vender'), negocios: _tmFin('financas.btnResgatar', 'Resgatar'), legado: null };
 
   return CATALOGO_FINANCAS.filter(x => !catId || x.cat === catId).map(it => {
     const lim = limitesCompraItem(it);
@@ -203,9 +209,9 @@ function listarItensFinancas(catId = null) {
     const saldoOk = (E?.j?.fortuna || 0) >= it.custo;
     let motivoBloqueio = null;
     if (bloqueioCarreira) motivoBloqueio = bloqueioCarreira;
-    else if (feitoNoAno) motivoBloqueio = 'Já realizado nesta temporada';
-    else if (atingiuLimite) motivoBloqueio = lim.maxQtd > 1 ? 'Limite de cotas atingido' : (it.cat === 'staff' ? 'Já contratado' : 'Já adquirido');
-    else if (!saldoOk) motivoBloqueio = 'Saldo insuficiente';
+    else if (feitoNoAno) motivoBloqueio = _tmFin('financas.jaRealizadoAno', 'Já realizado nesta temporada');
+    else if (atingiuLimite) motivoBloqueio = lim.maxQtd > 1 ? _tmFin('financas.limiteAtingido', 'Limite de cotas atingido') : (it.cat === 'staff' ? _tmFin('financas.jaContratado', 'Já contratado') : _tmFin('financas.jaAdquirido', 'Já adquirido'));
+    else if (!saldoOk) motivoBloqueio = _tmFin('financas.semCaixa', 'Saldo insuficiente');
 
     const vVenda = valorVendaItem(it);
     const podeVender = !bloqueioCarreira && qtd > 0 && !!(it.vendavel || it.dispensavel);
@@ -214,7 +220,7 @@ function listarItensFinancas(catId = null) {
       restante: lim.restante, maxCompravel: lim.maxCompravel, permiteMultiplo: lim.permiteMultiplo,
       rendaEstimada: it.cat === 'negocios' && qtd > 0 ? Math.round(it.custo * qtd * taxaEstimadaNegocio(it)) : 0,
       podeComprar: !motivoBloqueio, motivoBloqueio, podeVender,
-      acaoCompra: it.porTemporada ? 'Realizar' : (acaoPorCat[it.cat] || 'Comprar'),
+      acaoCompra: it.porTemporada ? _tmFin('financas.btnRealizar', 'Realizar') : (acaoPorCat[it.cat] || _tmFin('financas.btnComprar', 'Comprar')),
       acaoVenda: podeVender ? vendaPorCat[it.cat] : null, jaAplicouImediato: !!fin.jaComprou[it.id]
     };
   });
@@ -222,27 +228,27 @@ function listarItensFinancas(catId = null) {
 
 function comprarItem(id, qtd = 1) {
   const item = itemCatalogo(id);
-  if (!E) return { ok: false, erro: 'Sem carreira ativa.' };
-  if (E.fase === 'fim' || E.banido || E.fimMotivo || E.motivoFim || E.encerradoPor || E.imprevistoFatal) return { ok: false, erro: 'Carreira encerrada.' };
-  if (!item) return { ok: false, erro: 'Item não encontrado.' };
+  if (!E) return { ok: false, erro: _tmFin('financas.erroSemCarreira', 'Sem carreira ativa.') };
+  if (E.fase === 'fim' || E.banido || E.fimMotivo || E.motivoFim || E.encerradoPor || E.imprevistoFatal) return { ok: false, erro: _tmFin('financas.erroCarreiraEncerrada', 'Carreira encerrada.') };
+  if (!item) return { ok: false, erro: _tmFin('financas.erroItemNaoEncontrado', 'Item não encontrado.') };
 
   const fin = garantirFinancas(), lim = limitesCompraItem(item), atual = lim.atual;
-  if (item.porTemporada && fin.eventosAno[id] === E.ano) return { ok: false, erro: 'Já realizado nesta temporada.' };
-  if (!item.porTemporada && lim.restante <= 0) return { ok: false, erro: lim.maxQtd > 1 ? 'Limite de cotas atingido.' : 'Você já possui este item.' };
+  if (item.porTemporada && fin.eventosAno[id] === E.ano) return { ok: false, erro: _tmFin('financas.erroJaRealizadoAno', 'Já realizado nesta temporada.') };
+  if (!item.porTemporada && lim.restante <= 0) return { ok: false, erro: lim.maxQtd > 1 ? _tmFin('financas.erroLimiteAtingido', 'Limite de cotas atingido.') : _tmFin('financas.erroJaPossui', 'Você já possui este item.') };
 
   let n;
   if (qtd === 'max') {
-    if (lim.maxCompravel < 1) return { ok: false, erro: 'Saldo insuficiente.' };
+    if (lim.maxCompravel < 1) return { ok: false, erro: _tmFin('financas.erroSaldoInsuficiente', 'Saldo insuficiente.') };
     n = lim.maxCompravel;
   } else {
     n = typeof qtd === 'string' && qtd.trim() === '' ? NaN : Number(qtd);
-    if (!Number.isInteger(n) || n <= 0) return { ok: false, erro: 'Quantidade inválida.' };
+    if (!Number.isInteger(n) || n <= 0) return { ok: false, erro: _tmFin('financas.erroQtdInvalida', 'Quantidade inválida.') };
   }
-  if (item.porTemporada && n > 1) return { ok: false, erro: 'Só pode realizar 1 vez por temporada.' };
-  if (n > lim.restante) return { ok: false, erro: 'Limite de cotas excedido.' };
+  if (item.porTemporada && n > 1) return { ok: false, erro: _tmFin('financas.erroUmaVezAno', 'Só pode realizar 1 vez por temporada.') };
+  if (n > lim.restante) return { ok: false, erro: _tmFin('financas.erroLimiteExcedido', 'Limite de cotas excedido.') };
 
   const custoTotal = custoCompraItem(item, n);
-  if ((E.j.fortuna || 0) < custoTotal) return { ok: false, erro: 'Saldo insuficiente.' };
+  if ((E.j.fortuna || 0) < custoTotal) return { ok: false, erro: _tmFin('financas.erroSaldoInsuficiente', 'Saldo insuficiente.') };
 
   E.j.fortuna = Math.max(0, Math.round(E.j.fortuna - custoTotal));
   if (item.porTemporada) { fin.eventosAno[id] = E.ano; fin.beneficentes++; }
@@ -303,31 +309,31 @@ function venderItem(id) {
 
 function simularRetornoNegocio(item, qtd) {
   const base = item.custo * qtd, r = item.retorno;
-  let taxa = 0, nota = 'Rendimento normal', quebrouCota = false;
+  let taxa = 0, nota = _tmFin('mot.fin.neg.normal', 'Rendimento normal'), quebrouCota = false;
   if (r.tipo === 'seguro') {
     taxa = r.min + rnd() * (r.max - r.min);
-    nota = 'Rendimento seguro';
+    nota = _tmFin('mot.fin.neg.seguro', 'Rendimento seguro');
   } else if (r.tipo === 'aluguel') {
-    if (rnd() < 0.1) { taxa = 0.02 + rnd() * 0.03; nota = 'Reformas e vacância reduziram o aluguel'; }
-    else { taxa = r.min + rnd() * (r.max - r.min); nota = 'Aluguéis em dia'; }
+    if (rnd() < 0.1) { taxa = 0.02 + rnd() * 0.03; nota = _tmFin('mot.fin.neg.aluguelBaixo', 'Reformas e vacância reduziram o aluguel'); }
+    else { taxa = r.min + rnd() * (r.max - r.min); nota = _tmFin('mot.fin.neg.aluguelOk', 'Aluguéis em dia'); }
   } else if (r.tipo === 'franquia') {
-    if (rnd() < 0.18) { taxa = -0.04 + rnd() * 0.06; nota = 'Ano fraco de movimento nas unidades'; }
-    else { taxa = r.min + rnd() * (r.max - r.min); nota = 'Unidades operando com bom lucro'; }
+    if (rnd() < 0.18) { taxa = -0.04 + rnd() * 0.06; nota = _tmFin('mot.fin.neg.franquiaBaixo', 'Ano fraco de movimento nas unidades'); }
+    else { taxa = r.min + rnd() * (r.max - r.min); nota = _tmFin('mot.fin.neg.franquiaOk', 'Unidades operando com bom lucro'); }
   } else if (r.tipo === 'marca') {
     const med = 0.08 + (E.rep.mid / 100) * 0.24;
     taxa = limitar(med * (0.82 + rnd() * 0.36), 0.05, 0.38);
-    nota = E.rep.mid >= 70 ? 'Vendas em alta impulsionadas pela fama' : 'Vendas moderadas';
+    nota = E.rep.mid >= 70 ? _tmFin('mot.fin.neg.marcaAlta', 'Vendas em alta impulsionadas pela fama') : _tmFin('mot.fin.neg.marcaMod', 'Vendas moderadas');
   } else if (r.tipo === 'startup') {
     const x = rnd();
-    if (x < 0.10) { quebrouCota = true; taxa = 0; nota = 'Uma startup faliu (1 cota perdida)'; }
-    else if (x < 0.30) { taxa = -0.12 + rnd() * 0.07; nota = 'Rodada difícil: prejuízo no fundo'; }
-    else if (x < 0.75) { taxa = 0.10 + rnd() * 0.15; nota = 'Crescimento sólido do portfólio'; }
-    else { taxa = 0.45 + rnd() * 0.40; nota = 'Rodada milionária! Retorno explosivo'; }
+    if (x < 0.10) { quebrouCota = true; taxa = 0; nota = _tmFin('mot.fin.neg.startupFaliu', 'Uma startup faliu (1 cota perdida)'); }
+    else if (x < 0.30) { taxa = -0.12 + rnd() * 0.07; nota = _tmFin('mot.fin.neg.startupPrej', 'Rodada difícil: prejuízo no fundo'); }
+    else if (x < 0.75) { taxa = 0.10 + rnd() * 0.15; nota = _tmFin('mot.fin.neg.startupSolido', 'Crescimento sólido do portfólio'); }
+    else { taxa = 0.45 + rnd() * 0.40; nota = _tmFin('mot.fin.neg.startupExplosivo', 'Rodada milionária! Retorno explosivo'); }
   } else if (r.tipo === 'saf') {
     const x = rnd();
-    if (x < 0.20) { taxa = -0.08 + rnd() * 0.06; nota = 'Temporada deficitária na SAF'; }
-    else if (x < 0.75) { taxa = 0.06 + rnd() * 0.09; nota = 'Contas no azul e bilheteria firme'; }
-    else { taxa = 0.20 + rnd() * 0.15; nota = 'Venda de joia da base turbinou o caixa da SAF'; }
+    if (x < 0.20) { taxa = -0.08 + rnd() * 0.06; nota = _tmFin('mot.fin.neg.safDeficit', 'Temporada deficitária na SAF'); }
+    else if (x < 0.75) { taxa = 0.06 + rnd() * 0.09; nota = _tmFin('mot.fin.neg.safAzul', 'Contas no azul e bilheteria firme'); }
+    else { taxa = 0.20 + rnd() * 0.15; nota = _tmFin('mot.fin.neg.safJoia', 'Venda de joia da base turbinou o caixa da SAF'); }
   }
   return { valor: Math.round(base * taxa), taxa: +(taxa * 100).toFixed(1), nota, quebrouCota };
 }
@@ -352,7 +358,9 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
   let rendimentos = 0, prejuizos = 0;
   const detalhesNegocios = [], alertas = [...(fin.alertasPendentes || [])];
   fin.alertasPendentes = [];
-  if (mesesSemPagar > 0) alertas.push(`Salário atrasado: o clube deixou de pagar ${mesesSemPagar} ${mesesSemPagar === 1 ? 'mês' : 'meses'} neste ano.`);
+  if (mesesSemPagar > 0) alertas.push(mesesSemPagar === 1
+    ? _tmFin('mot.fin.alertaAtraso1', 'Salário atrasado: o clube deixou de pagar {n} mês neste ano.', { n: mesesSemPagar })
+    : _tmFin('mot.fin.alertaAtrasoN', 'Salário atrasado: o clube deixou de pagar {n} meses neste ano.', { n: mesesSemPagar }));
 
   for (const item of CATALOGO_FINANCAS) {
     if (item.cat !== 'negocios') continue;
@@ -362,7 +370,7 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
     if (res.quebrouCota) {
       if (qtd <= 1) delete fin.itens[item.id];
       else fin.itens[item.id] = qtd - 1;
-      alertas.push(`${item.nome}: uma empresa quebrou e você perdeu 1 cota.`);
+      alertas.push(_tmFin('mot.fin.alertaQuebrouCota', '{nome}: uma empresa quebrou e você perdeu 1 cota.', { nome: item.nome }));
     }
     if (res.valor >= 0) rendimentos += res.valor;
     else prejuizos += Math.abs(res.valor);
@@ -382,7 +390,7 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
       custoStaff += st.anual;
     } else {
       delete fin.itens[st.id];
-      alertas.push(`Sem caixa para manter ${st.nome} (dispensado).`);
+      alertas.push(_tmFin('mot.fin.alertaSemStaff', 'Sem caixa para manter {nome} (dispensado).', { nome: st.nome }));
     }
   }
 
@@ -402,7 +410,7 @@ function processarFinancasAnuais(titulosAntes, efFin, salMensalEfetivo = null, m
     delete fin.itens[caro.id];
     j.fortuna = Math.round(j.fortuna + v);
     vendasForcadas += v;
-    alertas.push(`Sem caixa para manutenção: ${caro.nome} foi vendido por liquidez de mercado.`);
+    alertas.push(_tmFin('mot.fin.alertaSemManut', 'Sem caixa para manutenção: {nome} foi vendido por liquidez de mercado.', { nome: caro.nome }));
   }
 
   vendasForcadas += fecharDividaAnual(alertas);

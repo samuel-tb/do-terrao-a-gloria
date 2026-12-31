@@ -122,15 +122,22 @@ function _escSubsVisiveis(dados, minAtual) {
 function sincronizarGolsAssistido(reg) {
   if (!reg?.escalacao || !Array.isArray(reg.lances)) return;
   if (reg.escalacao._golsDeJogavel) return;
+  if (typeof reconciliarLancesComEscalacao === 'function') reconciliarLancesComEscalacao(reg);
   const golsMeu = [], golsAdv = [];
   const nomeEu = typeof E !== 'undefined' && E?.j?.nome ? E.j.nome : '';
+  const resNome = (escTime, num, nome, ehEu, min, semFb = false) => {
+    if (typeof resolverAtletaEscalacao === 'function' && escTime?.titulares?.length) {
+      return resolverAtletaEscalacao(escTime, { num, nome, ehUsuario: ehEu, min, semFallback: semFb }).nome;
+    }
+    return String(nome || '');
+  };
   for (const l of reg.lances) {
     if (!l || l.t !== 'gol') continue;
-    const item = {
-      min: Math.max(0, Math.min(90, Math.floor(Number(l.m) || 0))),
-      autor: String(l.autor || ''),
-      assist: String(l.assist || (l.assEu ? nomeEu : '') || '')
-    };
+    const escT = l.lado ? reg.escalacao.adversario : reg.escalacao;
+    const autor = resNome(escT, l.autorNum, l.autor, !!(l.eu && !l.lado), l.m, false);
+    const assistRaw = l.assist || (l.assEu ? nomeEu : '');
+    const assist = assistRaw || l.assistNum ? resNome(escT, l.assistNum, assistRaw, !!(l.assEu && !l.lado), l.m, !l.assEu) : '';
+    const item = { min: Math.max(0, Math.min(90, Math.floor(Number(l.m) || 0))), autor, assist: assist !== autor ? assist : '' };
     if (l.lado) golsAdv.push(item);
     else golsMeu.push(item);
   }
@@ -158,6 +165,9 @@ function _escStatsVisiveis(dados, minAtual, ctx) {
   return mapa;
 }
 
+const _ESC_ICO_GOL = '<svg class="esc-stat-ico esc-stat-ico-gol" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9.8" fill="none" stroke="currentColor" stroke-width="1.7"/><polygon points="12,8 15.8,10.76 14.35,15.24 9.65,15.24 8.2,10.76"/><path d="M12 8V5M15.8 10.76l2.86-.92M14.35 15.24l1.77 2.42M9.65 15.24l-1.77 2.42M8.2 10.76l-2.86-.92" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><path d="M12 5L8.33 2.91A9.8 9.8 0 0 1 15.67 2.91ZM18.66 9.84L19.51 5.7A9.8 9.8 0 0 1 21.78 12.68ZM16.12 17.66L20.31 17.19A9.8 9.8 0 0 1 14.37 21.51ZM7.88 17.66L9.63 21.51A9.8 9.8 0 0 1 3.69 17.19ZM5.34 9.84L2.22 12.68A9.8 9.8 0 0 1 4.49 5.7Z"/></svg>';
+const _ESC_ICO_ASS = '<svg class="esc-stat-ico esc-stat-ico-ass" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2.4 3.6C3.6 5.4 5.8 5.4 7.8 3.8C9.8 4.4 12 7.8 15.4 9.4C18.6 10.2 22.4 10.6 22.4 13C22.4 14.2 21.6 14.8 20.4 14.8H3.2C2 14.8 1.6 14 1.6 12.6C1.6 9.8 1.8 6.4 2.4 3.6ZM8.6 12.6L10.3 7.6L11.7 8.4L10 12.6ZM11.6 12.6L13 9.1L14.4 9.8L13 12.6Z"/><rect x="3.4" y="14.4" width="2.1" height="3.8" rx=".7"/><rect x="7.4" y="14.4" width="2.1" height="3.8" rx=".7"/><rect x="13.5" y="14.4" width="2.1" height="3.8" rx=".7"/><rect x="17.5" y="14.4" width="2.1" height="3.8" rx=".7"/></svg>';
+
 function _escRenderJogador(p, subOut, subIn, stats) {
   const cls = ['esc-jog'];
   if (p.ehUsuario) cls.push('eu');
@@ -167,10 +177,10 @@ function _escRenderJogador(p, subOut, subIn, stats) {
   const badgeEu = p.ehUsuario ? `<span class="esc-eu-tag">${_escHtml(_escT('esc.voce', 'Você'))}</span>` : '';
   const golsN = stats?.gols || 0, assN = stats?.ass || 0;
   const badgeGol = golsN > 0
-    ? `<span class="esc-stat-badge esc-stat-gol" title="${_escHtml(_escT('esc.golsTip', '{n} gol(s)', { n: golsN }))}"><i aria-hidden="true">⚽</i>${golsN}</span>`
+    ? `<span class="esc-stat-badge esc-stat-gol" title="${_escHtml(_escT('esc.golsTip', '{n} gol(s)', { n: golsN }))}">${_ESC_ICO_GOL}<span>${golsN}</span></span>`
     : '';
   const badgeAss = assN > 0
-    ? `<span class="esc-stat-badge esc-stat-ass" title="${_escHtml(_escT('esc.assTip', '{n} assistência(s)', { n: assN }))}"><i aria-hidden="true">👟</i>${assN}</span>`
+    ? `<span class="esc-stat-badge esc-stat-ass" title="${_escHtml(_escT('esc.assTip', '{n} assistência(s)', { n: assN }))}">${_ESC_ICO_ASS}<span>${assN}</span></span>`
     : '';
   const badgeStats = (badgeGol || badgeAss) ? `<span class="esc-stats">${badgeGol}${badgeAss}</span>` : '';
   const badgeOut = subOut
@@ -257,6 +267,10 @@ function renderBotaoEscalacao(idBtn = 'btn-escalacao', opcoes = {}) {
 
 function renderPainelEscalacao(escalacao, minAtual = 0, opcoes = {}) {
   if (!escalacao) return '';
+  if (typeof garantirCamisasUnicasEscalacao === 'function') {
+    const syncEu = escalacao.prevista && typeof obterCamisaJogador === 'function' && typeof E !== 'undefined' ? obterCamisaJogador(E) : null;
+    garantirCamisasUnicasEscalacao(escalacao, syncEu ? { numUsuario: syncEu } : undefined);
+  }
   const aba = opcoes.aba === 'adv' && escalacao.adversario ? 'adv' : 'meu';
   const mostrarAbas = opcoes.mostrarAbas !== false && !!escalacao.adversario;
   const dados = _escDadosAba(escalacao, aba);

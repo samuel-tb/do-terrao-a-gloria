@@ -235,9 +235,9 @@ function _rsmPlacarBox(m, compTxt) {
 
 function _rsmStatsPills(m, varsFmt) {
   const pills = [];
-  if (m.gols > 0) pills.push(`<span class="rs-m-stat">⚽ ${m.gols}</span>`);
-  if (m.ass > 0) pills.push(`<span class="rs-m-stat">👟 ${m.ass}</span>`);
-  if (m.def > 0) pills.push(`<span class="rs-m-stat">🧤 ${m.def}</span>`);
+  if (m.gols > 0) pills.push(`<span class="rs-m-stat">${_rsmEsc(_rsmT('comum.colG', null, 'G'))} ${m.gols}</span>`);
+  if (m.ass > 0) pills.push(`<span class="rs-m-stat">${_rsmEsc(_rsmT('comum.colA', null, 'A'))} ${m.ass}</span>`);
+  if (m.def > 0) pills.push(`<span class="rs-m-stat">${_rsmEsc(_rsmT('comum.colDef', null, 'Def'))} ${m.def}</span>`);
   if (varsFmt.nota && varsFmt.nota !== '-') {
     pills.push(`<span class="rs-m-nota ${_rsmNotaCls(m.notaNum || varsFmt.notaNum)}">${_rsmEsc(varsFmt.nota)}</span>`);
   }
@@ -323,7 +323,7 @@ function _rsmPlayerAudio(durSeg) {
   const alturas = [38, 72, 54, 92, 64, 42, 86, 98, 58, 76, 46, 84, 62, 40];
   const barras = alturas.map((h, i) => `<i style="--h:${h}%;--d:${(i % 5) * 0.12}s"></i>`).join('');
   return `<div class="rs-m-audio-bar">
-    <button type="button" class="rs-m-audio-btn" data-a="rsTocarMidia" aria-label="Reproduzir áudio">
+    <button type="button" class="rs-m-audio-btn" data-a="rsTocarMidia" aria-label="${_rsmEsc(_rsmT('rs.midia.reproduzirAudio', null, 'Reproduzir áudio'))}">
       <span class="rs-m-ico-play" aria-hidden="true">▶</span>
       <span class="rs-m-ico-pause" aria-hidden="true">❚❚</span>
     </button>
@@ -379,7 +379,7 @@ function renderMidiaPostSocial(m, varsFmt = {}, contextoTxt = '', postId = 0, us
   }
 
   const centroVideo = ehVideo
-    ? `<button type="button" class="rs-m-play-btn" data-a="rsTocarMidia" aria-label="Reproduzir vídeo">
+    ? `<button type="button" class="rs-m-play-btn" data-a="rsTocarMidia" aria-label="${_rsmEsc(_rsmT('rs.midia.reproduzirVideo', null, 'Reproduzir vídeo'))}">
         <span class="rs-m-ico-play" aria-hidden="true">▶</span>
         <span class="rs-m-ico-pause" aria-hidden="true">❚❚</span>
       </button>`

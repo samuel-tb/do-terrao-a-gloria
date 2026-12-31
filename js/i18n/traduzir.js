@@ -182,8 +182,20 @@ function tEvento(ev, idiomaForcado) {
   if (!tr) {
     return { ...ev, catTrad };
   }
+  const offset = (Array.isArray(ev.op) && Array.isArray(tr.op) && ev.op.length > tr.op.length)
+    ? (ev.op.length - tr.op.length)
+    : 0;
   const op = Array.isArray(ev.op)
-    ? ev.op.map((o, i) => (tr.op && tr.op[i] ? { ...o, t: tr.op[i] } : o))
+    ? ev.op.map((o, i) => {
+      const idx = i - offset;
+      if (idx < 0) return o;
+      const tOp = tr.op?.[idx] || o.t;
+      const rTr = tr.r?.[idx];
+      if (Array.isArray(o.sorte) && Array.isArray(rTr)) {
+        return { ...o, t: tOp, sorte: o.sorte.map((s, k) => (rTr[k] ? { ...s, r: rTr[k] } : s)) };
+      }
+      return { ...o, t: tOp, r: typeof rTr === 'string' && rTr ? rTr : o.r };
+    })
     : ev.op;
   return {
     ...ev,

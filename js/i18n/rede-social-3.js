@@ -87,11 +87,11 @@
       'Volledige crisis bij {clube}! Zo verliezen van {adv} in {comp} is onacceptabel.'
     ],
     rival_secando: [
-      'Heerlijk om {clube} met {placar} onderuit te zien gaan tegen {adv} 😂 ga zo door!',
+      'Heerlijk om {clube} met {placar} onderuit te zien gaan tegen {adv} ga zo door!',
       'Opvallend stil vanuit {clube} vanavond na al die grote woorden gisteren. Bedankt {adv}!'
     ],
     clube_titulo: [
-      'KAMPIOENEN!! {clube} pakt de beker en de hele stad staat op zijn kop!! 🏆',
+      'KAMPIOENEN!! {clube} pakt de beker en de hele stad staat op zijn kop!!',
       'Geschiedenis geschreven! {clube} wint {comp} op overtuigende wijze!'
     ],
     clube_eliminacao: [
@@ -103,26 +103,26 @@
       'Protestspandoeken bij het trainingscomplex van {clube}. De sfeer is om te snijden.'
     ],
     mundo_mercado: [
-      '🚨 TRANSFERBOM: {clubeDestino} praat met {clubeOrigem} over {outroJogador} voor ongeveer {valor}!',
-      '✍️ PERSOONLIJK AKKOORD DICHTBIJ: {outroJogador} is er bijna uit met {clubeDestino}. Nu {clubeOrigem} nog.',
-      '💰 MILJOENENBOD: {clubeDestino} bereidt {valor} voor om {outroJogador} los te weken bij {clubeOrigem}.',
-      '🔄 TRANSFERSOAP: {clubeOrigem} en {clubeDestino} onderhandelen over een megapakket voor {outroJogador}.',
-      '👀 SCOUTS OP DE TRIBUNE: delegatie van {clubeDestino} zag {outroJogador} ({clubeOrigem}) overtuigen.',
-      '💣 WENDING: {outroJogador} vertraagt verlenging bij {clubeOrigem} terwijl {clubeDestino} toeslaat.',
-      '✈️ GESPOT OP SCHIPHOL: {outroJogador} vertrok zonder commentaar — geruchten over {clubeDestino} exploderen!'
+      'TRANSFERBOM: {clubeDestino} praat met {clubeOrigem} over {outroJogador} voor ongeveer {valor}!',
+      'PERSOONLIJK AKKOORD DICHTBIJ: {outroJogador} is er bijna uit met {clubeDestino}. Nu {clubeOrigem} nog.',
+      'MILJOENENBOD: {clubeDestino} bereidt {valor} voor om {outroJogador} los te weken bij {clubeOrigem}.',
+      'TRANSFERSOAP: {clubeOrigem} en {clubeDestino} onderhandelen over een megapakket voor {outroJogador}.',
+      'SCOUTS OP DE TRIBUNE: delegatie van {clubeDestino} zag {outroJogador} ({clubeOrigem}) overtuigen.',
+      'WENDING: {outroJogador} vertraagt verlenging bij {clubeOrigem} terwijl {clubeDestino} toeslaat.',
+      'GESPOT OP SCHIPHOL: {outroJogador} vertrok zonder commentaar — geruchten over {clubeDestino} exploderen!'
     ],
     mundo_fofoca: [
-      '🔥 NACHTELIJK SCHANDAAL: {outroJogador} ({clubeOrigem}) om 3 uur gespot bij een VIP-club — rel op social media!',
-      '💥 RODDELBOM: uitgelekte screenshots zetten {outroJogador} ({clubeOrigem}) onder vuur vlak voor de wedstrijd.',
-      '💔 RELATIEDRAMA: partner van {outroJogador} verwijderde alle foto’s na een nachtelijke foto in een club.',
-      '🎙️ AUDIO GELEKT: zaakwaarnemer van {outroJogador} haalde hard uit naar de coach van {clubeOrigem}. Spoedoverleg!',
-      '🚁 HELIKOPTER-REL: {outroJogador} kwam 40 minuten te laat per helikopter op de training van {clubeOrigem}.',
-      '🍾 GEHEIM FEESTJE: ondanks een dikke nederlaag van {clubeOrigem} vierde {outroJogador} feest tot 5 uur.',
-      '🥊 OPSTAPJE OP TRAINING: sessie bij {clubeOrigem} stilgelegd na ruzie tussen {outroJogador} en een teamgenoot.',
-      '⚖️ RECHTSZAAK: {outroJogador} ({clubeOrigem}) in het nieuws door een miljoenenconflict buiten het veld.',
-      '📱 SOCIAL-BLUNDER: {outroJogador} likete kritiek op zijn eigen {clubeOrigem}-trainer en riep "gehackt".',
-      '🚨 BOZE FANS: {outroJogador} lachte bij het shirtje ruilen na verlies — aanhang van {clubeOrigem} woedend.',
-      '🤑 SAUDISCH TOPBOD: drievoudig salaris, villa en privéjet op tafel om {outroJogador} weg te kapen bij {clubeOrigem}.'
+      'NACHTELIJK SCHANDAAL: {outroJogador} ({clubeOrigem}) om 3 uur gespot bij een VIP-club — rel op social media!',
+      'RODDELBOM: uitgelekte screenshots zetten {outroJogador} ({clubeOrigem}) onder vuur vlak voor de wedstrijd.',
+      'RELATIEDRAMA: partner van {outroJogador} verwijderde alle foto’s na een nachtelijke foto in een club.',
+      'AUDIO GELEKT: zaakwaarnemer van {outroJogador} haalde hard uit naar de coach van {clubeOrigem}. Spoedoverleg!',
+      'HELIKOPTER-REL: {outroJogador} kwam 40 minuten te laat per helikopter op de training van {clubeOrigem}.',
+      'GEHEIM FEESTJE: ondanks een dikke nederlaag van {clubeOrigem} vierde {outroJogador} feest tot 5 uur.',
+      'OPSTAPJE OP TRAINING: sessie bij {clubeOrigem} stilgelegd na ruzie tussen {outroJogador} en een teamgenoot.',
+      'RECHTSZAAK: {outroJogador} ({clubeOrigem}) in het nieuws door een miljoenenconflict buiten het veld.',
+      'SOCIAL-BLUNDER: {outroJogador} likete kritiek op zijn eigen {clubeOrigem}-trainer en riep "gehackt".',
+      'BOZE FANS: {outroJogador} lachte bij het shirtje ruilen na verlies — aanhang van {clubeOrigem} woedend.',
+      'SAUDISCH TOPBOD: drievoudig salaris, villa en privéjet op tafel om {outroJogador} weg te kapen bij {clubeOrigem}.'
     ],
     lei_ex_comemorar_ex: [
       'Geen greintje respect van {jogador}! Zo juichen tegen {clubeEx} veegt alle mooie herinneringen weg.',
@@ -145,16 +145,16 @@
       'Excuses aan {clubeEx} in het shirt van {clubeAtual}... viel totaal verkeerd op de tribune!'
     ],
     lei_ex_reconciliou: [
-      '🤝 VREDE GETEKEND: {jogador} bood publiekelijk excuses aan bij de fans van {clubeEx}.',
+      'VREDE GETEKEND: {jogador} bood publiekelijk excuses aan bij de fans van {clubeEx}.',
       'Kou uit de lucht: de aanhang van {clubeEx} waardeerde het gebaar van {jogador}.'
     ],
     lei_ex_vetado: [
-      '🚫 DEUR DICHT: supportersvereniging van {clubeEx} verklaart {jogador} voorgoed ongewenst.',
+      'DEUR DICHT: supportersvereniging van {clubeEx} verklaart {jogador} voorgoed ongewenst.',
       'Te laat: op de tribunes van {clubeEx} is {jogador} niet meer welkom.'
     ],
     lei_ex_imprensa: [
-      '⚡ OUDE CLUB IN HET NIEUWS: het gebaar van {jogador} tegen {clubeEx} verdeelt beide achterbannen.',
-      '📺 GESPREK VAN DE DAG: het weerzien tussen {jogador}, {clubeAtual} en {clubeEx} domineert alle talkshows.'
+      'OUDE CLUB IN HET NIEUWS: het gebaar van {jogador} tegen {clubeEx} verdeelt beide achterbannen.',
+      'GESPREK VAN DE DAG: het weerzien tussen {jogador}, {clubeAtual} en {clubeEx} domineert alle talkshows.'
     ],
     inicial_clube: ['Hoge verwachtingen rond {clube} dit seizoen! Als het team draait, is er veel mogelijk.'],
     inicial_jogador: ['Alle ogen gericht op {jogador} dit seizoen bij {clube}. Fans en pers kijken mee.'],
@@ -246,11 +246,11 @@
       '{clube} resmen krizde! {comp} maçında {adv} karşısında bu yenilgi kabul edilemez.'
     ],
     rival_secando: [
-      '{clube} takımının {adv} karşısında {placar} yenilmesini izlemek paha biçilemez 😂 devam!',
+      '{clube} takımının {adv} karşısında {placar} yenilmesini izlemek paha biçilemez devam!',
       'Dün büyük konuşan {clube} taraftarı nerede? {adv} gereken cevabı verdi!'
     ],
     clube_titulo: [
-      'ŞAMPİYON {clube}!! Kupa bizim, bu gece şehir uyumayacak!! 🏆',
+      'ŞAMPİYON {clube}!! Kupa bizim, bu gece şehir uyumayacak!!',
       'Tarih yazıldı! {clube} {comp} kupasını sonuna kadar hak ederek kaldırdı!'
     ],
     clube_eliminacao: [
@@ -262,26 +262,26 @@
       '{clube} taraftarı tesis önünde pankartlarla protesto düzenledi. Ortam gergin.'
     ],
     mundo_mercado: [
-      '🚨 TRANSFER BOMBASI: {clubeDestino}, {clubeOrigem} yıldızı {outroJogador} için yaklaşık {valor} görüşüyor!',
-      '✍️ İMZAYA YAKIN: {outroJogador} maaş konusunda {clubeDestino} ile anlaştı. Gözler {clubeOrigem} kararında.',
-      '💰 DEV TEKLİF: {clubeDestino}, {clubeOrigem} forması giyen {outroJogador} için {valor} hazırladı.',
-      '🔄 TRANSFER DİZİSİ: {clubeOrigem} ve {clubeDestino} arasında {outroJogador} pazarlığı kızıştı.',
-      '👀 SCOUTLAR TRİBÜNDE: {clubeDestino} ekibi {outroJogador} ({clubeOrigem}) için tam not verdi.',
-      '💣 SON DAKİKA: {outroJogador} {clubeOrigem} ile sözleşme yenilemeyi durdurdu, {clubeDestino} devrede!',
-      '✈️ HAVALİMANINDA GÖRÜNTÜLENDİ: {outroJogador} sessizce uçağa bindi, {clubeDestino} iddiaları patladı!'
+      'TRANSFER BOMBASI: {clubeDestino}, {clubeOrigem} yıldızı {outroJogador} için yaklaşık {valor} görüşüyor!',
+      'İMZAYA YAKIN: {outroJogador} maaş konusunda {clubeDestino} ile anlaştı. Gözler {clubeOrigem} kararında.',
+      'DEV TEKLİF: {clubeDestino}, {clubeOrigem} forması giyen {outroJogador} için {valor} hazırladı.',
+      'TRANSFER DİZİSİ: {clubeOrigem} ve {clubeDestino} arasında {outroJogador} pazarlığı kızıştı.',
+      'SCOUTLAR TRİBÜNDE: {clubeDestino} ekibi {outroJogador} ({clubeOrigem}) için tam not verdi.',
+      'SON DAKİKA: {outroJogador} {clubeOrigem} ile sözleşme yenilemeyi durdurdu, {clubeDestino} devrede!',
+      'HAVALİMANINDA GÖRÜNTÜLENDİ: {outroJogador} sessizce uçağa bindi, {clubeDestino} iddiaları patladı!'
     ],
     mundo_fofoca: [
-      '🔥 GECE SKANDALI: {outroJogador} ({clubeOrigem}) sabaha karşı VIP mekandan çıkarken yakalandı — sosyal medya karıştı!',
-      '💥 MAGAZİN BOMBASI: sızan yazışmalar kamp öncesi {outroJogador} ({clubeOrigem}) için krize yol açtı.',
-      '💔 AYRILIK KRİZİ: {outroJogador} eşi VIP loca görüntüleri sonrası tüm fotoğrafları sildi.',
-      '🎙️ SES KAYDI SIZDI: {outroJogador} menajeri {clubeOrigem} hocasını sert eleştirdi. Acil toplantı!',
-      '🚁 HELİKOPTER KRİZİ: {outroJogador} {clubeOrigem} idmanına helikopterle 40 dakika geç geldi.',
-      '🍾 GİZLİ PARTİ: {clubeOrigem} yenilgisinin ardından {outroJogador} sabaha kadar parti verdi. Komşular şikayet etti.',
-      '🥊 İDMANDA GERGİNLİK: {clubeOrigem} antrenmanı {outroJogador} ile takım arkadaşı arasındaki tartışma yüzünden erken bitti.',
-      '⚖️ HUKUKİ KRİZ: {outroJogador} ({clubeOrigem}) saha dışında milyonluk bir dava ile gündemde.',
-      '📱 SOSYAL MEDYA GAFI: {outroJogador} kendi hocasını eleştiren gönderiyi beğenip "hesabım çalındı" dedi.',
-      '🚨 HAVALİMANINDA TEPKİ: {outroJogador} mağlubiyet sonrası gülerek forma değiştirince {clubeOrigem} taraftarı tepki gösterdi.',
-      '🤑 ARABİSTAN TEKLİFİ: {outroJogador} için üç kat maaş, villa ve özel jet teklif edildiği konuşuluyor.'
+      'GECE SKANDALI: {outroJogador} ({clubeOrigem}) sabaha karşı VIP mekandan çıkarken yakalandı — sosyal medya karıştı!',
+      'MAGAZİN BOMBASI: sızan yazışmalar kamp öncesi {outroJogador} ({clubeOrigem}) için krize yol açtı.',
+      'AYRILIK KRİZİ: {outroJogador} eşi VIP loca görüntüleri sonrası tüm fotoğrafları sildi.',
+      'SES KAYDI SIZDI: {outroJogador} menajeri {clubeOrigem} hocasını sert eleştirdi. Acil toplantı!',
+      'HELİKOPTER KRİZİ: {outroJogador} {clubeOrigem} idmanına helikopterle 40 dakika geç geldi.',
+      'GİZLİ PARTİ: {clubeOrigem} yenilgisinin ardından {outroJogador} sabaha kadar parti verdi. Komşular şikayet etti.',
+      'İDMANDA GERGİNLİK: {clubeOrigem} antrenmanı {outroJogador} ile takım arkadaşı arasındaki tartışma yüzünden erken bitti.',
+      'HUKUKİ KRİZ: {outroJogador} ({clubeOrigem}) saha dışında milyonluk bir dava ile gündemde.',
+      'SOSYAL MEDYA GAFI: {outroJogador} kendi hocasını eleştiren gönderiyi beğenip "hesabım çalındı" dedi.',
+      'HAVALİMANINDA TEPKİ: {outroJogador} mağlubiyet sonrası gülerek forma değiştirince {clubeOrigem} taraftarı tepki gösterdi.',
+      'ARABİSTAN TEKLİFİ: {outroJogador} için üç kat maaş, villa ve özel jet teklif edildiği konuşuluyor.'
     ],
     lei_ex_comemorar_ex: [
       'Yakışmadı {jogador}! {clubeEx} karşısında böyle sevinmek tüm emeğe saygısızlık.',
@@ -304,16 +304,16 @@
       '{clubeAtual} formasıyla {clubeEx} tribününden özür dilemek... bizim taraftar hiç hoşlanmadı!'
     ],
     lei_ex_reconciliou: [
-      '🤝 BUZLAR ERİDİ: {jogador} {clubeEx} taraftarından açıkça özür diledi, gerginlik bitti.',
+      'BUZLAR ERİDİ: {jogador} {clubeEx} taraftarından açıkça özür diledi, gerginlik bitti.',
       'Barış sağlandı: {clubeEx} tribünleri {jogador} özrünü olumlu karşıladı.'
     ],
     lei_ex_vetado: [
-      '🚫 KAPILAR KAPALI: {clubeEx} taraftar grubu {jogador} dönüşüne kesin olarak karşı çıktı.',
+      'KAPILAR KAPALI: {clubeEx} taraftar grubu {jogador} dönüşüne kesin olarak karşı çıktı.',
       'Artık çok geç: {clubeEx} tribünü {jogador} ismini defterden sildi.'
     ],
     lei_ex_imprensa: [
-      '⚡ ESKİ TAKIM GÜNDEMİ: {jogador} hareketi {clubeEx} ve {clubeAtual} taraftarlarını ikiye böldü.',
-      '📺 MANŞETLERDE: {jogador}, {clubeAtual} ve {clubeEx} buluşması tüm spor programlarında konuşuluyor.'
+      'ESKİ TAKIM GÜNDEMİ: {jogador} hareketi {clubeEx} ve {clubeAtual} taraftarlarını ikiye böldü.',
+      'MANŞETLERDE: {jogador}, {clubeAtual} ve {clubeEx} buluşması tüm spor programlarında konuşuluyor.'
     ],
     inicial_clube: ['{clube} için bu sezon beklenti tavan! Kadro tutarsa tüm kupalara talibiz.'],
     inicial_jogador: ['Bu sezon {clube} formasıyla tüm gözler {jogador} üzerinde olacak.'],

@@ -101,13 +101,24 @@ function gerarTextoResumoCarreira() {
   const motivoNome = impFatal?.nomeReal || fm?.nomeReal || fm?.titulo || '';
   const posSigla = typeof tPos === 'function' ? tPos(E.j.pos) : E.j.pos;
   const cab = ehFalecido
-    ? `${E.j.nome} (${nacNome} · ${posSigla}) eternizado em campo aos ${E.j.idade} anos: ${l.nome}`
-    : `${E.j.nome} (${nacNome} · ${posSigla}) parou aos ${E.j.idade}: ${E.banido ? 'banido do futebol' : l.nome}`;
+    ? trTxt('resumo.txtCabFalecido', '{nome} ({nac} · {pos}) eternizado em campo aos {idade} anos: {legado}', { nome: E.j.nome, nac: nacNome, pos: posSigla, idade: E.j.idade, legado: l.nome })
+    : trTxt('resumo.txtCabParou', '{nome} ({nac} · {pos}) parou aos {idade}: {desfecho}', { nome: E.j.nome, nac: nacNome, pos: posSigla, idade: E.j.idade, desfecho: E.banido ? trTxt('resumo.banidoFutebolMin', 'banido do futebol') : l.nome });
   const linhaMotivo = motivoNome
-    ? `\nMotivo do encerramento: ${motivoNome}${fm?.desfecho ? ` — ${fm.desfecho}` : ''}`
+    ? `\n${trTxt('resumo.txtMotivoEncerramento', 'Motivo do encerramento')}: ${motivoNome}${fm?.desfecho ? ` — ${fm.desfecho}` : ''}`
     : '';
   const lista = agrupar(false).concat(agrupar(true)).slice(0, 6);
-  return `${cab}${linhaMotivo}\nOverall no auge: ${l.pico}\n${t.jogos} jogos, ${ehGoleiro() ? t.def + ' defesas e ' + t.sg + ' jogos sem sofrer gol' : t.gols + ' gols e ' + t.ass + ' assistências'}${E.j.jogosSel ? `\nSeleção (${nacNome}): ${E.j.jogosSel} jogos${ehGoleiro() ? '' : `, ${E.j.golsSel} gols e ${E.j.assSel} assistências`}` : ''}\nPatrimônio total: ${fmtDinheiro(l.patrimonioTotal, E)}${l.ptsLegadoForaCampo ? ` · Legado fora de campo: +${l.ptsLegadoForaCampo} pts` : ''}\n${E.titulos.length} conquistas${lista.map(x => `\n- ${x.anos.length}x ${x.nome}`).join('')}\n${trTxt('jogo.titulo', 'Do Terrão à Glória')}`;
+  const linhaStats = ehGoleiro()
+    ? trTxt('resumo.txtStatsGol', '{jogos} jogos, {def} defesas e {sg} jogos sem sofrer gol', { jogos: t.jogos, def: t.def, sg: t.sg })
+    : trTxt('resumo.txtStatsLinha', '{jogos} jogos, {gols} gols e {ass} assistências', { jogos: t.jogos, gols: t.gols, ass: t.ass });
+  const linhaSel = E.j.jogosSel
+    ? `\n${ehGoleiro()
+      ? trTxt('resumo.txtSelGol', 'Seleção ({nac}): {jogos} jogos', { nac: nacNome, jogos: E.j.jogosSel })
+      : trTxt('resumo.txtSelLinha', 'Seleção ({nac}): {jogos} jogos, {gols} gols e {ass} assistências', { nac: nacNome, jogos: E.j.jogosSel, gols: E.j.golsSel, ass: E.j.assSel })}`
+    : '';
+  const extraLegado = l.ptsLegadoForaCampo
+    ? ` · ${trTxt('resumo.txtLegadoForaCampo', 'Legado fora de campo: +{pts} pts', { pts: l.ptsLegadoForaCampo })}`
+    : '';
+  return `${cab}${linhaMotivo}\n${trTxt('resumo.txtOverallAuge', 'Overall no auge')}: ${l.pico}\n${linhaStats}${linhaSel}\n${trTxt('resumo.txtPatrimonioTotal', 'Patrimônio total')}: ${fmtDinheiro(l.patrimonioTotal, E)}${extraLegado}\n${trTxt('resumo.txtConquistas', '{n} conquistas', { n: E.titulos.length })}${lista.map(x => `\n- ${x.anos.length}x ${x.nome}`).join('')}\n${trTxt('jogo.titulo', 'Do Terrão à Glória')}`;
 }
 
 // ---------- coleta e consolidação de dados da carreira ----------
@@ -242,15 +253,15 @@ function coletarDadosResumoImagem() {
     : [ovr()];
 
   // Reputação textual
-  const repVest = NIVEIS.vest[Math.min(4, Math.floor((E.rep?.vest || 0) / 20))];
-  const repMid = NIVEIS.mid[Math.min(4, Math.floor((E.rep?.mid || 0) / 20))];
+  const repVest = typeof tNivel === 'function' ? tNivel('vest', E.rep?.vest || 0) : NIVEIS.vest[Math.min(4, Math.floor((E.rep?.vest || 0) / 20))];
+  const repMid = typeof tNivel === 'function' ? tNivel('mid', E.rep?.mid || 0) : NIVEIS.mid[Math.min(4, Math.floor((E.rep?.mid || 0) / 20))];
 
   // Inclui camisas aposentadas nos marcos do pôster
   if (typeof camisasAposentadas === 'function') {
     const camisas = camisasAposentadas();
     if (camisas.length) {
       l.marcos = [
-        ...camisas.map(x => ({ ano: anoFim, nome: `Camisa #${x.numero} aposentada (${x.clube})`, pts: 25 })),
+        ...camisas.map(x => ({ ano: anoFim, nome: trTxt('resumo.camisaAposentadaMarco', 'Camisa #{num} aposentada ({clube})', { num: x.numero, clube: x.clube }), pts: 25 })),
         ...(l.marcos || [])
       ];
     }
@@ -260,7 +271,7 @@ function coletarDadosResumoImagem() {
     l, t, c, j, fm, impFatal, gol, nac, nacNome, hist,
     ehFalecido, ehInfarto, ehDoenca, ehBanido,
     motivoEncerramentoNome, motivoEncerramentoDetalhe,
-    veredito: ehBanido ? 'Banido do futebol' : l.nome,
+    veredito: ehBanido ? trTxt('resumo.banidoFutebol', 'Banido do futebol') : l.nome,
     notaMedia, anoInicio, anoFim,
     clubes, coletivos, individuais, todosTrofeus,
     totCol: (E.titulos || []).filter(x => !x.ind).length,

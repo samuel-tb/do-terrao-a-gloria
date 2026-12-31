@@ -87,11 +87,11 @@
       '{clube}に危機到来。{comp}で{adv}にこの負け方は受け入れられない。'
     ],
     rival_secando: [
-      '{clube}が{adv}に{placar}で負けるのを見るのは最高だな😂 この調子で頼む！',
+      '{clube}が{adv}に{placar}で負けるのを見るのは最高だな この調子で頼む！',
       '昨日まで強気だった{clube}サポどこ行った？{adv}が見事に黙らせたな。'
     ],
     clube_titulo: [
-      '優勝だーー！！{clube}がタイトル獲得、今夜は眠れない！！🏆',
+      '優勝だーー！！{clube}がタイトル獲得、今夜は眠れない！！',
       '新たな歴史が刻まれた！{clube}が{comp}を堂々制覇！'
     ],
     clube_eliminacao: [
@@ -103,26 +103,26 @@
       'シーズン終了後、{clube}練習場前に抗議の横断幕。不穏な空気が漂う。'
     ],
     mundo_mercado: [
-      '🚨 移籍速報：{clubeDestino}が{clubeOrigem}の{outroJogador}獲得へ{valor}規模で交渉開始！',
-      '✍️ 個人合意間近：{outroJogador}は{clubeDestino}と条件面で大筋合意。残るはクラブ間交渉。',
-      '💰 大型オファー：{clubeDestino}が{clubeOrigem}の主力{outroJogador}へ{valor}を準備。',
-      '🔄 移籍ドラマ：{clubeOrigem}と{clubeDestino}が{outroJogador}をめぐり巨額交渉中。',
-      '👀 スカウト視察：{clubeDestino}関係者が{outroJogador}（{clubeOrigem}）を高評価。',
-      '💣 急展開：{outroJogador}が{clubeOrigem}との契約延長を保留、{clubeDestino}が急接近！',
-      '✈️ 空港で目撃：{outroJogador}が無言で搭乗、{clubeDestino}移籍の噂が一気に過熱！'
+      '移籍速報：{clubeDestino}が{clubeOrigem}の{outroJogador}獲得へ{valor}規模で交渉開始！',
+      '個人合意間近：{outroJogador}は{clubeDestino}と条件面で大筋合意。残るはクラブ間交渉。',
+      '大型オファー：{clubeDestino}が{clubeOrigem}の主力{outroJogador}へ{valor}を準備。',
+      '移籍ドラマ：{clubeOrigem}と{clubeDestino}が{outroJogador}をめぐり巨額交渉中。',
+      'スカウト視察：{clubeDestino}関係者が{outroJogador}（{clubeOrigem}）を高評価。',
+      '急展開：{outroJogador}が{clubeOrigem}との契約延長を保留、{clubeDestino}が急接近！',
+      '空港で目撃：{outroJogador}が無言で搭乗、{clubeDestino}移籍の噂が一気に過熱！'
     ],
     mundo_fofoca: [
-      '🔥 深夜スクープ：{outroJogador}（{clubeOrigem}）が深夜3時にVIPクラブから出てくる姿を激写され炎上！',
-      '💥 場外スキャンダル：流出したスクショをめぐり{outroJogador}（{clubeOrigem}）が大炎上。',
-      '💔 破局報道：VIP席での目撃情報後、{outroJogador}のパートナーが写真を全削除。',
-      '🎙️ 音声流出：{outroJogador}の代理人が{clubeOrigem}監督を批判。クラブが緊急会議へ！',
-      '🚁 ヘリ遅刻騒動：{outroJogador}が{clubeOrigem}練習にヘリで40分遅刻。ベテラン陣が激怒。',
-      '🍾 秘密パーティー：{clubeOrigem}大敗の夜に{outroJogador}が朝5時までパーティー。警察沙汰に。',
-      '🥊 練習場で衝突：{clubeOrigem}の練習が{outroJogador}とDFの激しい口論で中断。',
-      '⚖️ 法廷トラブル：{outroJogador}（{clubeOrigem}）がピッチ外の巨額訴訟で話題に。',
-      '📱 SNS誤爆：{outroJogador}が自チーム監督批判にいいね→「乗っ取られた」と弁明も総ツッコミ。',
-      '🚨 空港でブーイング：敗戦後に笑顔でユニ交換した{outroJogador}に{clubeOrigem}サポが激怒。',
-      '🤑 サウジ巨額オファー：年俸3倍・豪邸・専用機付きで{outroJogador}獲得に動くとの噂。'
+      '深夜スクープ：{outroJogador}（{clubeOrigem}）が深夜3時にVIPクラブから出てくる姿を激写され炎上！',
+      '場外スキャンダル：流出したスクショをめぐり{outroJogador}（{clubeOrigem}）が大炎上。',
+      '破局報道：VIP席での目撃情報後、{outroJogador}のパートナーが写真を全削除。',
+      '音声流出：{outroJogador}の代理人が{clubeOrigem}監督を批判。クラブが緊急会議へ！',
+      'ヘリ遅刻騒動：{outroJogador}が{clubeOrigem}練習にヘリで40分遅刻。ベテラン陣が激怒。',
+      '秘密パーティー：{clubeOrigem}大敗の夜に{outroJogador}が朝5時までパーティー。警察沙汰に。',
+      '練習場で衝突：{clubeOrigem}の練習が{outroJogador}とDFの激しい口論で中断。',
+      '法廷トラブル：{outroJogador}（{clubeOrigem}）がピッチ外の巨額訴訟で話題に。',
+      'SNS誤爆：{outroJogador}が自チーム監督批判にいいね→「乗っ取られた」と弁明も総ツッコミ。',
+      '空港でブーイング：敗戦後に笑顔でユニ交換した{outroJogador}に{clubeOrigem}サポが激怒。',
+      'サウジ巨額オファー：年俸3倍・豪邸・専用機付きで{outroJogador}獲得に動くとの噂。'
     ],
     lei_ex_comemorar_ex: [
       'リスペクトのかけらもない！{clubeEx}相手に派手に喜ぶなんて失望したぞ、{jogador}！',
@@ -145,16 +145,16 @@
       '{clubeAtual}のユニを着て{clubeEx}に謝る仕草…スタンドからは不満の声が上がった。'
     ],
     lei_ex_reconciliou: [
-      '🤝 和解成立：{jogador}が{clubeEx}サポーターへ公に謝罪し、緊張が和らいだ。',
+      '和解成立：{jogador}が{clubeEx}サポーターへ公に謝罪し、緊張が和らいだ。',
       '関係修復：{clubeEx}ファンも{jogador}の誠意ある行動を受け入れた模様。'
     ],
     lei_ex_vetado: [
-      '🚫 復帰拒絶：{clubeEx}のサポーター団体が{jogador}の再加入反対を声明で表明。',
+      '復帰拒絶：{clubeEx}のサポーター団体が{jogador}の再加入反対を声明で表明。',
       '時すでに遅し：{clubeEx}ゴール裏では{jogador}への反発が根強い。'
     ],
     lei_ex_imprensa: [
-      '⚡ 古巣戦が議論呼ぶ：{clubeEx}戦での{jogador}の振る舞いに両サポの意見が真っ二つ。',
-      '📺 大反響：{jogador}、{clubeAtual}、{clubeEx}をめぐる一幕が今日のトップ話題に。'
+      '古巣戦が議論呼ぶ：{clubeEx}戦での{jogador}の振る舞いに両サポの意見が真っ二つ。',
+      '大反響：{jogador}、{clubeAtual}、{clubeEx}をめぐる一幕が今日のトップ話題に。'
     ],
     inicial_clube: ['今季の{clube}への期待は最高潮！噛み合えばタイトル争いも夢じゃない。'],
     inicial_jogador: ['今季{clube}で注目の{jogador}。サポーターとメディアの視線が集中している。'],
@@ -246,11 +246,11 @@
       'أزمة حقيقية في {clube}! السقوط بهذا الشكل أمام {adv} في {comp} غير مقبول.'
     ],
     rival_secando: [
-      'يا لها من متعة رؤية {clube} يخسر {placar} أمام {adv} 😂 استمروا هكذا!',
+      'يا لها من متعة رؤية {clube} يخسر {placar} أمام {adv} استمروا هكذا!',
       'أين جماهير {clube} التي كانت تحتفل بالأمس؟ {adv} وضع الأمور في نصابها!'
     ],
     clube_titulo: [
-      'الأبطال!! {clube} يرفع الكأس والمدينة كلها تحتفل حتى الصباح!! 🏆',
+      'الأبطال!! {clube} يرفع الكأس والمدينة كلها تحتفل حتى الصباح!!',
       'التاريخ يُكتب من جديد! {clube} يتوّج بلقب {comp} عن جدارة واستحقاق!'
     ],
     clube_eliminacao: [
@@ -262,26 +262,26 @@
       'لافتات احتجاج من جماهير {clube} أمام مقر النادي وسط أجواء مشحونة.'
     ],
     mundo_mercado: [
-      '🚨 عاجل: {clubeDestino} فتح مفاوضات لضم {outroJogador} من {clubeOrigem} مقابل نحو {valor}!',
-      '✍️ اقترب الحسم: {outroJogador} اتفق على الشروط الشخصية مع {clubeDestino} بانتظار موافقة {clubeOrigem}.',
-      '💰 عرض ضخم: {clubeDestino} يجهّز {valor} للتعاقد مع نجم {clubeOrigem} {outroJogador}.',
-      '🔄 مسلسل الميركاتو: مفاوضات مكثفة بين {clubeOrigem} و{clubeDestino} حول صفقة {outroJogador}.',
-      '👀 كشافون في المدرج: وفد من {clubeDestino} تابع {outroJogador} ({clubeOrigem}) وأعطى الضوء الأخضر.',
-      '💣 تطوّر مفاجئ: {outroJogador} أوقف مفاوضات التجديد مع {clubeOrigem} و{clubeDestino} يترقّب.',
-      '✈️ رُصد في المطار: {outroJogador} غادر دون تصريحات وسط تصاعد أنباء انتقاله إلى {clubeDestino}!'
+      'عاجل: {clubeDestino} فتح مفاوضات لضم {outroJogador} من {clubeOrigem} مقابل نحو {valor}!',
+      'اقترب الحسم: {outroJogador} اتفق على الشروط الشخصية مع {clubeDestino} بانتظار موافقة {clubeOrigem}.',
+      'عرض ضخم: {clubeDestino} يجهّز {valor} للتعاقد مع نجم {clubeOrigem} {outroJogador}.',
+      'مسلسل الميركاتو: مفاوضات مكثفة بين {clubeOrigem} و{clubeDestino} حول صفقة {outroJogador}.',
+      'كشافون في المدرج: وفد من {clubeDestino} تابع {outroJogador} ({clubeOrigem}) وأعطى الضوء الأخضر.',
+      'تطوّر مفاجئ: {outroJogador} أوقف مفاوضات التجديد مع {clubeOrigem} و{clubeDestino} يترقّب.',
+      'رُصد في المطار: {outroJogador} غادر دون تصريحات وسط تصاعد أنباء انتقاله إلى {clubeDestino}!'
     ],
     mundo_fofoca: [
-      '🔥 فضيحة منتصف الليل: عدسات الكاميرا رصدت {outroJogador} ({clubeOrigem}) يغادر نادياً خاصاً الثالثة فجراً!',
-      '💥 ضجة خارج الملعب: محادثات مسرّبة تضع {outroJogador} ({clubeOrigem}) في موقف محرج قبل المعسكر.',
-      '💔 أزمة أسرية: شريكة {outroJogador} حذفت كل صورهما بعد انتشار لقطات من سهرة خاصة.',
-      '🎙️ تسجيل مسرّب: وكيل {outroJogador} انتقد مدرب {clubeOrigem} بشدة، والإدارة تعقد اجتماعاً طارئاً!',
-      '🚁 وصول مثير للجدل: {outroJogador} تأخر 40 دقيقة عن تدريب {clubeOrigem} ووصل بمروحية خاصة.',
-      '🍾 سهرة سرية: رغم خسارة {clubeOrigem} القاسية، أقام {outroJogador} حفلاً حتى الفجر وسط شكاوى الجيران.',
-      '🥊 توتر في التدريب: إنهاء مران {clubeOrigem} مبكراً بعد مشادة حادة بين {outroJogador} وأحد زملائه.',
-      '⚖️ أزمة قضائية: {outroJogador} ({clubeOrigem}) يتصدّر الأخبار بسبب نزاع مالي ضخم خارج الملعب.',
-      '📱 زلّة رقمية: {outroJogador} أعجب بمنشور ينتقد مدربه في {clubeOrigem} ثم ادّعى تعرض حسابه للاختراق.',
-      '🚨 استقبال غاضب: {outroJogador} تبادل القميص ضاحكاً بعد الخسارة، وجماهير {clubeOrigem} استقبلته بالغضب.',
-      '🤑 عرض سعودي خيالي: أنباء عن عرض براتب مضاعف 3 مرات وفيلا وطائرة خاصة لضم {outroJogador} من {clubeOrigem}.'
+      'فضيحة منتصف الليل: عدسات الكاميرا رصدت {outroJogador} ({clubeOrigem}) يغادر نادياً خاصاً الثالثة فجراً!',
+      'ضجة خارج الملعب: محادثات مسرّبة تضع {outroJogador} ({clubeOrigem}) في موقف محرج قبل المعسكر.',
+      'أزمة أسرية: شريكة {outroJogador} حذفت كل صورهما بعد انتشار لقطات من سهرة خاصة.',
+      'تسجيل مسرّب: وكيل {outroJogador} انتقد مدرب {clubeOrigem} بشدة، والإدارة تعقد اجتماعاً طارئاً!',
+      'وصول مثير للجدل: {outroJogador} تأخر 40 دقيقة عن تدريب {clubeOrigem} ووصل بمروحية خاصة.',
+      'سهرة سرية: رغم خسارة {clubeOrigem} القاسية، أقام {outroJogador} حفلاً حتى الفجر وسط شكاوى الجيران.',
+      'توتر في التدريب: إنهاء مران {clubeOrigem} مبكراً بعد مشادة حادة بين {outroJogador} وأحد زملائه.',
+      'أزمة قضائية: {outroJogador} ({clubeOrigem}) يتصدّر الأخبار بسبب نزاع مالي ضخم خارج الملعب.',
+      'زلّة رقمية: {outroJogador} أعجب بمنشور ينتقد مدربه في {clubeOrigem} ثم ادّعى تعرض حسابه للاختراق.',
+      'استقبال غاضب: {outroJogador} تبادل القميص ضاحكاً بعد الخسارة، وجماهير {clubeOrigem} استقبلته بالغضب.',
+      'عرض سعودي خيالي: أنباء عن عرض براتب مضاعف 3 مرات وفيلا وطائرة خاصة لضم {outroJogador} من {clubeOrigem}.'
     ],
     lei_ex_comemorar_ex: [
       'تصرف مستفز من {jogador}! الاحتفال بهذا الشكل أمام {clubeEx} محا كل ذكرياته الجميلة.',
@@ -304,16 +304,16 @@
       'الاعتذار لـ{clubeEx} بقميص {clubeAtual} لم يرق لجماهيرنا إطلاقاً!'
     ],
     lei_ex_reconciliou: [
-      '🤝 طيّ صفحة الخلاف: {jogador} قدّم اعتذاراً علنياً لجماهير {clubeEx} وعادت الأجواء للهدوء.',
+      'طيّ صفحة الخلاف: {jogador} قدّم اعتذاراً علنياً لجماهير {clubeEx} وعادت الأجواء للهدوء.',
       'الأبواب مفتوحة مجدداً: جماهير {clubeEx} رحّبت بمبادرة {jogador}.'
     ],
     lei_ex_vetado: [
-      '🚫 الأبواب مغلقة: رابطة جماهير {clubeEx} أصدرت بياناً ترفض فيه عودة {jogador} مستقبلاً.',
+      'الأبواب مغلقة: رابطة جماهير {clubeEx} أصدرت بياناً ترفض فيه عودة {jogador} مستقبلاً.',
       'فات الأوان: جماهير {clubeEx} أوضحت أن {jogador} غير مرحّب به في الملعب.'
     ],
     lei_ex_imprensa: [
-      '⚡ مواجهة السابق تتصدّر: تصرف {jogador} أمام {clubeEx} أشعل انقساماً بين الجماهير.',
-      '📺 حديث الساعة: لقاء {jogador} و{clubeAtual} أمام {clubeEx} يتصدّر البرامج الرياضية.'
+      'مواجهة السابق تتصدّر: تصرف {jogador} أمام {clubeEx} أشعل انقساماً بين الجماهير.',
+      'حديث الساعة: لقاء {jogador} و{clubeAtual} أمام {clubeEx} يتصدّر البرامج الرياضية.'
     ],
     inicial_clube: ['تفاؤل كبير حول موسم {clube}! إذا انسجمت التشكيلة فالمنافسة على الألقاب ممكنة.'],
     inicial_jogador: ['الأنظار تتجه نحو {jogador} هذا الموسم مع {clube} وسط ترقّب الجماهير والإعلام.'],

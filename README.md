@@ -13,7 +13,7 @@ Não precisa instalar nada: é só abrir no navegador que roda direto e salva so
 
 ## O que dá pra fazer
 
-- **16 países, 444 clubes com escudo e 39 seleções** — no Brasil tem Série A, B, C, o **Capixabão** fazendo papel de Série D (com os times do Espírito Santo), além dos campeonatos estaduais com os times de cada estado. Onde tem mais de uma divisão, rola acesso e rebaixamento.
+- **16 países, 478 clubes com escudo e 39 seleções** — no Brasil tem Série A, B, C, o **Capixabão** fazendo papel de Série D (com os times do Espírito Santo), além dos campeonatos estaduais com os times de cada estado. Onde tem mais de uma divisão, rola acesso e rebaixamento.
 - **Competições completas:** ligas, copas nacionais, supercopas, estaduais, Libertadores, Sul-Americana, Champions, Europa League, Copa do Mundo, Olimpíadas, Intercontinental e Mundial de Clubes.
 - **Evolução de verdade:** seu overall muda conforme idade, potencial, treino e minutos jogados. Pular cedo demais pra um gigante geralmente te coloca no banco.
 - **Estatísticas e sala de troféus:** números separados por competição e todos os títulos e prêmios individuais (artilharia, Bola de Prata, Bola de Ouro, etc.).

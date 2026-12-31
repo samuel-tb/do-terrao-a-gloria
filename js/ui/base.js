@@ -43,15 +43,44 @@ function aplicarFaixasOvrPes() {
 const papelClasse = s => ({ 'Craque do time': 'papel-craque', Titular: 'papel-titular', Rotação: 'papel-rotacao', Reserva: 'papel-reserva', 'Não relacionado': 'papel-fora' }[s] || '');
 const perfilIdade = i => i <= 17 ? 'Prodígio da base · teto alto, começa cru' : i <= 20 ? 'Jovem promessa · boa margem de evolução' : i <= 24 ? 'Em ascensão · pronto pra brigar por vaga' : 'Experiente · chega pronto, menos anos no auge';
 
-let salvamentoPausado = false; // a carreira relâmpago só grava no final
-let falhaAoSalvar = false;
+let salvamentoPausado = false, falhaAoSalvar = false;
+function _ehErroCota(err) {
+  return err?.name === 'QuotaExceededError' || err?.code === 22 || err?.code === 1014 || /quota/i.test(String(err?.message || ''));
+}
+function _podarParaSalvar(estado, agressivo = false) {
+  if (!estado || typeof estado !== 'object') return estado;
+  const c = { ...estado };
+  if (c.redeSocial && Array.isArray(c.redeSocial.posts)) c.redeSocial = { ...c.redeSocial, posts: c.redeSocial.posts.slice(0, agressivo ? 5 : 20) };
+  if (Array.isArray(c.notificacoes)) c.notificacoes = c.notificacoes.slice(-(agressivo ? 5 : 15));
+  if (Array.isArray(c.vistos) && c.vistos.length > (agressivo ? 40 : 120)) c.vistos = c.vistos.slice(-(agressivo ? 40 : 120));
+  if (Array.isArray(c.hist)) {
+    const keep = agressivo ? 0 : 3;
+    c.hist = c.hist.map((h, i) => {
+      if (!h || typeof h !== 'object' || i >= c.hist.length - keep) return h;
+      const { feed, lances, partidas, detalhes, ...resto } = h;
+      return resto;
+    });
+  }
+  if (c.agenda && typeof c.agenda === 'object') {
+    const ag = { ...c.agenda };
+    const limparLances = arr => Array.isArray(arr) ? arr.map(p => (p && typeof p === 'object' && p.lances ? { ...p, lances: undefined } : p)) : arr;
+    if (ag.partidas) ag.partidas = limparLances(ag.partidas);
+    if (ag.jogos) ag.jogos = limparLances(ag.jogos);
+    c.agenda = ag;
+  }
+  return c;
+}
 function salvar() {
   if (salvamentoPausado) return true;
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify(E));
-    falhaAoSalvar = false;
-  } catch { falhaAoSalvar = true; }
-  return !falhaAoSalvar;
+  try { localStorage.setItem(CHAVE, JSON.stringify(E)); falhaAoSalvar = false; return true; } catch (err) {
+    if (_ehErroCota(err)) {
+      for (const agr of [false, true]) {
+        try { localStorage.setItem(CHAVE, JSON.stringify(_podarParaSalvar(E, agr))); falhaAoSalvar = false; return true; } catch { /* tenta proximo nivel */ }
+      }
+    }
+    falhaAoSalvar = true;
+    return false;
+  }
 }
 function carregar() {
   try {
@@ -74,7 +103,8 @@ const ACOES = {};
 ACOES.seguirMeio = () => {
   ficarMeio();
   aba = 'temporada';
-  aviso = `Você segue ${comArtigo('no', meuClube().nome)} para o 2º semestre.`;
+  const nomeClube = meuClube().nome;
+  aviso = tt('mercado.avisoSeguirMeio', `Você segue ${comArtigo('no', nomeClube)} para o 2º semestre.`, { clube: nomeClube });
   salvar();
   desenhar();
 };
@@ -85,7 +115,7 @@ ACOES.pedirSaidaMeio = () => {
 };
 app.addEventListener('click', ev => {
   const b = ev.target.closest('[data-a]');
-  if (b && !b.disabled) ACOES[b.dataset.a](b.dataset.v, b);
+  if (b && !b.disabled && typeof ACOES[b.dataset.a] === 'function') ACOES[b.dataset.a](b.dataset.v, b);
 });
 app.addEventListener('error', ev => {
   const img = ev.target;
@@ -101,6 +131,7 @@ app.addEventListener('error', ev => {
 }, true);
 
 function desenhar(topo = true) {
+  if (typeof limparTimersGirar === 'function') limparTimersGirar();
   if (typeof fecharModalResumoImagem === 'function') fecharModalResumoImagem();
   if (typeof fecharModalConfirmarReset === 'function') fecharModalConfirmarReset(false);
   const inicio = emTelaInicial();
@@ -243,33 +274,20 @@ let _focoAntesModalReset = null;
 
 function _aoTeclarModalReset(ev) {
   if (!_modalResetEl) return;
-  if (ev.key === 'Escape') {
-    ev.preventDefault();
-    fecharModalConfirmarReset(true);
-    return;
-  }
+  if (ev.key === 'Escape') { ev.preventDefault(); fecharModalConfirmarReset(true); return; }
   if (ev.key === 'Tab') {
     const focaveis = [..._modalResetEl.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
     if (!focaveis.length) return;
-    const primeiro = focaveis[0];
-    const ultimo = focaveis[focaveis.length - 1];
-    if (ev.shiftKey && document.activeElement === primeiro) {
-      ev.preventDefault();
-      ultimo.focus();
-    } else if (!ev.shiftKey && document.activeElement === ultimo) {
-      ev.preventDefault();
-      primeiro.focus();
-    }
+    const primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+    if (ev.shiftKey && document.activeElement === primeiro) { ev.preventDefault(); ultimo.focus(); }
+    else if (!ev.shiftKey && document.activeElement === ultimo) { ev.preventDefault(); primeiro.focus(); }
   }
 }
 
 function atualizarTextosModalReset() {
   if (!_modalResetEl) return;
-  const tit = _modalResetEl.querySelector('#modal-reset-titulo');
-  const msg = _modalResetEl.querySelector('#modal-reset-desc');
-  const btnCanc = _modalResetEl.querySelector('[data-modal-reset="cancelar"]');
-  const btnConf = _modalResetEl.querySelector('[data-modal-reset="confirmar"]');
-  const btnFech = _modalResetEl.querySelector('[data-modal-reset="fechar"]');
+  const q = s => _modalResetEl.querySelector(s);
+  const tit = q('#modal-reset-titulo'), msg = q('#modal-reset-desc'), btnCanc = q('[data-modal-reset="cancelar"]'), btnConf = q('[data-modal-reset="confirmar"]'), btnFech = q('[data-modal-reset="fechar"]');
   if (tit) tit.textContent = tt('reset.titulo', 'Voltar ao início e resetar carreira?');
   if (msg) msg.textContent = tt('reset.mensagem', 'Todo o progresso da carreira atual será apagado permanentemente e você voltará para a criação do jogador. Deseja continuar?');
   if (btnCanc) btnCanc.textContent = tt('reset.cancelar', 'Cancelar');
@@ -290,14 +308,9 @@ function fecharModalConfirmarReset(restaurarFoco = true) {
 }
 
 function confirmarResetCarreira() {
-  fecharModalConfirmarReset(false);
-  apagar();
-  aba = 'temporada';
-  catFin = 'staff';
-  aviso = '';
-  finMsg = null;
-  document.body.style.cssText = '';
-  document.body.className = 'inicio';
+  fecharModalConfirmarReset(false); apagar();
+  aba = 'temporada'; catFin = 'staff'; aviso = ''; finMsg = null;
+  document.body.style.cssText = ''; document.body.className = 'inicio';
   desenhar(true);
 }
 
@@ -384,67 +397,44 @@ function alternarTema() {
 }
 
 function iniciarBarraSuperior() {
-  const icoMoeda = document.querySelector('.controle-moeda-ico');
+  const icoMoeda = document.querySelector('.controle-moeda-ico'), icoIdioma = document.querySelector('.seletor-idioma-ico');
   if (icoMoeda) icoMoeda.innerHTML = ICO.moeda;
-
-  const icoIdioma = document.querySelector('.seletor-idioma-ico');
   if (icoIdioma) icoIdioma.innerHTML = ICO.globo;
-
   const btnVoltar = document.getElementById('btn-voltar-inicio');
   if (btnVoltar) {
     const icoVoltar = btnVoltar.querySelector('.btn-voltar-ico');
     if (icoVoltar) icoVoltar.innerHTML = ICO.voltar;
     btnVoltar.addEventListener('click', abrirModalConfirmarReset);
   }
-
   const selMoeda = document.getElementById('select-moeda');
   if (selMoeda) {
     popularSeletorMoeda();
-    selMoeda.addEventListener('change', ev => {
-      if (typeof definirMoedaEstimativa === 'function') definirMoedaEstimativa(ev.target.value, true);
-    });
+    selMoeda.addEventListener('change', ev => { if (typeof definirMoedaEstimativa === 'function') definirMoedaEstimativa(ev.target.value, true); });
   }
-
   if (typeof aoMudarMoedaEstimativa === 'function') {
     aoMudarMoedaEstimativa(novo => {
       const val = novo || '';
       if (selMoeda && selMoeda.value !== val) selMoeda.value = val;
       atualizarTituloSeletorMoeda();
-      if (typeof telaCriar === 'function') {
-        sincronizarCriacaoDoDom();
-        desenhar(false);
-      }
+      if (typeof telaCriar === 'function') { sincronizarCriacaoDoDom(); desenhar(false); }
     });
   }
-
   const selIdioma = document.getElementById('select-idioma');
   if (selIdioma && typeof IDIOMAS_UI !== 'undefined' && Array.isArray(IDIOMAS_UI)) {
-    selIdioma.innerHTML = IDIOMAS_UI.map(info =>
-      `<option value="${esc(info.codigo)}">${esc(info.codCurto)} · ${esc(info.nomeNativo)}</option>`
-    ).join('');
+    selIdioma.innerHTML = IDIOMAS_UI.map(info => `<option value="${esc(info.codigo)}">${esc(info.codCurto)} · ${esc(info.nomeNativo)}</option>`).join('');
     if (typeof obterIdioma === 'function') selIdioma.value = obterIdioma();
-    selIdioma.addEventListener('change', ev => {
-      if (typeof definirIdioma === 'function') definirIdioma(ev.target.value, true);
-    });
+    selIdioma.addEventListener('change', ev => { if (typeof definirIdioma === 'function') definirIdioma(ev.target.value, true); });
   }
-
   if (typeof aoMudarIdioma === 'function') {
     aoMudarIdioma(novo => {
       if (selIdioma && selIdioma.value !== novo) selIdioma.value = novo;
-      atualizarTextosBarraSuperior();
-      atualizarTextosModalReset();
-      if (typeof telaCriar === 'function') {
-        sincronizarCriacaoDoDom();
-        desenhar(false);
-      }
+      atualizarTextosBarraSuperior(); atualizarTextosModalReset();
+      if (typeof telaCriar === 'function') { sincronizarCriacaoDoDom(); desenhar(false); }
     });
   }
-
   const btnTemaEl = document.getElementById('btn-tema');
   if (btnTemaEl) btnTemaEl.addEventListener('click', alternarTema);
-  aplicarTema(temaAtual(), false);
-  atualizarTextosBarraSuperior();
-  atualizarBotaoVoltarInicio();
+  aplicarTema(temaAtual(), false); atualizarTextosBarraSuperior(); atualizarBotaoVoltarInicio();
 }
 
 iniciarBarraSuperior();
@@ -479,16 +469,16 @@ const IMPREVISTO_META = {
 
 function blocoImprevistos(lista) {
   if (!lista || !lista.length) return '';
-  const gravTxt = { fatal: 'Fatal', alta: 'Grave', media: 'Alerta' };
-  return `<div class="imprevistos-lista" role="region" aria-label="Imprevistos dramáticos">${lista.map(im => {
+  const gravTxt = { fatal: tt('imprevisto.gravFatal', 'Fatal'), alta: tt('imprevisto.gravAlta', 'Grave'), media: tt('imprevisto.gravMedia', 'Alerta') };
+  return `<div class="imprevistos-lista" role="region" aria-label="${esc(tt('imprevisto.ariaLista', 'Imprevistos dramáticos'))}">${lista.map(im => {
     const tipo = IMPREVISTO_META[im.tipo] ? im.tipo : 'doenca';
     const grav = ['fatal', 'alta', 'media'].includes(im.gravidade) ? im.gravidade : 'alta';
     return `<article class="imprevisto-card imp-tipo-${tipo} imp-grav-${grav}">
       <div class="imprevisto-topo">
-        <span class="imprevisto-badge">${esc(IMPREVISTO_META[tipo].rotulo)}</span>
+        <span class="imprevisto-badge">${esc(tt('imprevisto.rotulo.' + tipo, IMPREVISTO_META[tipo].rotulo))}</span>
         <div class="imprevisto-meta">
-          ${im.semestre ? `<span class="imprevisto-sem">${im.semestre}º semestre</span>` : ''}
-          <span class="imprevisto-grav">${gravTxt[grav]}</span>
+          ${im.semestre ? `<span class="imprevisto-sem">${esc(tt('comum.semestreN', `${im.semestre}º semestre`, { n: im.semestre }))}</span>` : ''}
+          <span class="imprevisto-grav">${esc(gravTxt[grav])}</span>
         </div>
       </div>
       <h3>${esc(im.titulo)}</h3>

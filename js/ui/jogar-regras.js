@@ -1,18 +1,18 @@
 // ===== REGRAS DO MODO JOGAR: IMPEDIMENTO, VAR, FALTAS, PÊNALTI, LATERAL, ESCANTEIO, TIRO DE META E COMEMORAÇÃO =====
 (() => {
-  const GESTOS_VALIDOS = new Set(['deslize', 'pulo', 'coracao', 'abraco', 'silencio']);
+  const GESTOS_VALIDOS = new Set(['deslize', 'pulo', 'coracao', 'abraco', 'silencio', 'siuuu']);
   const GESTO_CHAVE = {
     deslize: ['jogar.comDeslize', 'Joelhada'], pulo: ['jogar.comPulo', 'Pulo'],
-    coracao: ['jogar.comCoracao', 'Coração'], abraco: ['jogar.comAbraco', 'Abraço'], silencio: ['jogar.comSilencio', 'Silêncio']
+    coracao: ['jogar.comCoracao', 'Coração'], abraco: ['jogar.comAbraco', 'Abraço'], silencio: ['jogar.comSilencio', 'Silêncio'], siuuu: ['jogar.comSiuuu', 'SIUUU!']
   };
   const FASES_BP = new Set(['falta', 'lateral', 'escanteio', 'tiroMeta']);
-  const _t = (c, fb) => { const fn = (typeof window !== 'undefined' && typeof window.t === 'function') ? window.t : (typeof t === 'function' ? t : null); const v = fn ? fn(c) : ''; return (v && v !== c) ? v : fb; };
+  const _t = (c, fb) => (typeof tt === 'function' ? tt(c, fb) : (typeof t === 'function' && t(c) !== c ? t(c) : fb));
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
   const norm = (x, y) => { const d = Math.hypot(x, y); return d > 1e-5 ? [x / d, y / d] : [1, 0]; };
 
   function criar(ctx) {
-    const { estado, input, cfg, geom, porId, velBase, feedback, banner, evento, posicionarSaida, lancarBola, escolherAlvoPasse, setFaseT } = ctx;
+    const { estado, input, cfg, geom, porId, velBase, feedback, banner, evento, posicionarSaida, iniciarContagem, lancarBola, escolherAlvoPasse, setFaseT } = ctx;
     const { X0, X1, Y0, Y1, CX, CY, GOL_Y0, GOL_Y1 } = geom;
     const { jogadores, bola, eu } = estado;
     const som = () => (typeof window !== 'undefined' ? window.PartidaSom : null);
@@ -166,7 +166,7 @@
             const longo = modo === 'especial', alvo = escolherAlvoPasse?.(cob, cob.ehEu ? dxEu : dF, cob.ehEu ? dyEu : (CY - f.y) * 0.002, longo);
             if (alvo) lancarBola(cob, alvo.x - f.x, alvo.y - f.y, clamp(dist(f.x, f.y, alvo.x, alvo.y) * 2.05, 370, 540), longo ? 145 : 20, 'passe');
             else lancarBola(cob, cob.ehEu ? dxEu : dirPadX, cob.ehEu ? dyEu : dirPadY * 0.4, 440, 28, 'passe');
-            if (cob.ehEu) feedback(_t('jogar.passe', 'PASSE!'), cob.x, cob.y - 24, '#93c5fd');
+            if (cob.ehEu) feedback(_t('jogar.fb.passe', 'PASSE'), cob.x, cob.y - 24, '#93c5fd');
           }
         } else if (f.tipo === 'lateral') {
           let ax = f.dirX, ay = f.dirY, vel = modo === 'chute' || modo === 'especial' ? 430 : 355, vz = modo === 'chute' || modo === 'especial' ? 132 : 98;
@@ -243,7 +243,7 @@
       estado.carga = { ativa: false, tipo: null, valor: 0 };
       Object.assign(bola, { donoId: null, vx: 0, vy: 0, vz: 0 });
       banner(_t('jogar.varTitulo', 'VAR'), _t('jogar.varChecando', 'Revisando lance...'), '#38bdf8', 1.7);
-      amb()?.iniciarReplayVar?.(estado.ambiente, { titulo: `${_t('jogar.varTitulo', 'VAR')} · REPLAY`, subtitulo: _t('jogar.varChecando', 'Revisando lance...'), linhaImpX: cand.linhaDefX, atacX: cand.linhaAtqX, lado: dirT(timeMarcou), sintetica: { dir: dirT(timeMarcou) } });
+      amb()?.iniciarReplayVar?.(estado.ambiente, { titulo: _t('campo.varReplay', 'VAR · REPLAY'), subtitulo: _t('jogar.varChecando', 'Revisando lance...'), linhaImpX: cand.linhaDefX, atacX: cand.linhaAtqX, lado: dirT(timeMarcou), sintetica: { dir: dirT(timeMarcou) } });
       som()?.varInicio?.();
       return true;
     }
@@ -358,17 +358,23 @@
     function confirmarGol(dados) {
       const { time: timeMarcou, autor, assist, contra } = dados;
       limparImpedimento();
+      const resEsc = window.JogarEstado?.resolverJogadorEscalacao;
       const assistOk = !contra && assist && assist.time === timeMarcou && assist.id !== autor?.id ? assist : null;
+      const autorTime = autor ? autor.time : timeMarcou;
+      const autorRes = autor ? (resEsc ? resEsc(cfg, autorTime, autor) : { nome: autor.nome || '', num: autor.num || 0 }) : (resEsc ? resEsc(cfg, timeMarcou, null) : { nome: '', num: 0 });
+      const assistRes = assistOk ? (resEsc ? resEsc(cfg, timeMarcou, assistOk) : { nome: assistOk.nome || '', num: assistOk.num || 0 }) : null;
+      const autorNome = autorRes?.nome || autor?.nome || '', autorNum = autorRes?.num || autor?.num || 0;
+      const assistNome = assistRes?.nome && assistRes.nome !== autorNome ? assistRes.nome : '', assistNum = assistNome ? (assistRes?.num || assistOk?.num || 0) : 0;
       if (timeMarcou === 0) { estado.gp++; if (!contra) { if (autor?.ehEu) estado.stats.gols++; else if (assistOk?.ehEu) estado.stats.ass++; } }
       else estado.gc++;
       if (Array.isArray(estado.golsLista)) {
-        estado.golsLista.push({ min: Math.max(0, Math.min(90, Math.floor(estado.min) || 0)), time: timeMarcou, autor: contra ? '' : (autor?.nome || ''), assist: assistOk?.nome || '', contra: Boolean(contra) });
+        estado.golsLista.push({ min: Math.max(0, Math.min(90, Math.floor(estado.min) || 0)), time: timeMarcou, autor: contra ? '' : autorNome, autorNum: contra ? 0 : autorNum, assist: assistNome, assistNum, contra: Boolean(contra), ...(contra && autorNome ? { autorContra: autorNome, autorContraNum: autorNum } : {}) });
       }
       if (typeof cfg.onPlacar === 'function') cfg.onPlacar(estado.gp, estado.gc);
-      evento('gol', { time: timeMarcou, autor: autor?.nome || '', assist: assistOk?.nome || '', contra: Boolean(contra), gp: estado.gp, gc: estado.gc });
+      evento('gol', { time: timeMarcou, autor: autorNome, autorNum, assist: assistNome, assistNum, contra: Boolean(contra), gp: estado.gp, gc: estado.gc });
       amb()?.acionarEvento?.(estado.ambiente, 'gol', { lado: dirT(timeMarcou) }); som()?.apito?.('gol'); som()?.gol?.(timeMarcou === 0);
-      const placar = `${cfg.nomeMeu || 'Seu Time'} ${estado.gp} x ${estado.gc} ${cfg.nomeAdv || 'Adversário'}`;
-      const sub = autor ? `${placar} · ${autor.nome}` : placar, titulo = contra ? _t('jogar.golContra', 'GOL CONTRA!') : _t('jogar.gol', 'GOOOL!'), cor = timeMarcou === 0 ? '#22c55e' : '#ef4444';
+      const placar = `${cfg.nomeMeu || _t('jogar.seuTime', 'Seu Time')} ${estado.gp} x ${estado.gc} ${cfg.nomeAdv || _t('jogar.adversario', 'Adversário')}`;
+      const sub = autorNome ? `${placar} · ${autorNome}` : placar, titulo = contra ? _t('jogar.golContra', 'GOL CONTRA!') : _t('jogar.gol', 'GOOOL!'), cor = timeMarcou === 0 ? '#22c55e' : '#ef4444';
       bola._proxSaida = timeMarcou === 0 ? 1 : 0;
       if (timeMarcou === 0 && !estado.euExpulso) {
         banner(titulo, sub, cor, 3.0);
@@ -389,9 +395,10 @@
       com.t = Math.max(0, com.t - dt);
       if (com.gestoT > 0) com.gestoT = Math.max(0, com.gestoT - dt);
       if (input.gesto && GESTOS_VALIDOS.has(input.gesto)) {
-        com.gesto = input.gesto; com.gestoT = 1.4;
+        const durG = input.gesto === 'siuuu' ? 1.85 : 1.4;
+        com.gesto = input.gesto; com.gestoDur = durG; com.gestoT = durG;
         const [ch, fb] = GESTO_CHAVE[com.gesto] || ['jogar.comemorar', 'Comemorar'];
-        feedback(_t(ch, fb), eu.x, eu.y - 26, '#fde047');
+        if (com.gesto !== 'siuuu') feedback(_t(ch, fb), eu.x, eu.y - 26, '#fde047');
         if (com.gesto === 'deslize') { eu.carrinhoT = 0.45; eu.vx = eu.dirX * 260; eu.vy = eu.dirY * 260; }
         input.gesto = null;
       }
@@ -408,7 +415,9 @@
       }
       if (com.t <= 0) {
         for (const p of jogadores) p.comemorando = false;
-        comCompanheiros = []; estado.comemoracao = null; estado.fase = 'jogando'; posicionarSaida(bola._proxSaida); som()?.apito?.('curto');
+        comCompanheiros = []; estado.comemoracao = null;
+        if (typeof iniciarContagem === 'function') iniciarContagem(bola._proxSaida);
+        else { estado.fase = 'jogando'; posicionarSaida(bola._proxSaida); som()?.apito?.('curto'); }
       }
     }
 

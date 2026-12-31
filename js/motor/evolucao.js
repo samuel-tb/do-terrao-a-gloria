@@ -145,7 +145,10 @@ function fecharAno(reg) {
   E.contrato.anos--;
   reg.voltou = null;
   E.ultimoClube = null;
-  if (E.dono) { reg.voltou = clube(E.dono).nome; E.ultimoClube = E.clube; E.clube = E.dono; E.dono = null; }
+  if (E.dono) {
+    reg.voltou = clube(E.dono).nome; E.ultimoClube = E.clube; E.clube = E.dono; E.dono = null;
+    if (typeof resetarCamisaNovoClube === 'function') resetarCamisaNovoClube(E);
+  }
   E.j.idade++; E.ano++;
   if (typeof atualizarAposentadoriasEstrelas === 'function') atualizarAposentadoriasEstrelas(E.ano);
   if (typeof evoluirElencosMundo === 'function') evoluirElencosMundo(E.ano);

@@ -25,15 +25,29 @@ function destruirJogar() {
   aoVivoQuadro = 0;
   window.PartidaSom?.pararTudo?.();
   if (jogarSessao) {
+    try { jogarSessao.destruirPenaltis?.(); } catch (_) {}
+    try { if (typeof destruirSeletorComemoracao === 'function') destruirSeletorComemoracao(jogarSessao.palco); } catch (_) {}
     try { jogarSessao.sorteio?.destruir?.(); } catch (_) {}
     try { jogarSessao.render?.destruir(); } catch (_) {}
     jogarSessao = null;
   }
 }
 
+function iconeSomSvg(mutado) {
+  return mutado
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+}
+
 function btnSomHtml() {
   const m = !!window.PartidaSom?.mutado?.(), lbl = m ? _tempTr('som.ativar', 'Ativar som') : _tempTr('som.mutar', 'Silenciar som');
-  return `<button type="button" class="btn-sec btn-som-vivo${m ? ' mutado' : ''}" data-a="aoVivo" data-v="som" id="av-som" aria-pressed="${m}" aria-label="${esc(lbl)}" title="${esc(lbl)}">${m ? '🔇' : '🔊'}</button>`;
+  return `<button type="button" class="btn-sec btn-som-vivo${m ? ' mutado' : ''}" data-a="aoVivo" data-v="som" id="av-som" aria-pressed="${m}" aria-label="${esc(lbl)}" title="${esc(lbl)}">${iconeSomSvg(m)}</button>`;
+}
+
+function btnTelaCheiaHtml() {
+  const emTc = !!window.OrientacaoPartida?.estaEmTelaCheia?.();
+  const lbl = emTc ? _tempTr('partida.sairTelaCheia', 'Sair da tela cheia') : _tempTr('partida.telaCheia', 'Tela cheia');
+  return `<button type="button" class="btn-sec btn-tela-cheia-vivo${emTc ? ' ativo' : ''}" data-a="aoVivo" data-v="telaCheia" id="av-tela-cheia" aria-pressed="${emTc}" aria-label="${esc(lbl)}" title="${esc(lbl)}">${emTc ? '⤡' : '⛶'}</button>`;
 }
 
 const golsAte = (r, lado, min) => r.lances.filter(l => l.t === 'gol' && l.lado === lado && l.m <= min).length;
@@ -108,46 +122,10 @@ function desfechoAoVivo(r) {
   if (r.passou === undefined) return null;
   const taca = r.taca || r.rot?.taca || null;
   if (r.rot?.fase === 'Final' || (taca && r.passou)) {
-    return { k: r.k, nome: taca || r.nome, status: r.passou ? 'campeao' : 'vice', fase: r.passou ? 'Campeão' : 'Vice', para: r.passou ? null : r.adv.nome };
+    return { k: r.k, nome: taca || r.nome, status: r.passou ? 'campeao' : 'vice', fase: r.passou ? _tempTr('partida.campeao', 'Campeão') : _tempTr('partida.vice', 'Vice'), para: r.passou ? null : r.adv.nome };
   }
   if (!r.passou) return { k: r.k, nome: r.nome, status: 'eliminado', fase: r.rot?.fase || null, para: r.adv.nome };
   return null;
-}
-
-function sincronizarSubsJogavel(r, subsFeitas) {
-  if (!r?.escalacao) return;
-  const lista = Array.isArray(subsFeitas) ? subsFeitas : [];
-  const mapear = (dados, ehMeu) => {
-    if (!dados) return;
-    const tits = Array.isArray(dados.titulares) ? dados.titulares : [];
-    const usados = new Set();
-    dados.subs = lista
-      .filter(s => s && (ehMeu ? (s.lado === 0 || s.lado === 'meu') : (s.lado !== 0 && s.lado !== 'meu')))
-      .map(s => {
-        let sai = String(s.sai || '');
-        if (!tits.some(t => t.nome === sai)) {
-          const cand = tits.find(t => !t.ehUsuario && !usados.has(t.nome) && s.saiNum && t.num === s.saiNum)
-            || tits.find(t => !t.ehUsuario && !usados.has(t.nome) && s.pos && t.pos === s.pos)
-            || tits.find(t => !t.ehUsuario && !usados.has(t.nome) && t.pos !== 'GOL');
-          if (cand) sai = cand.nome;
-        }
-        usados.add(sai);
-        return { min: Math.max(1, Math.min(90, Math.floor(Number(s.min) || 0))), sai, entra: String(s.entra || ''), ehUsuario: false, tipoUsuario: null };
-      });
-  };
-  mapear(r.escalacao, true);
-  mapear(r.escalacao.adversario, false);
-}
-
-function sincronizarStatsJogavel(r, golsLista) {
-  if (!r?.escalacao) return;
-  const lista = Array.isArray(golsLista) ? golsLista : [];
-  r.escalacao._golsDeJogavel = true;
-  const mapear = ehMeu => lista
-    .filter(g => g && (ehMeu ? g.time === 0 : g.time !== 0))
-    .map(g => ({ min: Math.max(0, Math.min(90, Math.floor(Number(g.min) || 0))), autor: String(g.autor || ''), assist: String(g.assist || '') }));
-  r.escalacao.golsEventos = mapear(true);
-  if (r.escalacao.adversario) r.escalacao.adversario.golsEventos = mapear(false);
 }
 
 function renderEscExpansivel(r, min, ctx, confrontoLbl, mostrarAbas = false) {
@@ -167,51 +145,16 @@ function metaCabAoVivo(r) {
   return { compCls, topo, ida };
 }
 
-function salvarSnapshotJogar(av, motor) {
-  if (!av || !motor || typeof motor.exportarEstado !== 'function') return;
-  av.jogar = motor.exportarEstado();
-  av.min = av.jogar.encerrado ? 90 : Math.min(90, Math.floor(av.jogar.min || 0));
-  if (typeof salvar === 'function') salvar();
-}
-
-function telaAoVivoJogavel(av) {
-  const { r } = av, eu = meuTimeEm(r), ehGol = ehGoleiro();
-  if (!r.escalacao && typeof anexarEscalacaoPartida === 'function') anexarEscalacaoPartida(E.agenda, E.agenda.prox || r, r);
-  sincronizarSubsJogavel(r, jogarSessao?.av === av ? jogarSessao.motor?.estado?.subsFeitas : (av.jogar?.subsFeitas || []));
-  sincronizarStatsJogavel(r, jogarSessao?.av === av ? jogarSessao.motor?.estado?.golsLista : (av.jogar?.golsLista || []));
-  const [casa, fora] = r.casa ? [eu, r.adv] : [r.adv, eu], confrontoLbl = `${nomeTime(casa)} × ${nomeTime(fora)}`;
-  const { compCls, topo } = metaCabAoVivo(r);
-  const btnEsc = typeof renderBotaoEscalacao === 'function'
-    ? renderBotaoEscalacao('btn-esc-vivo', { valor: 'vivo', contexto: 'vivo', texto: _tempTr('esc.btn', 'Escalação'), title: _tempTr('esc.vivoResumo', 'Partida em andamento: {confronto}', { confronto: confrontoLbl }) })
-    : '';
-  const sp = (ch, fb, id) => `<span class="jogar-stat"><span class="jogar-stat-lbl">${esc(_tempTr(ch, fb))}</span><b id="${id}">0</b></span>`;
-  const hudItens = (ehGol
-    ? sp('jogar.stat.defesas', 'Defesas', 'jg-st-def') + sp('jogar.stat.sofridos', 'Sofridos', 'jg-st-gc') + sp('jogar.stat.passes', 'Passes', 'jg-st-pas')
-    : sp('jogar.stat.gols', 'Gols', 'jg-st-gols') + sp('jogar.stat.ass', 'Assistências', 'jg-st-ass') + sp('jogar.stat.desarmes', 'Desarmes', 'jg-st-des') + sp('jogar.stat.passes', 'Passes', 'jg-st-pas'))
-    + `<span class="jogar-nota"><span class="jogar-stat-lbl">${esc(_vel('nota'))}</span><strong id="jg-st-nota">${ehGol ? '6,3' : '6,2'}</strong></span>`;
-  return `<section class="painel-jogo ao-vivo ao-vivo-jogar ${compCls}">${topo}
-    <div class="placar-vivo">
-      <div>${escudoTime(casa)}<b>${esc(nomeTime(casa))}</b></div>
-      <div class="placar-num" dir="ltr"><strong id="av-placar">0 – 0</strong><span id="av-relogio">0'</span></div>
-      <div>${escudoTime(fora)}<b>${esc(nomeTime(fora))}</b></div>
-    </div>
-    <div class="jogar-hud-mini" id="jg-hud">${hudItens}</div>
-    <div class="jogar-palco"><canvas id="campo" width="1050" height="680" role="img" aria-label="${esc(_vel('campoAria'))}"></canvas><div id="jogar-controles" class="jogar-controles"></div></div>
-    <div class="acoes ao-vivo-acoes" id="jg-acoes">
-      <button type="button" class="btn-primario" data-a="aoVivo" data-v="pausar" id="av-pausa">${esc(_vel('pausar'))}</button>
-      ${btnEsc}${btnSomHtml()}
-      <button type="button" class="btn-link" data-a="aoVivo" data-v="pular" id="jg-pular">${esc(_tempTr('jogar.simularResto', 'Simular resto'))}</button>
-      <button type="button" class="btn-primario btn-xl" data-a="aoVivo" data-v="fim" id="jg-fim" hidden>${esc(_vel('continuar'))}</button>
-    </div>
-    <p class="dica" id="av-status">${esc(E.j.nome)} · ${esc(E.j.pos)}</p>
-    ${renderEscExpansivel(r, 0, 'vivo', confrontoLbl, true)}
-  </section>`;
-}
-
 function telaAoVivo() {
   if (E.agenda.aoVivo?.tempo === 'jogar') return telaAoVivoJogavel(E.agenda.aoVivo);
   const { r, min, tempo } = E.agenda.aoVivo, eu = meuTimeEm(r), fim = min >= 90;
   if (!r.escalacao && typeof anexarEscalacaoPartida === 'function') anexarEscalacaoPartida(E.agenda, E.agenda.prox || r, r);
+  if (r.escalacao?.adversario && typeof aplicarRivalNaEscalacaoClube === 'function') {
+    const advEsc = r.escalacao.adversario;
+    aplicarRivalNaEscalacaoClube(advEsc.titulares, advEsc.banco, { clubeId: advEsc.timeId ?? r.adv?.id, clubeNome: advEsc.nomeTime ?? r.adv?.nome, ehSelecao: !!advEsc.ehSelecao }, false);
+  }
+  if (r.escalacao && typeof garantirCamisasUnicasEscalacao === 'function') garantirCamisasUnicasEscalacao(r.escalacao);
+  if (typeof reconciliarLancesComEscalacao === 'function') reconciliarLancesComEscalacao(r);
   if (typeof sincronizarGolsAssistido === 'function') sincronizarGolsAssistido(r);
   const [casa, fora] = r.casa ? [eu, r.adv] : [r.adv, eu], ctx = fim ? 'fim' : 'vivo';
   const placarFim = r.casa ? placarTxt(r) : placarTxt({ gp: r.gc, gc: r.gp, pen: r.pen && [r.pen[1], r.pen[0]] });
@@ -245,7 +188,7 @@ function telaAoVivo() {
     ${fim ? '' : `<div class="acoes ao-vivo-acoes">
       <button class="btn-primario" data-a="aoVivo" data-v="pausa" id="av-pausa">${esc(_vel(aoVivoPausado ? 'continuar' : 'pausar'))}</button>
       ${['padrao', 'rapido'].map(k => `<button class="btn-sec ${k === tempo ? 'on' : ''}" data-a="aoVivo" data-v="${k}" aria-pressed="${k === tempo}">${esc(_vel('tempo.' + k))}</button>`).join('')}
-      ${btnEsc}${btnSomHtml()}
+      ${btnEsc}${btnSomHtml()}${btnTelaCheiaHtml()}
       <button class="btn-link" data-a="aoVivo" data-v="pular">${esc(_vel('pular'))}</button>
     </div>`}
     <p class="dica" id="av-status">${esc(E.j.nome)}: ${esc(statusJogadorAoVivo(r, min))}</p>
@@ -254,153 +197,37 @@ function telaAoVivo() {
   </section>`;
 }
 
-function montarAoVivoJogavel(canvas, av) {
-  if (typeof window.JogarMotor?.criar !== 'function' || typeof window.JogarRender?.montar !== 'function') {
-    av.tempo = 'padrao';
-    desenhar(false);
-    return;
-  }
-  const el = id => document.getElementById(id), { r } = av, ehGol = ehGoleiro();
-  if (!r.escalacao && typeof anexarEscalacaoPartida === 'function') anexarEscalacaoPartida(E.agenda, E.agenda.prox || r, r);
-  const escObj = r.escalacao || E.agenda?.prox?.escalacao;
-  const mapTitulares = lista => Array.isArray(lista)
-    ? lista.map((p, idx) => p && p.nome ? { slot: p.slot ?? idx, nome: p.nome, num: p.num || 0, pos: p.pos || '', ehUsuario: !!p.ehUsuario } : null)
-    : [];
-  const mapBanco = lista => Array.isArray(lista)
-    ? lista.filter(p => p && !p.ehUsuario && p.nome).map(p => ({ nome: p.nome, num: p.num || 0, pos: p.pos || 'MC' }))
-    : [];
-  const cores = coresDoJogo(
-    coresSelecao(r.time?.id) || meuClube(),
-    E.clubes[r.adv.id] || clubeExtraEstadual(r.adv.id) || clubeExtraEstadual(r.adv.nome) || coresSelecao(r.adv.id)
-  );
-  const corGolCasa = corGoleiro(cores, 0).fundo, corGolFora = corGoleiro(cores, 1).fundo;
-  const advClube = E.clubes[r.adv.id] || clubeExtraEstadual(r.adv.id) || clubeExtraEstadual(r.adv.nome) || SELECOES[r.adv.id];
-  const forcaMeu = Number(r.time?.f ?? (SELECOES[r.time?.id]?.f) ?? meuClube()?.f ?? (typeof ovr === 'function' ? ovr() : E.j.ovr) ?? 72);
-  const forcaAdv = Number(r.adv?.f ?? r.adv?.fs ?? advClube?.f ?? 72);
-  const snap = av.jogar && av.jogar.sorteioFeito ? av.jogar : null;
-  let motor = null;
-  const cfg = {
-    ehGol, pos: E.j.pos, ovr: typeof ovr === 'function' ? ovr() : (E.j.ovr || 72), casa: !!r.casa,
-    mataMata: !!(E.agenda?.prox?.decide || r.decide || r.rot?.perna === 2 || r.rot?.unico),
-    r: { ...r, time: { ...(r.time || {}), f: forcaMeu }, adv: { ...(r.adv || {}), f: forcaAdv } },
-    corCasa: cores[0].fundo, corFora: cores[1].fundo, corGolCasa, corGolFora,
-    nomeJogador: E.j.nome, nomeMeu: nomeTime(meuTimeEm(r)), nomeAdv: nomeTime(r.adv),
-    titularesMeu: mapTitulares(escObj?.titulares), titularesAdv: mapTitulares(escObj?.adversario?.titulares),
-    bancoMeu: mapBanco(escObj?.banco), bancoAdv: mapBanco(escObj?.adversario?.banco),
-    ladoMeu: snap ? snap.ladoMeu : undefined, saidaInicial: snap ? snap.saidaInicial : undefined,
-    comSorteio: !snap && typeof window.JogarSorteio?.montar === 'function',
-    onEvento: ev => { if (motor && ev && (ev.tipo === 'gol' || ev.tipo === 'intervalo' || ev.tipo === 'substituicao' || ev.tipo === 'fim')) salvarSnapshotJogar(av, motor); },
-    onFim: () => { if (motor) salvarSnapshotJogar(av, motor); window.OrientacaoPartida?.sair?.(); }
-  };
-  motor = window.JogarMotor.criar(cfg);
-  if (snap) motor.restaurarEstado(snap);
-  const render = window.JogarRender.montar(el('jogar-controles'), canvas, motor, cfg);
-  aoVivoPausado = Boolean(snap && !motor.estado.encerrado);
-  if (aoVivoPausado) motor.pausar(true);
-  sincronizarSubsJogavel(r, motor.estado.subsFeitas);
-  sincronizarStatsJogavel(r, motor.estado.golsLista);
-
-  let ultChave = '', ultEscChave = '', ultimoTs = 0, salvoHa = 0, escAba = 'meu';
-  const atualizarEscJogavel = (st, m) => {
-    const subsN = Array.isArray(st.subsFeitas) ? st.subsFeitas.length : 0;
-    const golsN = Array.isArray(st.golsLista) ? st.golsLista.length : 0;
-    const minEsc = st.encerrado ? 90 : m;
-    av.min = minEsc;
-    sincronizarSubsJogavel(r, st.subsFeitas);
-    sincronizarStatsJogavel(r, st.golsLista);
-    if (typeof atualizarModalEscalacao === 'function' && r.escalacao) atualizarModalEscalacao(r.escalacao, minEsc);
-    const escChave = `${st.gp}-${st.gc}-${golsN}-${st.encerrado}-${subsN}-${escAba}-${minEsc > 0 ? m : 0}`;
-    if (escChave === ultEscChave) return;
-    ultEscChave = escChave;
-    const escEl = el('av-esc-corpo');
-    if (!escEl || !r.escalacao || typeof renderPainelEscalacao !== 'function') return;
-    const ctx = st.encerrado ? 'fim' : 'vivo', eu = meuTimeEm(r), [casa, fora] = r.casa ? [eu, r.adv] : [r.adv, eu];
-    const confLive = `${nomeTime(casa)} ${r.casa ? `${st.gp}–${st.gc}` : `${st.gc}–${st.gp}`} ${nomeTime(fora)}`;
-    const det = el('av-esc-det'), badge = el('av-esc-badge'), tit = el('av-esc-tit'), jogoEl = el('av-esc-jogo');
-    if (det) det.className = `esc-expansivel esc-ctx-${ctx}`;
-    if (badge) { badge.className = `esc-ctx-badge esc-ctx-${ctx}`; badge.textContent = _tempTr('esc.ctx.' + ctx, st.encerrado ? 'Esta partida' : 'Ao vivo'); }
-    if (tit) tit.textContent = _tempTr(st.encerrado ? 'esc.btnFim' : 'esc.btnVivo', st.encerrado ? 'Escalação desta partida' : 'Escalação ao vivo');
-    if (jogoEl) jogoEl.textContent = confLive;
-    escEl.innerHTML = renderPainelEscalacao(r.escalacao, minEsc, { compacto: true, mostrarAbas: true, aba: escAba, contexto: ctx, confronto: confLive });
-  };
-  el('av-esc-det')?.addEventListener('click', ev => {
-    const tab = ev.target.closest('[data-esc-aba]');
-    if (!tab || tab.dataset.escAba === escAba) return;
-    escAba = tab.dataset.escAba;
-    ultEscChave = '';
-    atualizarEscJogavel(motor.estado, Math.min(90, Math.floor(motor.estado.min)));
-  });
-
-  const atualizarHud = (forcar = false) => {
-    const st = motor.estado, s = st.stats, m = Math.min(90, Math.floor(st.min));
-    const acr = st.acrescimoAtivo > 0 ? Math.floor(st.acrescimoAtivo) : 0;
-    const ext = st.minExtra > 0 ? Math.floor(st.minExtra) : 0;
-    const subsN = Array.isArray(st.subsFeitas) ? st.subsFeitas.length : 0;
-    const chave = `${m}-${acr}-${ext}-${st.gp}-${st.gc}-${s.gols}-${s.ass}-${s.des}-${s.def}-${s.passesCertos}-${st.encerrado}-${st.pausado}-${st.fase}-${st.euExpulso}-${subsN}`;
-    if (!forcar && chave === ultChave) return;
-    ultChave = chave;
-    atualizarEscJogavel(st, m);
-    const pl = el('av-placar'), rel = el('av-relogio');
-    if (pl) pl.textContent = r.casa ? `${st.gp} – ${st.gc}` : `${st.gc} – ${st.gp}`;
-    if (rel) {
-      if (st.encerrado) rel.textContent = _tempTr('jogar.fimDeJogo', 'Fim de jogo');
-      else if (acr > 0) {
-        const base = st.min < 60 ? 45 : 90;
-        rel.innerHTML = `${base}${ext > 0 ? `+${ext}` : ''}' <span class="jg-acr-badge">+${acr}</span>`;
-      } else rel.textContent = `${m}'`;
-    }
-    const res = motor.obterResultado(), setTxt = (id, v) => { const n = el(id); if (n) n.textContent = String(v); };
-    setTxt('jg-st-pas', s.passesCertos);
-    if (ehGol) { setTxt('jg-st-def', s.def); setTxt('jg-st-gc', st.gc); }
-    else { setTxt('jg-st-gols', s.gols); setTxt('jg-st-ass', s.ass); setTxt('jg-st-des', s.des); }
-    setTxt('jg-st-nota', _tempNota(res.nota));
-    const bPausa = el('av-pausa'), bPular = el('jg-pular'), bFim = el('jg-fim'), stEl = el('av-status');
-    if (bPausa) { bPausa.hidden = st.encerrado || st.fase === 'sorteio'; bPausa.textContent = _vel(st.pausado ? 'continuar' : 'pausar'); }
-    if (bPular) bPular.hidden = st.encerrado;
-    if (bFim) bFim.hidden = !st.encerrado;
-    if (stEl) {
-      if (st.encerrado) {
-        const pen = res.pen ? ` · ${r.casa ? `${res.pen[0]}–${res.pen[1]}` : `${res.pen[1]}–${res.pen[0]}`} ${_vel('pen')}` : '';
-        stEl.textContent = `${_tempTr('jogar.fimDeJogo', 'Fim de jogo')}${pen} · ${_vel('nota')} ${_tempNota(res.nota)}`;
-      } else if (st.euExpulso) {
-        stEl.innerHTML = `<span class="jg-expulso-badge">${esc(_tempTr('jogar.cartaoVermelho', 'CARTÃO VERMELHO'))}</span> ${esc(_tempTr('jogar.expulsoAviso', 'Você foi expulso — simulando o resto do jogo.'))}`;
-      }
-    }
-  };
-
-  const sorteio = cfg.comSorteio ? window.JogarSorteio.montar(canvas.parentElement, {
-    nomeMeu: cfg.nomeMeu, nomeAdv: cfg.nomeAdv, corCasa: cfg.corCasa, corFora: cfg.corFora,
-    onConcluir: res => { motor.aplicarSorteio(res.ladoMeu, res.saidaInicial); salvarSnapshotJogar(av, motor); render.desenhar(); atualizarHud(true); }
-  }) : null;
-  jogarSessao = { av, motor, render, sorteio, atualizarHud };
-
-  const quadro = ts => {
-    if (!canvas.isConnected || E?.agenda?.aoVivo !== av || jogarSessao?.motor !== motor) { destruirJogar(); return; }
-    const dt = ultimoTs ? Math.min(0.05, (ts - ultimoTs) / 1000) : 0;
-    ultimoTs = ts;
-    motor.passo(dt); render.desenhar(); atualizarHud();
-    if (!motor.estado.pausado && motor.estado.fase !== 'sorteio' && (salvoHa += dt) > 3) { salvoHa = 0; salvarSnapshotJogar(av, motor); }
-    if (!motor.estado.encerrado) aoVivoQuadro = requestAnimationFrame(quadro);
-  };
-  render.desenhar(); atualizarHud(true); focarCampoAoVivo(av, canvas);
-  if (motor.estado.encerrado) window.OrientacaoPartida?.sair?.();
-  else window.OrientacaoPartida?.entrar?.('jogar');
-  aoVivoQuadro = requestAnimationFrame(quadro);
-}
-
 // chamada por desenhar(): religa o canvas toda vez que a tela é refeita
 function montarAoVivo() {
   destruirJogar();
   const canvas = document.getElementById('campo'), av = E?.agenda?.aoVivo;
   if (!canvas || !av) { window.OrientacaoPartida?.sair?.(); return; }
+  document.getElementById('modal-vestiario-nov')?.remove();
   window.PartidaSom?.desbloquear?.();
-  if (av.tempo === 'jogar') { montarAoVivoJogavel(canvas, av); return; }
+  if (av.tempo === 'jogar') {
+    if (av.r) {
+      av.r.mataMata = !!(E.agenda?.prox?.decide || av.r.decide || av.r.mataMata || av.r.rot?.perna === 2 || av.r.rot?.unico);
+      av.r.ehContinental = !!(av.r.ehContinental || av.r.continental || /lib|sula|champ|europ|conf|mund|inter|conmebol|sel/i.test(String(av.r.k || av.r.comp || av.r.nome || '')));
+      av.r.foraDeCasa = !av.r.casa;
+    }
+    montarAoVivoJogavel(canvas, av); return;
+  }
   const el = id => document.getElementById(id), { r } = av;
+  if (r.escalacao?.adversario && typeof aplicarRivalNaEscalacaoClube === 'function') {
+    const advEsc = r.escalacao.adversario;
+    aplicarRivalNaEscalacaoClube(advEsc.titulares, advEsc.banco, { clubeId: advEsc.timeId ?? r.adv?.id, clubeNome: advEsc.nomeTime ?? r.adv?.nome, ehSelecao: !!advEsc.ehSelecao }, false);
+  }
+  if (r.escalacao && typeof garantirCamisasUnicasEscalacao === 'function') garantirCamisasUnicasEscalacao(r.escalacao);
+  if (typeof reconciliarLancesComEscalacao === 'function') reconciliarLancesComEscalacao(r);
   let chave = '', ultimo = 0, salvoHa = 0, faixaAte = 0;
   const campo = criarCampo(canvas, {
-    lances: r.lances, min: av.min, minuto: () => av.min, jogou: r.jogou, entrou: r.entrou, vaga: VAGA_POSICAO[E.j.pos],
+    lances: r.lances, min: av.min, minuto: () => av.min, semContagem: typeof deveContarAoMontarCampo === 'function' ? !deveContarAoMontarCampo(av) : false, jogou: r.jogou, entrou: r.entrou, saiu: r.saiu || 0, vaga: VAGA_POSICAO[E.j.pos],
+    camisa: typeof obterCamisaJogador === 'function' ? obterCamisaJogador(E) : (E.j.camisa || NUMERO[E.j.pos]),
+    escalacao: r.escalacao, titularesMeu: r.escalacao?.titulares, titularesAdv: r.escalacao?.adversario?.titulares,
+    visual: E.j.visual || 'normal',
     dif: r.dif || 0, nome: E.j.nome, cores: coresDoJogo(coresSelecao(r.time?.id) || meuClube(), E.clubes[r.adv.id] || clubeExtraEstadual(r.adv.id) || clubeExtraEstadual(r.adv.nome) || coresSelecao(r.adv.id)),
     aoLance: l => {
+      if (l.t === 'gol' && typeof sincronizarGolsAssistido === 'function') sincronizarGolsAssistido(r);
       const fx = el('av-faixa');
       if (!fx) return;
       if (l.t === 'gol') {
@@ -453,7 +280,7 @@ function montarAoVivo() {
     ultimo = ts;
     if (!aoVivoPausado) {
       const segMin = TEMPOS_JOGO[av.tempo].segundos / 90;
-      av.min = Math.min(90, av.min + dt / segMin);
+      if (!campo.emContagem?.()) av.min = Math.min(90, av.min + dt / segMin);
       campo.passo(dt, av.min, segMin);
       if (faixaAte > 0 && (faixaAte -= dt) <= 0) el('av-faixa').className = 'faixa-gol';
       if ((salvoHa += dt) > 3) { salvoHa = 0; salvar(); }
@@ -487,17 +314,26 @@ ACOES.aoVivo = v => {
     const m = !!window.PartidaSom?.alternarMute?.(), b = document.getElementById('av-som');
     if (b) {
       const lbl = m ? _tempTr('som.ativar', 'Ativar som') : _tempTr('som.mutar', 'Silenciar som');
-      b.textContent = m ? '🔇' : '🔊'; b.classList.toggle('mutado', m); b.setAttribute('aria-pressed', String(m)); b.setAttribute('aria-label', lbl); b.title = lbl;
+      b.innerHTML = iconeSomSvg(m); b.classList.toggle('mutado', m); b.setAttribute('aria-pressed', String(m)); b.setAttribute('aria-label', lbl); b.title = lbl;
     }
+    return;
+  }
+  if (v === 'telaCheia') {
+    window.OrientacaoPartida?.alternarTelaCheia?.();
     return;
   }
   if (av.tempo === 'jogar' && jogarSessao?.motor) {
     const { motor, render, sorteio, atualizarHud } = jogarSessao;
-    if (v === 'pausar' || v === 'pausa') { if (motor.estado.fase === 'sorteio') return; pausarAoVivo(!motor.estado.pausado); salvarSnapshotJogar(av, motor); return; }
-    if (v === 'pular') { window.PartidaSom?.pararTudo?.(); window.OrientacaoPartida?.sair?.(); sorteio?.destruir?.(); motor.simularResto(); salvarSnapshotJogar(av, motor); render.desenhar(); atualizarHud(true); return; }
+    if (v === 'pausar' || v === 'pausa') { if (motor.estado.fase === 'sorteio' || motor.estado.fase === 'penaltis') return; pausarAoVivo(!motor.estado.pausado); salvarSnapshotJogar(av, motor); return; }
+    if (v === 'pular') { if (motor.estado.fase === 'penaltis') return; window.PartidaSom?.pararTudo?.(); window.OrientacaoPartida?.sair?.(); sorteio?.destruir?.(); motor.simularResto(); salvarSnapshotJogar(av, motor); render.desenhar(); atualizarHud(true); return; }
     if (v === 'fim') {
       window.OrientacaoPartida?.sair?.();
       const res = motor.obterResultado();
+      if (res && motor.estado) {
+        if (!Array.isArray(res.comemoracoesEu)) res.comemoracoesEu = Array.isArray(motor.estado.comemoracoesEu) ? motor.estado.comemoracoesEu.map(c => (typeof c === 'string' ? c : c?.id)).filter(Boolean) : [];
+        if (res.teveInvasao == null) res.teveInvasao = Boolean(motor.estado.teveInvasao);
+        if (res.amareloEu == null) res.amareloEu = Boolean((motor.estado.eu?.amarelos || 0) > 0);
+      }
       sincronizarSubsJogavel(av.r, res?.subsFeitas);
       sincronizarStatsJogavel(av.r, res?.golsLista);
       delete av.jogar;
@@ -514,7 +350,7 @@ ACOES.aoVivo = v => {
   if (v === 'fim') { window.OrientacaoPartida?.sair?.(); aoVivoFocadoAv = null; window.PartidaSom?.pararTudo?.(); if (typeof fecharModalEscalacao === 'function') fecharModalEscalacao(); jogarProxima(false); salvar(); desenhar(true); return; }
   if (v === 'pular') { window.OrientacaoPartida?.sair?.(); window.PartidaSom?.pararTudo?.(); av.min = 90; salvar(); desenhar(false); return; }
   av.tempo = v; definirTempoJogo(v); salvar();
-  for (const b of app.querySelectorAll('.ao-vivo-acoes [aria-pressed]:not(#av-som)')) {
+  for (const b of app.querySelectorAll('.ao-vivo-acoes [aria-pressed]:not(#av-som):not(#av-tela-cheia)')) {
     b.classList.toggle('on', b.dataset.v === v);
     b.setAttribute('aria-pressed', b.dataset.v === v);
   }

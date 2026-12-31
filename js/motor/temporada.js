@@ -1,4 +1,5 @@
 // ===== MOTOR: TEMPORADA (MEIA EM MEIA) =====
+const _tmTemp = (k, fb, v) => { const r = typeof t === 'function' ? t(k, v) : k; return r !== k ? r : (v ? String(fb).replace(/\{(\w+)\}/g, (_, x) => (v[x] != null ? v[x] : `{${x}}`)) : fb); };
 // ---------- temporada (meia em meia temporada) ----------
 function simularTemporada() {
   garantirFinancas();
@@ -250,9 +251,10 @@ function simularSegundaMetade() {
   const compsFinal = [];
   if (estComp1) compsFinal.push(limparComp(estComp1));
   if (transferido) {
-    if (ligaComp1) compsFinal.push({ ...limparComp(ligaComp1), nome: `${parcial.ligaSem1} (${parcial.clubeNome})`, fase: '1º semestre' });
-    if (copaComp1 && copaComp1.jogos > 0) compsFinal.push({ ...limparComp(copaComp1), nome: `${copaComp1.nome} (${parcial.clubeNome})`, fase: '1º semestre' });
-    if (contiComp1 && contiComp1.jogos > 0) compsFinal.push({ ...limparComp(contiComp1), nome: `${contiComp1.nome} (${parcial.clubeNome})`, fase: '1º semestre' });
+    const fSem1 = _tmTemp('mot.temp.sem1', '1º semestre');
+    if (ligaComp1) compsFinal.push({ ...limparComp(ligaComp1), nome: `${parcial.ligaSem1} (${parcial.clubeNome})`, fase: fSem1 });
+    if (copaComp1 && copaComp1.jogos > 0) compsFinal.push({ ...limparComp(copaComp1), nome: `${copaComp1.nome} (${parcial.clubeNome})`, fase: fSem1 });
+    if (contiComp1 && contiComp1.jogos > 0) compsFinal.push({ ...limparComp(contiComp1), nome: `${contiComp1.nome} (${parcial.clubeNome})`, fase: fSem1 });
   }
 
   const jogarSem2 = (nome, jogos, nivel, fase, extra = 0, perdeuPara = null, daAgenda = null) => {
@@ -425,11 +427,11 @@ function simularSegundaMetade() {
   investigar(reg);
   if (E.banido || encerradoPor?.tipo === 'banido') {
     E.banido = true;
-    const txtBan = 'A investigação comprovou seu envolvimento em esquemas fora das regras. Você foi banido definitivamente do futebol.';
+    const txtBan = _tmTemp('mot.ban.texto', 'A investigação comprovou seu envolvimento em esquemas fora das regras. Você foi banido definitivamente do futebol.');
     const fimBan = encerradoPor || E.fimMotivo || {
-      tipo: 'banido', titulo: 'Banido do futebol', nomeReal: 'Banimento definitivo por fraude esportiva',
-      motivo: 'Envolvimento comprovado em esquemas irregulares investigados pela entidade esportiva.',
-      desfecho: 'Banimento permanente do futebol profissional.', texto: txtBan, descricao: txtBan,
+      tipo: 'banido', titulo: _tmTemp('mot.ban.titulo', 'Banido do futebol'), nomeReal: _tmTemp('mot.ban.nomeReal', 'Banimento definitivo por fraude esportiva'),
+      motivo: _tmTemp('mot.ban.motivo', 'Envolvimento comprovado em esquemas irregulares investigados pela entidade esportiva.'),
+      desfecho: _tmTemp('mot.ban.desfecho', 'Banimento permanente do futebol profissional.'), texto: txtBan, descricao: txtBan,
       falecido: false, fatal: false, encerraCarreira: true
     };
     E.fimMotivo = E.motivoFim = E.encerradoPor = reg.encerradoPor = reg.motivoFim = fimBan;

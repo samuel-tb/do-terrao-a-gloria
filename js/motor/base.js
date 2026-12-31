@@ -236,6 +236,7 @@ function novaCarreira({ nome, nac, nacionalidade, pais, paisOrigem, pos, idade, 
     fin: criarEstadoFinancas()
   };
   definirVagasContinentais(null);
+  if (typeof garantirNovidades === 'function') garantirNovidades(E);
   return E;
 }
 
@@ -294,6 +295,7 @@ function garantirEstado(e = E) {
   for (const [nome, rel] of Object.entries(e.relacaoExClubes)) e.relacaoExClubes[nome] = normalizarRelacaoEx(rel, true);
   if (!('ultimoResultadoLeiDoEx' in e)) e.ultimoResultadoLeiDoEx = null;
   if (typeof garantirExtras === 'function') garantirExtras(e);
+  if (typeof garantirNovidades === 'function') garantirNovidades(e);
   return e;
 }
 

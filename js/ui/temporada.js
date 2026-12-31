@@ -55,7 +55,7 @@ function telaCarreira() {
           <div class="heroi-nac" title="${esc(_tempTr('inicio.selecaoDefendida', 'Seleção: {pais}', { pais: nacAtual.nomeTrad }))}">${bandeira(nacAtual.id)}<span>${esc(nacAtual.nomeTrad)} · ${esc(_tempPl(j.idade, 'comum.ano', 'comum.anos', 'ano', 'anos'))}</span></div>
         </div>
       </div>
-      <div class="heroi-camisa">${camisa(c, j.nome, NUMERO[j.pos])}</div>
+      <div class="heroi-camisa">${camisa(c, j.nome, typeof obterCamisaJogador === 'function' ? obterCamisaJogador(E) : NUMERO[j.pos])}</div>
     </div>
   </header>
 
@@ -95,6 +95,18 @@ function lateral(pat = resumoPatrimonial()) {
   const nacAtual = _tempNacionalidadeAtual();
   const paisClubeNome = _tempPais(c.pais, PAISES[c.pais]?.nome);
   const dado = (n, v) => `<div><dt>${esc(n)}</dt><dd>${v}</dd></div>`;
+  const emAoVivo = Boolean(E.fase === 'agenda' && E.agenda?.aoVivo);
+  const camisaNum = typeof obterCamisaJogador === 'function' ? obterCamisaJogador(E) : (j.camisa || NUMERO[j.pos]);
+  const visAtual = typeof VISUAIS_CABELO !== 'undefined' ? VISUAIS_CABELO.find(v => v.id === (j.visual || 'normal')) : null;
+  const visNome = visAtual ? _tempTr('nov.visual.' + visAtual.id, visAtual.nome) : '';
+  const vestTit = _tempTr('nov.vestiarioVisual', 'Vestiário & Visual');
+  const blocoVestiario = (!emAoVivo && typeof abrirModalVestiarioVisual === 'function')
+    ? `<section class="card-dossie">
+      <div class="card-dossie-cab"><h2>${esc(vestTit)}</h2><small>#${camisaNum}${visNome ? ` · ${esc(visNome)}` : ''}</small></div>
+      <button type="button" class="btn-sec" style="width:100%" data-a="vestiarioVisual">${esc(vestTit)} · #${camisaNum}</button>
+    </section>`
+    : '';
+  const blocoCarrasco = E.carrasco && typeof renderCardCarrasco === 'function' ? renderCardCarrasco(E) : '';
   return `<aside class="dossie">
     <section class="card-dossie">
       <div class="card-dossie-cab"><h2>${esc(_tempTr('hub.reputacao', 'Reputação'))}</h2><small>${esc(_tempTr('hub.bastidores', 'Bastidores'))}</small></div>
@@ -121,10 +133,16 @@ function lateral(pat = resumoPatrimonial()) {
       </dl>
       ${alertaAusenciaLateral()}
     </section>
+    ${blocoVestiario}
+    ${blocoCarrasco}
     ${typeof cardIdolatriaLateral === 'function' ? cardIdolatriaLateral(c) : ''}
     ${typeof cardSaveLateral === 'function' ? cardSaveLateral() : ''}
   </aside>`;
 }
+ACOES.vestiarioVisual = () => {
+  if (E?.fase === 'agenda' && E?.agenda?.aoVivo) return;
+  if (typeof abrirModalVestiarioVisual === 'function') abrirModalVestiarioVisual();
+};
 
 function alertaAusenciaLateral() {
   const ag = E.fase === 'agenda' ? E.agenda : null;

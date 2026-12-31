@@ -1,4 +1,5 @@
 // ===== MOTOR: DÍVIDAS E AGIOTA =====
+const _tmDiv = (k, fb, v) => { const r = typeof t === 'function' ? t(k, v) : k; return r !== k ? r : (v ? String(fb).replace(/\{(\w+)\}/g, (_, x) => (v[x] != null ? v[x] : `{${x}}`)) : fb); };
 // Caixa negativo (E.j.fortuna < 0) é dívida com o banco: juros uma vez por ano e bens penhorados.
 // E.fin.agiota é o empréstimo por fora: { nome, papel, jeito, deve, fase, desde, sorteio }.
 // fase 1 = cobrança, 2 = ameaça, 3 = ultimato. As histórias ficam em dados/eventos-agiota.js.
@@ -33,15 +34,15 @@ function cobrarPrejuizo(valor) {
   E.j.fortuna = Math.round(E.j.fortuna - valor);
   if (E.j.fortuna >= 0) return;
   const { total, vendidos } = venderBensAte(0);
-  if (total) garantirFinancas().alertasPendentes.push(`Bens vendidos às pressas para cobrir o prejuízo: ${vendidos.join(', ')} (${fmtReaisMotor(total)}).`);
+  if (total) garantirFinancas().alertasPendentes.push(_tmDiv('mot.div.vendidosPressas', 'Bens vendidos às pressas para cobrir o prejuízo: {bens} ({valor}).', { bens: vendidos.join(', '), valor: fmtReaisMotor(total) }));
 }
 
 // fim de ano: juros sobre o que você deve e penhora do que ainda tiver
 function fecharDividaAnual(alertas) {
   if (E.j.fortuna >= 0) return 0;
   const { total, vendidos } = venderBensAte(0);
-  if (total) alertas.push(`O banco penhorou ${vendidos.join(', ')} para abater a sua dívida (${fmtReaisMotor(total)}).`);
-  if (E.j.fortuna < 0) alertas.push(`Você fechou o ano devendo ${fmtReaisMotor(dividaBanco())} ao banco.`);
+  if (total) alertas.push(_tmDiv('mot.div.penhorou', 'O banco penhorou {bens} para abater a sua dívida ({valor}).', { bens: vendidos.join(', '), valor: fmtReaisMotor(total) }));
+  if (E.j.fortuna < 0) alertas.push(_tmDiv('mot.div.devendoBanco', 'Você fechou o ano devendo {valor} ao banco.', { valor: fmtReaisMotor(dividaBanco()) }));
   return total;
 }
 

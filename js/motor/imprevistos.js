@@ -1,4 +1,6 @@
 // ===== MOTOR: SORTEIO DE IMPREVISTOS =====
+const _tmImp = (k, fb, v) => { const r = typeof t === 'function' ? t(k, v) : k; return r !== k ? r : (v ? String(fb).replace(/\{(\w+)\}/g, (_, x) => (v[x] != null ? v[x] : `{${x}}`)) : fb); };
+
 // ---------- risco oculto tardio do protocolo metabólico (OVR 99) ----------
 function verificarConsequenciaProtocolo99(semestre) {
   const j = E.j;
@@ -12,25 +14,18 @@ function verificarConsequenciaProtocolo99(semestre) {
 
   if (rnd() < 0.5) {
     // (a) Antidoping / passaporte biológico ligado ao composto experimental
-    const caso = sorteia([
-      {
-        nomeReal: 'Alteração Crítica no Passaporte Biológico (Composto Metabólico Sintético)',
-        motivo: 'A reanálise longitudinal da WADA/FIFA cruzou variações anômalas de hemoglobina e marcadores metabólicos incompatíveis com a fisiologia humana, rastreando vestígios do protocolo experimental.',
-        ocorrido: 'Uma auditoria antidoping surpresa comparou amostras arquivadas dos últimos semestres e identificou assinatura bioquímica de um modulador metabólico proibido não declarado.',
-        desfecho: 'O tribunal antidoping determinou suspensão definitiva e banimento permanente do futebol profissional.'
-      },
-      {
-        nomeReal: 'Exame Antidoping Positivo por Espectrometria de Alta Resolução',
-        motivo: 'Um novo método laboratorial homologado pela agência antidoping passou a detectar metabólitos residuais do composto experimental utilizado anteriormente.',
-        ocorrido: 'Após uma partida decisiva, a contraprova confirmou a presença de metabólitos sintéticos proibidos ligados ao protocolo experimental em seu organismo.',
-        desfecho: 'Diante da gravidade da substância não homologada, a entidade máxima aplicou banimento definitivo do esporte.'
-      }
-    ]);
+    const cid = sorteia(['dop0', 'dop1']);
+    const caso = {
+      nomeReal: _tmImp(`imp.p99.${cid}.nomeReal`, ''),
+      motivo: _tmImp(`imp.p99.${cid}.motivo`, ''),
+      ocorrido: _tmImp(`imp.p99.${cid}.ocorrido`, ''),
+      desfecho: _tmImp(`imp.p99.${cid}.desfecho`, '')
+    };
     const texto = `${caso.ocorrido} ${caso.desfecho}`;
     E.banido = true;
     const imprevisto = {
       tipo: 'banido',
-      titulo: 'Banimento definitivo: Passaporte Biológico / Antidoping',
+      titulo: _tmImp('imp.p99.dop.titulo', 'Banimento definitivo: Passaporte Biológico / Antidoping'),
       nomeReal: caso.nomeReal,
       motivo: caso.motivo,
       desfecho: caso.desfecho,
@@ -42,13 +37,13 @@ function verificarConsequenciaProtocolo99(semestre) {
       encerraCarreira: true,
       semestre,
       impactoFinanceiro: null,
-      afastamento: 'Banimento definitivo do futebol',
+      afastamento: _tmImp('imp.p99.dop.afastamento', 'Banimento definitivo do futebol'),
       origemProtocolo99: true
     };
     const encerradoPor = {
       tipo: 'banido',
       causa: 'doping_protocolo99',
-      titulo: 'Banido do futebol por doping',
+      titulo: _tmImp('imp.p99.dop.encTitulo', 'Banido do futebol por doping'),
       nomeReal: caso.nomeReal,
       motivo: caso.motivo,
       desfecho: caso.desfecho,
@@ -64,24 +59,17 @@ function verificarConsequenciaProtocolo99(semestre) {
   }
 
   // (b) Complicação fatal tardia decorrente do protocolo experimental
-  const casoFatal = sorteia([
-    {
-      nomeReal: 'Parada Cardíaca Tardia por Sobrecarga Metabólica Crônica',
-      motivo: 'A hiperestimulação contínua das fibras miocárdicas induzida pelo composto experimental provocou remodelamento elétrico silencioso e arritmia maligna tardia.',
-      ocorrido: 'Mesmo em aparente plenitude física, você sofreu um colapso súbito durante a rotina do clube. A equipe médica iniciou reanimação avançada e desfibrilação imediata no local.',
-      desfecho: 'A sobrecarga cardíaca acumulada pelo protocolo experimental tornou a parada cardiorrespiratória irreversível (óbito).'
-    },
-    {
-      nomeReal: 'Falência Orgânica Fulminante Associada a Composto Experimental',
-      motivo: 'Toxicidade cumulativa hepática, renal e cardiovascular decorrente do protocolo metabólico experimental fora das diretrizes clínicas homologadas.',
-      ocorrido: 'Um mal-estar súbito após uma sequência intensa de partidas evoluiu em poucas horas para quadro crítico na UTI, revelando comprometimento sistêmico severo.',
-      desfecho: 'Apesar de todo o suporte intensivo hospitalar, o quadro evoluiu para falência múltipla de órgãos irreversível (óbito).'
-    }
-  ]);
+  const fid = sorteia(['fat0', 'fat1']);
+  const casoFatal = {
+    nomeReal: _tmImp(`imp.p99.${fid}.nomeReal`, ''),
+    motivo: _tmImp(`imp.p99.${fid}.motivo`, ''),
+    ocorrido: _tmImp(`imp.p99.${fid}.ocorrido`, ''),
+    desfecho: _tmImp(`imp.p99.${fid}.desfecho`, '')
+  };
   const textoFatal = `${casoFatal.ocorrido} ${casoFatal.desfecho}`;
   const imprevisto = {
     tipo: 'infarto',
-    titulo: `Complicação fatal tardia: ${casoFatal.nomeReal}`,
+    titulo: _tmImp('imp.p99.fat.titulo', 'Complicação fatal tardia: {nome}', { nome: casoFatal.nomeReal }),
     nomeReal: casoFatal.nomeReal,
     motivo: casoFatal.motivo,
     desfecho: casoFatal.desfecho,
@@ -93,13 +81,13 @@ function verificarConsequenciaProtocolo99(semestre) {
     encerraCarreira: true,
     semestre,
     impactoFinanceiro: null,
-    afastamento: 'Óbito',
+    afastamento: _tmImp('imp.p99.fat.afastamento', 'Óbito'),
     origemProtocolo99: true
   };
   const encerradoPor = {
     tipo: 'infarto',
     causa: 'protocolo99_fatal',
-    titulo: `Óbito por complicação tardia: ${casoFatal.nomeReal}`,
+    titulo: _tmImp('imp.p99.fat.encTitulo', 'Óbito por complicação tardia: {nome}', { nome: casoFatal.nomeReal }),
     nomeReal: casoFatal.nomeReal,
     motivo: casoFatal.motivo,
     desfecho: casoFatal.desfecho,
@@ -114,6 +102,63 @@ function verificarConsequenciaProtocolo99(semestre) {
   return { imprevisto, encerradoPor, multDisp: 0.15 + rnd() * 0.25 };
 }
 
+// ---------- risco cardíaco epidemiológico por faixa etária ----------
+// Taxas anuais de parada cardíaca / morte súbita em campo (por jogador/ano),
+// calibradas com dados epidemiológicos reais (Malhotra NEJM 2018, Corrado, Harmon, Marijon):
+// - 15-35 anos: 1 a 3 / 100.000 (até 6,8 / 100.000 em alto rendimento; causas congênitas/genéticas)
+// - 36-50 anos: 0,5 a 6,6 / 100.000 (média ~2-4 / 100.000, subindo perto dos 50; DAC/infarto)
+// - 51-65 anos: 6 a 15 / 100.000 (infarto agudo e arritmias por envelhecimento vascular)
+// - 66-80+ anos: 15 a 35 / 100.000 (aterosclerose avançada, desidratação e estresse térmico)
+function obterFaixaEtariaCardiaca(idade) {
+  const id = Math.max(15, Number(idade) || 18);
+  if (id <= 35) return 'jovem';
+  if (id <= 50) return 'adulto';
+  if (id <= 65) return 'master';
+  return 'senior';
+}
+
+function calcularProbabilidadeCardiacaAnual(j, estado = (typeof E !== 'undefined' ? E : null)) {
+  const idade = Math.max(15, Number(j?.idade) || 18);
+  const ovr = Number(j?.ovr) || 60;
+  let basePor100k;
+
+  if (idade <= 35) {
+    basePor100k = 2.0;
+    if (ovr >= 80) {
+      const fatorElite = Math.min(1, (ovr - 78) / 18);
+      const picoJovem = idade <= 23 ? 1.0 : 0.72;
+      basePor100k = 2.5 + fatorElite * picoJovem * 3.8;
+    } else if (ovr >= 72) {
+      basePor100k = 2.4;
+    }
+  } else if (idade <= 50) {
+    const t = (idade - 36) / (50 - 36);
+    basePor100k = 2.0 + t * (6.6 - 2.0);
+  } else if (idade <= 65) {
+    const t = (idade - 51) / (65 - 51);
+    basePor100k = 6.6 + t * (15.0 - 6.6);
+  } else {
+    const t = Math.min(1, (idade - 66) / (80 - 66));
+    basePor100k = 15.0 + t * (35.0 - 15.0);
+  }
+
+  let mult = 1.0;
+  if ((j?.lesao || 0) >= 0.35) mult *= 1.25; // sobrecarga/desgaste físico severo
+  if ((j?.forma || 0) <= -0.35) mult *= 1.15; // estresse físico acentuado
+  if (j?.foco === 'fisico' && (idade <= 25 || idade >= 66)) mult *= 1.12; // gatilho em esforço extremo
+  if ((j?.sujeira || 0) >= 1) mult *= 1.35; // substância/ampola duvidosa
+  if (estado?.remedioUsado && !j?.ovrTravado99) mult *= 1.20; // histórico de composto experimental
+
+  mult = Math.min(2.0, mult);
+  const taxaAnual = (basePor100k / 100000) * mult;
+  return Math.max(0.000005, Math.min(0.0007, taxaAnual));
+}
+
+function calcularProbabilidadeCardiacaSemestre(j, estado = (typeof E !== 'undefined' ? E : null)) {
+  const pAnual = calcularProbabilidadeCardiacaAnual(j, estado);
+  return 1 - Math.sqrt(1 - pAnual);
+}
+
 // ---------- imprevistos aleatórios (máx. 1 por metade) ----------
 function sortearImprevisto(semestre) {
   const j = E.j;
@@ -125,12 +170,8 @@ function sortearImprevisto(semestre) {
   // Doença rara (~1.6% por metade)
   elegiveis.push({ tipo: 'doenca', p: 0.016 });
 
-  // Infarto em campo: auge (OVR >= 78 e 23-32 anos) ou idade avançada (34+)
-  if (j.idade >= 34) {
-    elegiveis.push({ tipo: 'infarto', p: j.idade >= 37 ? 0.045 : 0.02 });
-  } else if (j.ovr >= 78 && j.idade >= 23 && j.idade <= 32) {
-    elegiveis.push({ tipo: 'infarto', p: j.foco === 'fisico' ? 0.016 : 0.013 });
-  }
+  // Parada cardíaca / infarto em campo (taxa epidemiológica real por faixa etária)
+  elegiveis.push({ tipo: 'infarto', p: calcularProbabilidadeCardiacaSemestre(j, E) });
 
   // Assalto com perda total (~1.8% por metade se tiver caixa ou itens)
   if (temPatrimonioOuCaixa()) elegiveis.push({ tipo: 'assalto', p: 0.018 });
@@ -154,7 +195,7 @@ function sortearImprevisto(semestre) {
       const texto = `${caso.manifestacao} ${caso.desfechoEncerra}`;
       const imprevisto = {
         tipo: 'doenca',
-        titulo: `${caso.nomeReal} encerra a carreira`,
+        titulo: _tmImp('imp.doenca.titEncerra', '{nome} encerra a carreira', { nome: caso.nomeReal }),
         nomeReal: caso.nomeReal,
         motivo: caso.motivo,
         desfecho: caso.desfechoEncerra,
@@ -165,11 +206,11 @@ function sortearImprevisto(semestre) {
         encerraCarreira: true,
         semestre,
         impactoFinanceiro: null,
-        afastamento: 'Afastamento definitivo'
+        afastamento: _tmImp('imp.doenca.afastEncerra', 'Afastamento definitivo')
       };
       const encerradoPor = {
         tipo: 'doenca',
-        titulo: `Aposentadoria médica: ${caso.nomeReal}`,
+        titulo: _tmImp('imp.doenca.encTitulo', 'Aposentadoria médica: {nome}', { nome: caso.nomeReal }),
         nomeReal: caso.nomeReal,
         motivo: caso.motivo,
         desfecho: caso.desfechoEncerra,
@@ -186,7 +227,7 @@ function sortearImprevisto(semestre) {
     return {
       imprevisto: {
         tipo: 'doenca',
-        titulo: `Diagnóstico: ${caso.nomeReal}`,
+        titulo: _tmImp('imp.doenca.titDiag', 'Diagnóstico: {nome}', { nome: caso.nomeReal }),
         nomeReal: caso.nomeReal,
         motivo: caso.motivo,
         desfecho: caso.desfechoRecupera,
@@ -205,16 +246,18 @@ function sortearImprevisto(semestre) {
   }
 
   if (escolhido === 'infarto') {
-    const poolCardio = j.idade >= 34
-      ? CATALOGO_ATAQUES_CARDIACOS.filter(x => x.perfil !== 'jovem')
-      : CATALOGO_ATAQUES_CARDIACOS.filter(x => x.perfil !== 'veterano');
+    const faixa = obterFaixaEtariaCardiaca(j.idade);
+    const poolCardio = CATALOGO_ATAQUES_CARDIACOS.filter(c =>
+      Array.isArray(c.faixas) ? c.faixas.includes(faixa) : c.perfil === faixa
+    );
     const caso = sorteia(poolCardio.length ? poolCardio : CATALOGO_ATAQUES_CARDIACOS);
+    const ehJovem = faixa === 'jovem';
     const x = rnd();
     if (x < 0.35) {
       const texto = `${caso.ocorrido} ${caso.desfechoFatal}`;
       const imprevisto = {
         tipo: 'infarto',
-        titulo: `Óbito em campo: ${caso.nomeReal}`,
+        titulo: _tmImp('imp.cardio.titObito', 'Óbito em campo: {nome}', { nome: caso.nomeReal }),
         nomeReal: caso.nomeReal,
         motivo: caso.motivo,
         desfecho: caso.desfechoFatal,
@@ -225,11 +268,11 @@ function sortearImprevisto(semestre) {
         encerraCarreira: true,
         semestre,
         impactoFinanceiro: null,
-        afastamento: 'Óbito em campo'
+        afastamento: _tmImp('imp.cardio.afastObito', 'Óbito em campo')
       };
       const encerradoPor = {
         tipo: 'infarto',
-        titulo: `Morte súbita em campo: ${caso.nomeReal}`,
+        titulo: _tmImp('imp.cardio.encObito', 'Morte súbita em campo: {nome}', { nome: caso.nomeReal }),
         nomeReal: caso.nomeReal,
         motivo: caso.motivo,
         desfecho: caso.desfechoFatal,
@@ -246,7 +289,9 @@ function sortearImprevisto(semestre) {
       const texto = `${caso.ocorrido} ${caso.desfechoEncerra}`;
       const imprevisto = {
         tipo: 'infarto',
-        titulo: `Parada cardíaca em campo: ${caso.nomeReal}`,
+        titulo: ehJovem
+          ? _tmImp('imp.cardio.titMalSubito', 'Mal súbito em campo: {nome}', { nome: caso.nomeReal })
+          : _tmImp('imp.cardio.titInfarto', 'Infarto em campo: {nome}', { nome: caso.nomeReal }),
         nomeReal: caso.nomeReal,
         motivo: caso.motivo,
         desfecho: caso.desfechoEncerra,
@@ -257,11 +302,13 @@ function sortearImprevisto(semestre) {
         encerraCarreira: true,
         semestre,
         impactoFinanceiro: null,
-        afastamento: 'Impedimento médico definitivo (CDI)'
+        afastamento: ehJovem
+          ? _tmImp('imp.cardio.afastCdi', 'Impedimento médico definitivo (CDI)')
+          : _tmImp('imp.cardio.afastDef', 'Afastamento médico definitivo')
       };
       const encerradoPor = {
         tipo: 'infarto',
-        titulo: `Carreira interrompida: ${caso.nomeReal}`,
+        titulo: _tmImp('imp.cardio.encInterrompida', 'Carreira interrompida: {nome}', { nome: caso.nomeReal }),
         nomeReal: caso.nomeReal,
         motivo: caso.motivo,
         desfecho: caso.desfechoEncerra,
@@ -281,7 +328,9 @@ function sortearImprevisto(semestre) {
     return {
       imprevisto: {
         tipo: 'infarto',
-        titulo: `Emergência cardíaca: ${caso.nomeReal}`,
+        titulo: ehJovem
+          ? _tmImp('imp.cardio.titEmergCard', 'Emergência cardíaca em campo: {nome}', { nome: caso.nomeReal })
+          : _tmImp('imp.cardio.titEmergCor', 'Emergência coronariana em campo: {nome}', { nome: caso.nomeReal }),
         nomeReal: caso.nomeReal,
         motivo: caso.motivo,
         desfecho: caso.desfechoSobrevive,
@@ -292,7 +341,7 @@ function sortearImprevisto(semestre) {
         encerraCarreira: false,
         semestre,
         impactoFinanceiro: null,
-        afastamento: 'Resto do semestre fora'
+        afastamento: _tmImp('imp.cardio.afastSemestre', 'Resto do semestre fora')
       },
       encerradoPor: null,
       multDisp: 0.1 + rnd() * 0.15
@@ -303,13 +352,13 @@ function sortearImprevisto(semestre) {
     const caso = sorteia(CATALOGO_ASSALTOS);
     const perda = aplicarPerdaTotal(caso.tituloCurto, { nomeReal: caso.nomeReal, motivoDetalhado: caso.motivo });
     const valorFmt = fmtReaisMotor(perda.totalPerdido);
-    const desfecho = `Perda total de caixa e patrimônio (${valorFmt}), obrigando você a recomeçar financeiramente do zero.`;
-    const texto = `${caso.ocorrido} Motivo apurado: ${caso.motivo} ${desfecho}`;
+    const desfecho = _tmImp('imp.assalto.desfecho', 'Perda total de caixa e patrimônio ({valor}), obrigando você a recomeçar financeiramente do zero.', { valor: valorFmt });
+    const texto = _tmImp('imp.crime.texto', '{ocorrido} Motivo apurado: {motivo} {desfecho}', { ocorrido: caso.ocorrido, motivo: caso.motivo, desfecho });
     j.forma = limitar(j.forma - (0.12 + rnd() * 0.10), -0.8, 0.8);
     return {
       imprevisto: {
         tipo: 'assalto',
-        titulo: `Assalto com perda total: ${caso.tituloCurto}`,
+        titulo: _tmImp('imp.assalto.titulo', 'Assalto com perda total: {titulo}', { titulo: caso.tituloCurto }),
         nomeReal: caso.nomeReal,
         motivo: caso.motivo,
         desfecho,
@@ -320,7 +369,7 @@ function sortearImprevisto(semestre) {
         encerraCarreira: false,
         semestre,
         impactoFinanceiro: perda.totalPerdido,
-        afastamento: 'Abalo emocional (queda de rendimento)'
+        afastamento: _tmImp('imp.assalto.afastamento', 'Abalo emocional (queda de rendimento)')
       },
       encerradoPor: null,
       multDisp: 0.85
@@ -331,13 +380,15 @@ function sortearImprevisto(semestre) {
   const caso = sorteia(CATALOGO_SEQUESTROS);
   const resg = aplicarResgateSequestro(0.5 + rnd() * 0.3, caso.tituloCurto, { nomeReal: caso.nomeReal, motivoDetalhado: caso.motivo });
   const valorFmt = fmtReaisMotor(resg.totalPago);
-  const desfecho = `Libertado após pagamento de resgate de ${valorFmt}${resg.itensLiquidados?.length ? ` (${resg.itensLiquidados.length} ${resg.itensLiquidados.length === 1 ? 'bem liquidado' : 'bens liquidados'})` : ''}, com forte trauma emocional e afastamento de parte do semestre.`;
-  const texto = `${caso.ocorrido} Motivo apurado: ${caso.motivo} ${desfecho}`;
+  const nBens = resg.itensLiquidados?.length || 0;
+  const bensTxt = nBens ? _tmImp(nBens === 1 ? 'imp.sequestro.bens1' : 'imp.sequestro.bensN', nBens === 1 ? ' ({n} bem liquidado)' : ' ({n} bens liquidados)', { n: nBens }) : '';
+  const desfecho = _tmImp('imp.sequestro.desfecho', 'Libertado após pagamento de resgate de {valor}{bens}, com forte trauma emocional e afastamento de parte do semestre.', { valor: valorFmt, bens: bensTxt });
+  const texto = _tmImp('imp.crime.texto', '{ocorrido} Motivo apurado: {motivo} {desfecho}', { ocorrido: caso.ocorrido, motivo: caso.motivo, desfecho });
   j.forma = limitar(j.forma - (0.20 + rnd() * 0.12), -0.8, 0.8);
   return {
     imprevisto: {
       tipo: 'sequestro',
-      titulo: `Sequestro: ${caso.tituloCurto}`,
+      titulo: _tmImp('imp.sequestro.titulo', 'Sequestro: {titulo}', { titulo: caso.tituloCurto }),
       nomeReal: caso.nomeReal,
       motivo: caso.motivo,
       desfecho,
@@ -348,7 +399,7 @@ function sortearImprevisto(semestre) {
       encerraCarreira: false,
       semestre,
       impactoFinanceiro: resg.totalPago,
-      afastamento: '2 a 4 meses fora por trauma'
+      afastamento: _tmImp('imp.sequestro.afastamento', '2 a 4 meses fora por trauma')
     },
     encerradoPor: null,
     multDisp: 0.35 + rnd() * 0.3

@@ -4,20 +4,20 @@ function desenharPosterKpis(P, y) {
   const { ctx, PAD, IW, pal, dados, altKpis } = P;
   const kpis = dados.gol
     ? [
-        { val: num(dados.t.jogos), lbl: 'JOGOS EM CLUBES', sub: dados.j.jogosSel ? `+${num(dados.j.jogosSel)} pela seleção` : 'partidas oficiais', dest: false },
-        { val: num(dados.t.def), lbl: 'DEFESAS', sub: dados.t.jogos ? `${(dados.t.def / dados.t.jogos).toFixed(1).replace('.', ',')} por jogo` : 'na carreira', dest: 'clube' },
-        { val: num(dados.t.sg), lbl: 'SEM SOFRER GOL', sub: dados.t.jogos ? `${Math.round((dados.t.sg / dados.t.jogos) * 100)}% dos jogos` : 'clean sheets', dest: false },
-        { val: String(E.titulos.length), lbl: 'CONQUISTAS', sub: `${dados.totCol} colet. · ${dados.totInd} indiv.`, dest: 'ouro' },
-        { val: num(dados.j.jogosSel), lbl: `SELEÇÃO`, sub: dados.nacNome || dados.nac.nome, dest: false },
-        { val: nota1(dados.notaMedia), lbl: 'NOTA MÉDIA', sub: `Auge OVR ${dados.l.pico}`, dest: dados.notaMedia >= 7.5 ? 'sobe' : false }
+        { val: num(dados.t.jogos), lbl: trTxt('resumo.kpiJogosClubes', 'JOGOS EM CLUBES').toUpperCase(), sub: dados.j.jogosSel ? trTxt('resumo.subPelaSelecao', '+{n} pela seleção', { n: num(dados.j.jogosSel) }) : trTxt('resumo.subPartidasOficiais', 'partidas oficiais'), dest: false },
+        { val: num(dados.t.def), lbl: trTxt('resumo.kpiDefesas', 'DEFESAS').toUpperCase(), sub: dados.t.jogos ? trTxt('resumo.subPorJogo', '{n} por jogo', { n: (dados.t.def / dados.t.jogos).toFixed(1).replace('.', ',') }) : trTxt('resumo.subNaCarreira', 'na carreira'), dest: 'clube' },
+        { val: num(dados.t.sg), lbl: trTxt('resumo.kpiSemSofrerGol', 'SEM SOFRER GOL').toUpperCase(), sub: dados.t.jogos ? trTxt('resumo.subPctJogos', '{pct}% dos jogos', { pct: Math.round((dados.t.sg / dados.t.jogos) * 100) }) : trTxt('resumo.subCleanSheets', 'clean sheets'), dest: false },
+        { val: String(E.titulos.length), lbl: trTxt('resumo.kpiConquistas', 'CONQUISTAS').toUpperCase(), sub: trTxt('resumo.subColInd', '{col} colet. · {ind} indiv.', { col: dados.totCol, ind: dados.totInd }), dest: 'ouro' },
+        { val: num(dados.j.jogosSel), lbl: trTxt('resumo.kpiSelecao', 'SELEÇÃO').toUpperCase(), sub: dados.nacNome || dados.nac.nome, dest: false },
+        { val: nota1(dados.notaMedia), lbl: trTxt('resumo.kpiNotaMedia', 'NOTA MÉDIA').toUpperCase(), sub: trTxt('resumo.subAugeOvr', 'Auge OVR {ovr}', { ovr: dados.l.pico }), dest: dados.notaMedia >= 7.5 ? 'sobe' : false }
       ]
     : [
-        { val: num(dados.t.jogos), lbl: 'JOGOS EM CLUBES', sub: dados.j.jogosSel ? `+${num(dados.j.jogosSel)} pela seleção` : 'partidas oficiais', dest: false },
-        { val: num(dados.t.gols), lbl: 'GOLS', sub: dados.j.golsSel ? `+${num(dados.j.golsSel)} pela seleção` : (dados.t.jogos ? `${(dados.t.gols / dados.t.jogos).toFixed(2).replace('.', ',')} por jogo` : 'em clubes'), dest: 'clube' },
-        { val: num(dados.t.ass), lbl: 'ASSISTÊNCIAS', sub: dados.j.assSel ? `+${num(dados.j.assSel)} pela seleção` : `${num(dados.t.gols + dados.t.ass)} part. em gol`, dest: false },
-        { val: String(E.titulos.length), lbl: 'CONQUISTAS', sub: `${dados.totCol} colet. · ${dados.totInd} indiv.`, dest: 'ouro' },
-        { val: num(dados.j.jogosSel), lbl: 'SELEÇÃO', sub: dados.j.jogosSel ? `${num(dados.j.golsSel)} G · ${num(dados.j.assSel)} A` : 'Sem convocações', dest: false },
-        { val: nota1(dados.notaMedia), lbl: 'NOTA MÉDIA', sub: `Auge OVR ${dados.l.pico}`, dest: dados.notaMedia >= 7.5 ? 'sobe' : false }
+        { val: num(dados.t.jogos), lbl: trTxt('resumo.kpiJogosClubes', 'JOGOS EM CLUBES').toUpperCase(), sub: dados.j.jogosSel ? trTxt('resumo.subPelaSelecao', '+{n} pela seleção', { n: num(dados.j.jogosSel) }) : trTxt('resumo.subPartidasOficiais', 'partidas oficiais'), dest: false },
+        { val: num(dados.t.gols), lbl: trTxt('resumo.kpiGols', 'GOLS').toUpperCase(), sub: dados.j.golsSel ? trTxt('resumo.subPelaSelecao', '+{n} pela seleção', { n: num(dados.j.golsSel) }) : (dados.t.jogos ? trTxt('resumo.subPorJogo', '{n} por jogo', { n: (dados.t.gols / dados.t.jogos).toFixed(2).replace('.', ',') }) : trTxt('resumo.subEmClubes', 'em clubes')), dest: 'clube' },
+        { val: num(dados.t.ass), lbl: trTxt('resumo.kpiAssistencias', 'ASSISTÊNCIAS').toUpperCase(), sub: dados.j.assSel ? trTxt('resumo.subPelaSelecao', '+{n} pela seleção', { n: num(dados.j.assSel) }) : trTxt('resumo.subPartGol', '{n} part. em gol', { n: num(dados.t.gols + dados.t.ass) }), dest: false },
+        { val: String(E.titulos.length), lbl: trTxt('resumo.kpiConquistas', 'CONQUISTAS').toUpperCase(), sub: trTxt('resumo.subColInd', '{col} colet. · {ind} indiv.', { col: dados.totCol, ind: dados.totInd }), dest: 'ouro' },
+        { val: num(dados.j.jogosSel), lbl: trTxt('resumo.kpiSelecao', 'SELEÇÃO').toUpperCase(), sub: dados.j.jogosSel ? `${num(dados.j.golsSel)} G · ${num(dados.j.assSel)} A` : trTxt('resumo.subSemConvocacoes', 'Sem convocações'), dest: false },
+        { val: nota1(dados.notaMedia), lbl: trTxt('resumo.kpiNotaMedia', 'NOTA MÉDIA').toUpperCase(), sub: trTxt('resumo.subAugeOvr', 'Auge OVR {ovr}', { ovr: dados.l.pico }), dest: dados.notaMedia >= 7.5 ? 'sobe' : false }
       ];
 
   const kpiGap = 12;
@@ -56,14 +56,14 @@ function desenharPosterDestaques(P, y) {
   const { ctx, PAD, IW, dados, altDestaques } = P;
   const melhorTempTxt = dados.melhorTemp
     ? (dados.gol
-        ? `${temporada(dados.melhorTemp.ano, dados.melhorTemp.pais)} · ${dados.melhorTemp.clube} (nota ${nota1(dados.melhorTemp.nota)})`
+        ? `${temporada(dados.melhorTemp.ano, dados.melhorTemp.pais)} · ${dados.melhorTemp.clube} (${trTxt('resumo.notaCurta', 'nota')} ${nota1(dados.melhorTemp.nota)})`
         : `${temporada(dados.melhorTemp.ano, dados.melhorTemp.pais)} · ${dados.melhorTemp.t.gols}G ${dados.melhorTemp.t.ass}A (${dados.melhorTemp.clube})`)
-    : 'Sem temporada registrada';
+    : trTxt('resumo.semTemporada', 'Sem temporada registrada');
 
   const destaques = [
     {
       lbl: trTxt('resumo.patrimonioTotal', 'PATRIMÔNIO TOTAL').toUpperCase(),
-      val: fmtDinheiro(dados.l.patrimonioTotal, E) + (dados.l.ptsLegadoForaCampo ? `  ·  +${num(dados.l.ptsLegadoForaCampo)} pts fora de campo` : ''),
+      val: fmtDinheiro(dados.l.patrimonioTotal, E) + (dados.l.ptsLegadoForaCampo ? `  ·  ${trTxt('resumo.ptsForaCampo', '+{pts} pts fora de campo', { pts: num(dados.l.ptsLegadoForaCampo) })}` : ''),
       cor: '#ecc65c'
     },
     {
@@ -73,7 +73,7 @@ function desenharPosterDestaques(P, y) {
     },
     {
       lbl: trTxt('resumo.reputacaoFinal', 'REPUTAÇÃO FINAL').toUpperCase(),
-      val: `${dados.repVest} no vestiário · ${dados.repMid}`,
+      val: trTxt('resumo.repVestiarioMid', '{vest} no vestiário · {mid}', { vest: dados.repVest, mid: dados.repMid }),
       cor: '#c9d4df'
     }
   ];
@@ -104,7 +104,7 @@ function desenharPosterClubes(P, y) {
   y = desenharCabecalhoSecao(
     ctx, PAD, y, IW,
     trTxt('resumo.clubesDefendidos', 'Clubes Defendidos'),
-    plural(dados.clubes.length, 'clube na trajetória', 'clubes na trajetória'),
+    trTxt(dados.clubes.length === 1 ? 'resumo.clubeTrajetoriaSing' : 'resumo.clubeTrajetoriaPlur', dados.clubes.length === 1 ? '{n} clube na trajetória' : '{n} clubes na trajetória', { n: dados.clubes.length }),
     pal.borda
   );
 
@@ -152,8 +152,8 @@ function desenharPosterClubes(P, y) {
     // Período (agrupando passagens separadas, ex: 2025–2026, 2035)
     const anosTxt = cl.periodoTxt || (cl.anoIni === cl.anoFim ? String(cl.anoIni) : `${cl.anoIni}–${cl.anoFim}`);
     const statTxt = dados.gol
-      ? `${num(cl.jogos)} J · ${num(cl.def)} Def`
-      : `${num(cl.jogos)} J · ${num(cl.gols)} G · ${num(cl.ass)} A`;
+      ? `${num(cl.jogos)} ${trTxt('comum.colJ', 'J')} · ${num(cl.def)} ${trTxt('comum.colDef', 'Def')}`
+      : `${num(cl.jogos)} ${trTxt('comum.colJ', 'J')} · ${num(cl.gols)} ${trTxt('comum.colG', 'G')} · ${num(cl.ass)} ${trTxt('comum.colA', 'A')}`;
     ctx.fillStyle = '#9aa5b1';
     ctx.font = `600 12px ${FONTE_MONO}`;
     ctx.fillText(truncarTexto(ctx, anosTxt, tw), tx, cy + 34);
@@ -170,7 +170,7 @@ function desenharPosterClubes(P, y) {
     ctx.fillStyle = '#8b96a3';
     ctx.font = `500 13px ${FONTE_TXT}`;
     const nomesResto = dados.clubes.slice(RESUMO_MAX_CLUBES).map(x => x.nome).join(' · ');
-    ctx.fillText(truncarTexto(ctx, `+${clubesResto} ${clubesResto === 1 ? 'outro clube' : 'outros clubes'}: ${nomesResto}`, IW), PAD, y + 8);
+    ctx.fillText(truncarTexto(ctx, trTxt(clubesResto === 1 ? 'resumo.outroClubeSing' : 'resumo.outroClubePlur', clubesResto === 1 ? '+{n} outro clube: {nomes}' : '+{n} outros clubes: {nomes}', { n: clubesResto, nomes: nomesResto }), IW), PAD, y + 8);
     y += 28;
   }
 
@@ -182,8 +182,8 @@ function desenharPosterClubes(P, y) {
 function desenharPosterTrofeus(P, y) {
   const { ctx, PAD, IW, dados, assets, trofeusVis, trofeusResto, temTrofeus, colsTrofeu, linhasTrofeu, altCardTrofeu, gapTrofeu } = P;
   const subTrofeus = E.titulos.length
-    ? `${plural(dados.totCol, 'coletivo', 'coletivos')} · ${plural(dados.totInd, 'individual', 'individuais')}`
-    : 'Nenhuma taça registrada';
+    ? `${dados.totCol} ${trTxt(dados.totCol === 1 ? 'resumo.coletivoSing' : 'resumo.coletivoPlur', dados.totCol === 1 ? 'coletivo' : 'coletivos')} · ${dados.totInd} ${trTxt(dados.totInd === 1 ? 'resumo.individualSing' : 'resumo.individualPlur', dados.totInd === 1 ? 'individual' : 'individuais')}`
+    : trTxt('resumo.nenhumaTaca', 'Nenhuma taça registrada');
   y = desenharCabecalhoSecao(ctx, PAD, y, IW, trTxt('resumo.galeriaTrofeus', 'Galeria de Troféus & Prêmios'), subTrofeus, '#e5be54');
 
   if (!temTrofeus) {
@@ -192,7 +192,7 @@ function desenharPosterTrofeus(P, y) {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#8e9aa7';
     ctx.font = `500 15px ${FONTE_TXT}`;
-    ctx.fillText('Carreira encerrada sem troféus levantados — mas com história dentro de campo.', PAD + IW / 2, y + 34);
+    ctx.fillText(trTxt('resumo.semTrofeusMsg', 'Carreira encerrada sem troféus levantados — mas com história dentro de campo.'), PAD + IW / 2, y + 34);
     y += 68;
   } else {
     const wCardTr = (IW - gapTrofeu * (colsTrofeu - 1)) / colsTrofeu;
@@ -276,7 +276,7 @@ function desenharPosterTrofeus(P, y) {
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#9aa5b1';
       ctx.font = `500 12px ${FONTE_TXT}`;
-      ctx.fillText(truncarTexto(ctx, `Outros títulos (${trofeusResto.reduce((s, x) => s + x.anos.length, 0)}): ${resumoResto}`, IW - 24), PAD + 12, y + 23);
+      ctx.fillText(truncarTexto(ctx, trTxt('resumo.outrosTitulos', 'Outros títulos ({n}): {lista}', { n: trofeusResto.reduce((s, x) => s + x.anos.length, 0), lista: resumoResto }), IW - 24), PAD + 12, y + 23);
       y += 36;
     }
   }

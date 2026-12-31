@@ -6,13 +6,9 @@
   const LARG_PADRAO = 1050, ALT_PADRAO = 680;
 
   function tr(chave, fallback) {
-    if (typeof t === 'function') {
-      const v = t(chave);
-      if (v && v !== chave) return v;
-    }
+    if (typeof t === 'function') { const v = t(chave); if (v && v !== chave) return v; }
     return fallback;
   }
-
   function corContraste(hex) {
     if (typeof contraste === 'function' && /^#?[0-9a-f]{6}$/i.test(hex || '')) return contraste(hex);
     const s = String(hex || '#111111').replace('#', '');
@@ -20,7 +16,6 @@
     const r = parseInt(s.slice(0, 2), 16), g = parseInt(s.slice(2, 4), 16), b = parseInt(s.slice(4, 6), 16);
     return (0.299 * r + 0.587 * g + 0.114 * b) > 155 ? '#12151a' : '#ffffff';
   }
-
   function retRedondo(ctx, x, y, w, h, r) {
     ctx.beginPath();
     if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, r);
@@ -110,11 +105,12 @@
     const lm = (st && st.ladoMeu === -1) ? -1 : 1, dirM = p.mergulhoDirY != null ? Math.sign(p.mergulhoDirY || 1) : (dy >= 0 ? 1 : -1), frenteM = p.frenteM || ((p.time === 1 || p.lado === 1) ? -lm : lm);
     const com = st && st.fase === 'comemoracao' ? st.comemoracao : null, ehAutorCom = !!(com && (p.id === com.autorId || ehEu));
     const gestoCom = (ehAutorCom && com && com.gestoT > 0) ? com.gesto : null, saltandoCom = !caido && (gestoCom === 'pulo' || (!gestoCom && p.comemorando));
-    const saltoY = caido ? 0 : (mergulho ? -arcoM * 17 * esc : (gestoCom === 'pulo' ? -Math.abs(Math.sin(tempo * 11)) * 16 * esc : (saltandoCom ? -Math.abs(Math.sin(tempo * 8 + (p.id || 0))) * 7 * esc : 0)));
+    const poseSiu = (!caido && gestoCom === 'siuuu' && window.JogarComemoracao?.calcularPoseSiuuu) ? window.JogarComemoracao.calcularPoseSiuuu(com, esc) : null;
+    const saltoY = caido ? 0 : (poseSiu ? poseSiu.saltoY : (mergulho ? -arcoM * 17 * esc : (gestoCom === 'pulo' ? -Math.abs(Math.sin(tempo * 11)) * 16 * esc : (saltandoCom ? -Math.abs(Math.sin(tempo * 8 + (p.id || 0))) * 7 * esc : 0))));
 
     ctx.save();
-    ctx.fillStyle = `rgba(0,0,0,${(mergulho ? 0.30 - arcoM * 0.12 : 0.32).toFixed(2)})`;
-    ctx.beginPath(); ctx.ellipse(x + (mergulho ? frenteM * 3 * esc : ladoC * 2 * esc * deit), y + 12 * esc, (mergulho ? 17 - arcoM * 3 : carrinho ? 16 : 11 + 5 * deit) * esc, (mergulho ? 6.2 - arcoM * 1.6 : 5 + 0.8 * deit) * esc, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(0,0,0,${(poseSiu ? 0.32 * poseSiu.sombra : (mergulho ? 0.30 - arcoM * 0.12 : 0.32)).toFixed(2)})`;
+    ctx.beginPath(); ctx.ellipse(x + (mergulho ? frenteM * 3 * esc : ladoC * 2 * esc * deit), y + 12 * esc, (poseSiu ? 11 * poseSiu.sombra : (mergulho ? 17 - arcoM * 3 : carrinho ? 16 : 11 + 5 * deit)) * esc, (poseSiu ? 5 * poseSiu.sombra : (mergulho ? 6.2 - arcoM * 1.6 : 5 + 0.8 * deit)) * esc, 0, 0, Math.PI * 2); ctx.fill();
     if (mergulho) {
       if (progM < 0.78) {
         ctx.strokeStyle = `rgba(255,255,255,${(0.45 * (1 - progM)).toFixed(2)})`; ctx.lineWidth = 2 * esc; ctx.lineCap = 'round';
@@ -153,7 +149,7 @@
     if (caido > 0) {
       ctx.translate(0, 7.5 * esc * deit);
       ctx.rotate((ladoC * 1.42 + Math.sin(angC) * 0.18) * deit);
-    } else if (mergulho) { ctx.rotate(dirM < 0 ? frenteM * (0.42 + arcoM * 0.25) : frenteM * (2.52 - arcoM * 0.22)); ctx.scale(1, 1 + arcoM * 0.14); } else if (carrinho || gestoCom === 'deslize') {
+    } else if (poseSiu) { ctx.rotate(poseSiu.rot); ctx.scale(poseSiu.sx, poseSiu.sy); } else if (mergulho) { ctx.rotate(dirM < 0 ? frenteM * (0.42 + arcoM * 0.25) : frenteM * (2.52 - arcoM * 0.22)); ctx.scale(1, 1 + arcoM * 0.14); } else if (carrinho || gestoCom === 'deslize') {
       ctx.fillStyle = 'rgba(210, 235, 195, 0.45)';
       ctx.beginPath(); ctx.arc(-dx * 12 * esc, 10 * esc - dy * 4 * esc, 5 * esc, 0, Math.PI * 2); ctx.fill();
       ctx.translate(0, 4 * esc); ctx.rotate((esq ? 1 : -1) * (carrinho ? 0.78 : 0.45));
@@ -170,6 +166,7 @@
       ctx.restore();
     };
     if (caido > 0) { perna(-3, 4.5, -0.32 * deit, 9.5); perna(3, 4.5, 0.48 * deit, 9.8); }
+    else if (poseSiu) { perna(-3.6, 4.5, poseSiu.pernaE, poseSiu.compP); perna(3.6, 4.5, poseSiu.pernaD, poseSiu.compP); }
     else if (carrinho) { perna(2, 4, esq ? 0.95 : -0.95, 11); perna(-3, 5, esq ? -0.35 : 0.35, 7); }
     else if (chute) { perna(-3, 4, 0.12, 8.5); perna(3, 4, esq ? 0.95 : -0.95, 10); }
     else if (mergulho) { perna(-2.6, 5, 0.08 + arcoM * 0.14, 10.5); perna(2.6, 5, -0.08 - arcoM * 0.14, 10.5); }
@@ -193,6 +190,7 @@
       ctx.restore();
     };
     if (caido > 0) { braco(-1, 1.95 * deit); braco(1, -1.65 * deit); }
+    else if (poseSiu) { braco(-1, poseSiu.bracoE); braco(1, poseSiu.bracoD); }
     else if (mergulho || (st?.fase === 'lateral' && st.bolaParada?.cobId === p.id)) { braco(-1, 2.98); braco(1, -2.98); }
     else if (gestoCom === 'pulo' || (!gestoCom && p.comemorando)) { braco(-1, 2.85); braco(1, -2.85); }
     else if (gestoCom === 'abraco') { braco(-1, 1.55); braco(1, -1.55); }
@@ -204,16 +202,15 @@
     ctx.fillStyle = corCamisa; ctx.strokeStyle = '#11161f'; ctx.lineWidth = 1.3 * esc;
     retRedondo(ctx, -7.4 * esc, -9.2 * esc, 14.8 * esc, 11.4 * esc, 3.2 * esc); ctx.fill(); ctx.stroke();
     if (num !== '') {
-      ctx.fillStyle = corTxt; ctx.font = `800 ${Math.round(7.6 * esc)}px sans-serif`;
+      ctx.fillStyle = corTxt; ctx.font = `800 ${Math.round((ehEu ? 8.6 : 7.6) * esc)}px sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(num), 0, -3.2 * esc);
     }
 
-    // Cabeça + cabelo
     ctx.fillStyle = corPele; ctx.strokeStyle = '#1b1714'; ctx.lineWidth = 1.2 * esc;
     ctx.beginPath(); ctx.arc(0, -14.2 * esc, 5.4 * esc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = corCabelo;
-    ctx.beginPath(); ctx.arc(0, -15.2 * esc, 5.3 * esc, Math.PI * 0.92, Math.PI * 2.08); ctx.closePath(); ctx.fill();
+    if (typeof desenharCabeloEstilo === 'function') desenharCabeloEstilo(ctx, p, 0, -14.2 * esc, p.visual, corCabelo);
+    else if (p.visual !== 'careca') { ctx.fillStyle = corCabelo; ctx.beginPath(); ctx.arc(0, -15.2 * esc, 5.3 * esc, Math.PI * 0.92, Math.PI * 2.08); ctx.closePath(); ctx.fill(); }
     ctx.restore();
 
     if ((p.amarelos || 0) > 0 && !p.expulso) {
@@ -308,16 +305,15 @@
     };
     const MAPA_ACAO = { Space: 'chute', KeyJ: 'chute', KeyZ: 'chute', KeyK: 'passe', KeyX: 'passe', KeyL: 'especial', KeyC: 'especial', KeyE: 'pedir' };
 
+    const barraComAtivaFn = () => { const s = sim?.estado; return Boolean(s && s.fase === 'comemoracao' && !s.euExpulso && (window.JogarComemoracao?.estaAtivo?.() || (s.comemoracao && !s.comemoracao._escolhaFeita && s.comemoracao.t > 0 && s.eu && s.comemoracao.autorId === s.eu.id))); };
     ouvir(window, 'keydown', e => {
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || sim?.estado?.fase === 'sorteio') return;
       if (TECLAS_BLOQ.has(e.code)) e.preventDefault();
       teclas.add(e.code); sincronizarInput();
       if (emComemoracao() && MAPA_GESTO[e.code]) {
-        const [gesto, chip] = MAPA_GESTO[e.code];
-        destacarChip(chip, true);
-        if (!e.repeat) dispararGesto(gesto);
-        return;
+        if (barraComAtivaFn()) return;
+        const [gesto, chip] = MAPA_GESTO[e.code]; destacarChip(chip, true); if (!e.repeat) dispararGesto(gesto); return;
       }
       const acao = MAPA_ACAO[e.code];
       if (!acao) return;
@@ -355,10 +351,10 @@
       const ehGolInit = !!config.ehGol;
       elControles.innerHTML =
         `<div class="jg-controles"><div class="jg-joy-zona"><div class="jg-joy-base"><div class="jg-joy-knob"></div></div></div>` +
-        `<div class="jg-dicas-pc" aria-label="Atalhos do teclado">` +
+        `<div class="jg-dicas-pc" aria-label="${tr('jogar.atalhosAria', 'Atalhos do teclado')}">` +
           `<div class="jg-atalho" data-atalho="mover"><span class="jg-teclas"><kbd>WASD</kbd><kbd>↑↓←→</kbd></span><span class="jg-acao-lbl">${ehGolInit ? tr('jogar.posicionar', 'Posicionar') : tr('jogar.dicaMover', 'Mover')}</span></div>` +
           `<div class="jg-atalho" data-atalho="sprint"><span class="jg-teclas"><kbd>Shift</kbd></span><span class="jg-acao-lbl">${tr('jogar.correr', 'Correr')}</span></div>` +
-          `<div class="jg-atalho jg-atalho-prim" data-atalho="chute"><span class="jg-teclas"><kbd>Espaço</kbd><kbd>J</kbd><kbd>Z</kbd></span><span class="jg-acao-lbl">${tr('jogar.chutar', 'Chutar')}</span></div>` +
+          `<div class="jg-atalho jg-atalho-prim" data-atalho="chute"><span class="jg-teclas"><kbd>${tr('jogar.teclaEspaco', 'Espaço')}</kbd><kbd>J</kbd><kbd>Z</kbd></span><span class="jg-acao-lbl">${tr('jogar.chutar', 'Chutar')}</span></div>` +
           `<div class="jg-atalho jg-atalho-sec" data-atalho="passe"><span class="jg-teclas"><kbd>K</kbd><kbd>X</kbd></span><span class="jg-acao-lbl">${tr('jogar.passar', 'Passe')}</span></div>` +
           `<div class="jg-atalho jg-atalho-esp" data-atalho="especial"><span class="jg-teclas"><kbd>L</kbd><kbd>C</kbd></span><span class="jg-acao-lbl">${tr('jogar.lancar', 'Lançar')}</span></div>` +
           `<div class="jg-atalho" data-atalho="pedir" hidden><span class="jg-teclas"><kbd>E</kbd></span><span class="jg-acao-lbl">${tr('jogar.pedirBola', 'Pedir bola')}</span></div>` +
@@ -425,24 +421,24 @@
       if (!btnChute || !btnPasse || !btnEsp || !btnSprint) return;
       const ehGol = !!(st && st.eu ? st.eu.ehGol : config.ehGol), temBola = !!(st && st.temBola);
       const euExpulso = !!(st && st.euExpulso), emCom = !!(st && st.fase === 'comemoracao' && !euExpulso);
-      const modo = euExpulso ? 99 : (emCom ? 50 : ((ehGol ? 2 : 0) + (temBola ? 1 : 0)));
+      const barraCom = emCom && barraComAtivaFn();
+      const modo = euExpulso ? 99 : (barraCom ? 51 : (emCom ? 50 : ((ehGol ? 2 : 0) + (temBola ? 1 : 0))));
       if (modo === modoRotulos) return;
       modoRotulos = modo;
 
       if (elControles) elControles.classList.toggle('jg-comemorando', emCom);
       if (elExpulsoAviso) elExpulsoAviso.hidden = !euExpulso;
       if (elDicasPc) elDicasPc.style.display = euExpulso ? 'none' : '';
-      if (elAcoesTouch) elAcoesTouch.style.display = euExpulso ? 'none' : '';
+      if (elAcoesTouch) elAcoesTouch.style.display = (euExpulso || barraCom) ? 'none' : '';
       if (elJoyZona) elJoyZona.style.display = euExpulso ? 'none' : '';
       if (euExpulso) { pedirNoPasse = false; return; }
 
+      if (barraCom) { pedirNoPasse = false; for (const k of ['chute', 'passe', 'especial', 'pedir']) setChip(k, null, null, false); return; }
       if (emCom) {
         pedirNoPasse = false;
         const [g1, g2, g3, g4] = [tr('jogar.comDeslize', 'Joelhada'), tr('jogar.comPulo', 'Pulo'), tr('jogar.comCoracao', 'Coração'), tr('jogar.comAbraco', 'Abraço')];
-        btnChute.firstElementChild.textContent = g1; btnPasse.firstElementChild.textContent = g2;
-        btnEsp.firstElementChild.textContent = g3; btnSprint.firstElementChild.textContent = g4;
-        setChip('chute', '<kbd>1</kbd><kbd>J</kbd>', g1, true); setChip('passe', '<kbd>2</kbd><kbd>K</kbd>', g2, true);
-        setChip('especial', '<kbd>3</kbd><kbd>L</kbd>', g3, true); setChip('pedir', '<kbd>4</kbd><kbd>E</kbd>', g4, true);
+        btnChute.firstElementChild.textContent = g1; btnPasse.firstElementChild.textContent = g2; btnEsp.firstElementChild.textContent = g3; btnSprint.firstElementChild.textContent = g4;
+        setChip('chute', '<kbd>1</kbd><kbd>J</kbd>', g1, true); setChip('passe', '<kbd>2</kbd><kbd>K</kbd>', g2, true); setChip('especial', '<kbd>3</kbd><kbd>L</kbd>', g3, true); setChip('pedir', '<kbd>4</kbd><kbd>E</kbd>', g4, true);
         return;
       }
 
@@ -452,7 +448,7 @@
       btnChute.firstElementChild.textContent = c; btnPasse.firstElementChild.textContent = p;
       btnEsp.firstElementChild.textContent = e; btnSprint.firstElementChild.textContent = tr('jogar.correr', 'Correr');
       pedirNoPasse = !ehGol && !temBola;
-      setChip('chute', '<kbd>Espaço</kbd><kbd>J</kbd><kbd>Z</kbd>', c, true);
+      setChip('chute', `<kbd>${tr('jogar.teclaEspaco', 'Espaço')}</kbd><kbd>J</kbd><kbd>Z</kbd>`, c, true);
       setChip('passe', pedirNoPasse ? '<kbd>K</kbd><kbd>X</kbd><kbd>E</kbd>' : '<kbd>K</kbd><kbd>X</kbd>', p, true);
       setChip('especial', '<kbd>L</kbd><kbd>C</kbd>', e, true); setChip('pedir', null, null, false);
     }
@@ -470,6 +466,7 @@
 
       atualizarRotulos(st);
       desenharGramado(ctx, dim, st, tempoAnim);
+      if (typeof desenharClimaCampo === 'function') desenharClimaCampo(ctx, st, tempoAnim);
       ov?.desenharVarLinhas?.(ctx, dim, st, mapX, mapY, esc, tempoAnim);
       for (const p of jogadores.slice().sort((a, b) => (a.y || 0) - (b.y || 0))) {
         if (!p.expulso) desenharBoneco(ctx, p, mapX(p.x || 0), mapY(p.y || 0), esc, st, config, tempoAnim, sim && sim.input);
@@ -482,6 +479,8 @@
         ultBx = bx; ultBy = by;
         desenharBola(ctx, bx, by, mapZ(st.bola.z || 0), bolaAng, esc);
       }
+      if (typeof desenharInvasaoCampo === 'function') desenharInvasaoCampo(ctx, st, tempoAnim);
+      if (typeof desenharClimaSobre === 'function') desenharClimaSobre(ctx, st, tempoAnim);
       ov?.desenharOverlays?.(ctx, dim, st, mapX, mapY, esc, tempoAnim, dt);
       if (st.ambiente) window.EstadioAmbiente?.desenharReplayVar?.(ctx, st.ambiente, dim);
     }

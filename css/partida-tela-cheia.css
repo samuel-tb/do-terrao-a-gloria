@@ -1,0 +1,295 @@
+/* ===== BOTAO TELA CHEIA + MODO TELA CHEIA NO PC (JOGAR E ASSISTIDO) ===== */
+.ao-vivo-acoes .btn-tela-cheia-vivo {
+  min-width: 2.35rem;
+  padding: .42rem .6rem;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.ao-vivo-acoes .btn-tela-cheia-vivo.ativo {
+  border-color: var(--pes-ciano);
+  color: var(--pes-ciano);
+}
+
+body.partida-mobile-paisagem .ao-vivo .ao-vivo-acoes .btn-tela-cheia-vivo {
+  background: rgba(6, 15, 32, .58);
+  border: 1px solid rgba(255, 255, 255, .22);
+  color: #f3f7ff;
+  min-width: 24px;
+  padding: 0 .3rem;
+  font-size: .78rem;
+}
+
+html:has(body.partida-pc-tela-cheia),
+body.partida-pc-tela-cheia {
+  overflow: hidden !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.partida-pc-tela-cheia .barra-tema,
+body.partida-pc-tela-cheia .heroi,
+body.partida-pc-tela-cheia .abas-bar,
+body.partida-pc-tela-cheia .dossie,
+body.partida-pc-tela-cheia .aviso {
+  display: none !important;
+}
+
+body.partida-pc-tela-cheia .painel-jogo.ao-vivo {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  z-index: 900;
+  display: block;
+  box-sizing: border-box;
+  background: #071222;
+}
+
+body.partida-pc-tela-cheia .painel-jogo.ao-vivo::before {
+  display: none;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-comp,
+body.partida-pc-tela-cheia .ao-vivo .partida-meta-tags,
+body.partida-pc-tela-cheia .ao-vivo .pm-taca-jogo,
+body.partida-pc-tela-cheia .ao-vivo .lesao-alerta,
+body.partida-pc-tela-cheia .ao-vivo #av-status,
+body.partida-pc-tela-cheia .ao-vivo #av-esc-det:not([open]) {
+  display: none !important;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .campo-wrap,
+body.partida-pc-tela-cheia .ao-vivo .jogar-palco {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 0;
+  border: 0;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .campo-wrap canvas,
+body.partida-pc-tela-cheia .ao-vivo .jogar-palco canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill;
+  display: block;
+  border-radius: 0;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .placar-vivo {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .65rem;
+  margin: 0;
+  padding: 7px 16px;
+  min-width: 0;
+  max-width: calc(58vw - 24px);
+  border-radius: 999px;
+  background: rgba(6, 15, 32, .68);
+  border: 1px solid rgba(255, 255, 255, .2);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .placar-vivo > div:not(.placar-num) {
+  display: inline-flex;
+  flex-direction: row !important;
+  align-items: center;
+  gap: .48rem;
+  min-width: 0;
+  flex: 0 1 auto;
+  text-align: start;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .placar-vivo > div:last-child {
+  flex-direction: row-reverse !important;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .placar-vivo .escudo,
+body.partida-pc-tela-cheia .ao-vivo .placar-vivo .escudo-letra,
+body.partida-pc-tela-cheia .ao-vivo .placar-vivo .escudo-selecao,
+body.partida-pc-tela-cheia .ao-vivo .placar-vivo img,
+body.partida-pc-tela-cheia .ao-vivo .placar-vivo svg {
+  width: 30px;
+  height: 30px;
+  max-width: 30px;
+  max-height: 30px;
+  font-size: .92rem;
+  flex: none;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .placar-vivo > div > b {
+  font-size: 1.05rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: clamp(90px, 16vw, 220px);
+  color: #f3f7ff;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .placar-vivo .placar-num {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .28rem .78rem;
+  flex: none;
+  background: rgba(0, 0, 0, .42);
+}
+
+body.partida-pc-tela-cheia .ao-vivo .placar-num strong {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .placar-num span {
+  font-size: .95rem;
+  line-height: 1;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 12;
+  margin: 0 !important;
+  padding: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .35rem;
+  opacity: .76;
+  transition: opacity .16s ease;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes:hover,
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes:focus-within {
+  opacity: 1;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes button {
+  min-height: 30px;
+  height: 30px;
+  width: auto !important;
+  padding: 0 .68rem;
+  font-size: .78rem;
+  line-height: 1;
+  white-space: nowrap;
+  flex: none;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes .btn-sec,
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes .btn-link,
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes .btn-som-vivo,
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes .btn-tela-cheia-vivo {
+  background: rgba(6, 15, 32, .64);
+  border: 1px solid rgba(255, 255, 255, .24);
+  color: #f3f7ff;
+  text-decoration: none;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes .esc-btn-badge,
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes .esc-btn-sub {
+  display: none;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes .btn-som-vivo,
+body.partida-pc-tela-cheia .ao-vivo .ao-vivo-acoes .btn-tela-cheia-vivo {
+  min-width: 32px;
+  padding: 0 .45rem;
+  font-size: .95rem;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .narracao {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 10px;
+  z-index: 10;
+  margin: 0;
+  padding: 0;
+  max-width: min(720px, 84vw);
+  max-height: 30px;
+  border-radius: 999px;
+  background: rgba(6, 15, 32, .64);
+  border: 1px solid rgba(255, 255, 255, .18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  display: block;
+  pointer-events: none;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .narracao li:not(:first-child) {
+  display: none;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .narracao li:first-child {
+  padding: .24rem .8rem;
+  gap: .45rem;
+  font-size: .82rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  color: #f3f7ff;
+}
+
+body.partida-pc-tela-cheia .ao-vivo .narracao li:first-child span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+body.partida-pc-tela-cheia .ao-vivo #av-esc-det[open] {
+  position: fixed;
+  inset: 16px;
+  z-index: 1050;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  box-shadow: var(--sombra-hud-forte);
+}
+
+body.partida-pc-tela-cheia .ao-vivo #av-esc-det[open] #av-esc-corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+body.partida-pc-tela-cheia .esc-modal-backdrop {
+  z-index: 1100;
+}

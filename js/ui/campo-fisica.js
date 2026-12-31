@@ -19,14 +19,15 @@ const MIN_SEP = RAIO_JOG * 2.26; // ~0.036: garante respiro visual e impede atra
 const RAIO_DESVIO = MIN_SEP * 1.85;
 
 const distMetrica = (ax, ay, bx, by) => Math.hypot(ax - bx, (ay - by) * ASP_CAMPO);
+const _campoTr = (c, fb) => { const fn = (typeof window !== 'undefined' && typeof window.t === 'function') ? window.t : (typeof t === 'function' ? t : null); const v = fn ? fn(c) : ''; return (v && v !== c) ? v : fb; };
 const distEnt = (a, b) => distMetrica(a.x, a.y, b.x, b.y);
-const tempoPasse = d => limitar(d / VEL_PASSE, 0.22, 0.92);
+const tempoPasse = (d, v = 0) => limitar(d / (VEL_PASSE * (1 + v * 0.24)), 0.18, 0.96);
 const viesForca = (lado, dif = 0) => limitar((lado === 0 ? dif : -dif) / 16, -1, 1);
 
 function taxaDisputaCampo(ladoDono, px, dif = 0, querRoubarParaLance = false) {
   if (querRoubarParaLance) return 5.2;
   const base = px > 0.72 ? 2.2 : px > 0.58 ? 1.0 : 0.55;
-  return base * (1 - viesForca(ladoDono, dif) * 0.48);
+  return base * (1 - viesForca(ladoDono, dif) * 0.62);
 }
 
 // distância de um ponto P ao miolo do segmento A->B no espaço métrico (para detectar linha de passe bloqueada)
@@ -142,7 +143,7 @@ function alvoTaticoBase(p, bx, by, comBola, relogio, dif = 0) {
   if (p.k === 0) {
     return { x: 0.026 + Math.min(0.055, bx * 0.065), y: 0.5 + (by - 0.5) * 0.22, vel: 0.14, pressa: 4.5 };
   }
-  const atacando = p.lado === comBola, v = viesForca(p.lado, dif), empurra = v * 0.045;
+  const atacando = p.lado === comBola, v = viesForca(p.lado, dif), empurra = v * 0.085;
   let x, y;
   if (atacando) {
     // linhas sobem junto com a bola, mas sem enfiar todos na pequena área
@@ -171,7 +172,7 @@ function alvoTaticoBase(p, bx, by, comBola, relogio, dif = 0) {
   // pequena respiração natural para ninguém parecer estátua
   x = limitar(x + Math.sin(relogio * 0.85 + p.fase) * 0.011, 0.07, 0.88);
   y = limitar(y + Math.cos(relogio * 0.75 + p.fase) * 0.016, 0.05, 0.95);
-  return { x, y, vel: (atacando ? 0.115 : 0.125) * (1 + v * 0.06), pressa: 2.8 };
+  return { x, y, vel: (atacando ? 0.115 : 0.125) * (1 + v * 0.14), pressa: 2.8 * (1 + v * 0.18) };
 }
 
 // avalia se há pressão frontal de marcador no portador (no quadro de ataque do portador)
@@ -219,7 +220,7 @@ function escolherPasse(p, colegas, rivais, paraCampo, souEu, dif = 0) {
       const dl = distLinhaPasse(p.x, p.y, q.x, q.y, r.x, r.y);
       if (dl < minLinha) minLinha = dl;
     }
-    const linhaLimpa = minLinha < 0.028 ? (v < 0 ? 0.22 : 0.08) : minLinha < 0.05 ? (v < 0 ? 0.62 : 0.45) : 1.0;
+    const linhaLimpa = minLinha < 0.028 ? (v < 0 ? 0.30 : 0.05) : minLinha < 0.05 ? (v < 0 ? 0.68 : 0.38) : 1.0;
 
     // espaço livre ao redor do receptor
     let minRiv = Infinity;
@@ -235,7 +236,7 @@ function escolherPasse(p, colegas, rivais, paraCampo, souEu, dif = 0) {
     if (px < 0.35) prog = dx > 0.04 ? 1.5 + dx * 2.4 : dx > -0.04 ? 0.7 : 0.15;
     else if (px < 0.66) prog = dx > 0.03 ? 1.45 + dx * 2.2 : dx > -0.07 ? 0.85 : 0.22 * (0.5 + pressao);
     else prog = dx >= -0.04 ? 1.65 + Math.max(0, dx) * 2.8 : 0.18 * pressao;
-    prog *= dx > 0 ? 1 + v * 0.18 : 1 - v * 0.1;
+    prog *= dx > 0 ? 1 + v * 0.28 : 1 - v * 0.16;
 
     // distância confortável de passe (nem colado, nem balão aleatório)
     const distPeso = d >= 0.11 && d <= 0.34 ? 1.15 : 0.68;
@@ -368,7 +369,7 @@ function desenharImpedimentoCampo(ctx, imp, dim, relogio) {
   ctx.restore();
 
   // etiqueta discreta na linha de impedimento
-  const rotulo = imp.anulado ? (imp.var ? 'VAR · IMPEDIMENTO' : 'GOL ANULADO') : 'IMPEDIMENTO';
+  const rotulo = imp.anulado ? (imp.var ? _campoTr('campo.varImpedimento', 'VAR · IMPEDIMENTO') : _campoTr('campo.golAnulado', 'GOL ANULADO')) : _campoTr('campo.impedimento', 'IMPEDIMENTO');
   ctx.font = `800 ${Math.round(W * 0.013)}px sans-serif`;
   const tw = ctx.measureText(rotulo).width + 16;
   const th = 22;
@@ -471,22 +472,22 @@ function acionarLanceAmbiente(env, l, info) {
   const xRef = imp?.linhaTelaX ?? info?.bola?.x ?? 0.5;
   const abrirVar = (veredito, cor, anulado) => {
     somCampo('varInicio'); env.varT = imp ? imp.dur : 2.8; env.varDec = !!anulado;
-    ea?.iniciarReplayVar?.(amb, { titulo: 'VAR · REPLAY', veredito, corVeredito: cor, lado, linhaImpX: imp?.linhaTelaX ?? null, atacX: imp?.atacTelaX ?? null, atacY: imp?.atacTelaY ?? null, sintetica: { dir: info?.dir || 1 } });
+    ea?.iniciarReplayVar?.(amb, { titulo: _campoTr('campo.varReplay', 'VAR · REPLAY'), veredito, corVeredito: cor, lado, linhaImpX: imp?.linhaTelaX ?? null, atacX: imp?.atacTelaX ?? null, atacY: imp?.atacTelaY ?? null, sintetica: { dir: info?.dir || 1 } });
   };
   if (t === 'gol') {
     ea?.acionarEvento?.(amb, 'gol', { lado }); somCampo('apito', 'gol'); somCampo('gol', l.lado === 0);
-    if (l.var) abrirVar('GOL CONFIRMADO', '#22c55e', false);
+    if (l.var) abrirVar(_campoTr('campo.golConfirmado', 'GOL CONFIRMADO'), '#22c55e', false);
   } else if (t === 'impedimento' || t === 'gol_anulado') {
     ea?.acionarEvento?.(amb, 'impedimento', { lado, x: xRef, metade: xRef >= 0.5 ? 1 : -1 });
-    if (l.var) abrirVar(t === 'gol_anulado' ? 'GOL ANULADO · IMPEDIMENTO' : 'IMPEDIMENTO', '#ef4444', true);
+    if (l.var) abrirVar(t === 'gol_anulado' ? _campoTr('campo.golAnuladoImp', 'GOL ANULADO · IMPEDIMENTO') : _campoTr('campo.impedimento', 'IMPEDIMENTO'), '#ef4444', true);
     else somCampo('impedimento');
   } else if (t === 'falta' || t === 'penalti' || t === 'cartao' || t === 'amarelo' || t === 'vermelho') {
     ea?.acionarEvento?.(amb, 'falta', { lado }); somCampo('falta', t === 'penalti' || t === 'vermelho');
-    if (l.var) abrirVar(t === 'penalti' ? 'PÊNALTI CONFIRMADO' : 'REVISÃO VAR', '#facc15', false);
+    if (l.var) abrirVar(t === 'penalti' ? _campoTr('campo.penaltiConfirmado', 'PÊNALTI CONFIRMADO') : _campoTr('campo.revisaoVar', 'REVISÃO VAR'), '#facc15', false);
   } else if (t === 'trave') {
     ea?.acionarEvento?.(amb, 'quase', { lado }); somCampo('trave'); somCampo('quaseGol');
   } else {
     ea?.acionarEvento?.(amb, 'quase', { lado }); somCampo('quaseGol');
-    if (l.var) abrirVar('REVISÃO VAR', '#38bdf8', false);
+    if (l.var) abrirVar(_campoTr('campo.revisaoVar', 'REVISÃO VAR'), '#38bdf8', false);
   }
 }

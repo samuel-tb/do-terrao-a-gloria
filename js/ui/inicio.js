@@ -114,6 +114,10 @@ function cardPrevia() {
   const c = criacao, sel = _iniNacAtual(), pais = PAISES[c.pais];
   const selNome = _iniPais(sel.id, sel.nome);
   const paisNome = _iniPais(c.pais, pais.nome);
+  const estId = normalizarEstilo(c.estilo);
+  const estNome = _iniTr('ext.estilo.' + estId + '.nome', ESTILOS_JOGO[estId].nome);
+  const desObj = c.desafio ? DESAFIOS.find(d => d.id === c.desafio) : null;
+  const desNome = desObj ? _iniTr('ext.desafio.' + desObj.id + '.nome', desObj.nome) : '';
   return `<div class="ficha-card">
     <div class="ficha-topo">
       <div class="ficha-meta"><span class="badge-pos">${esc(_iniPosSigla(c.pos))}</span><span class="ficha-idade">${esc(_iniPl(c.idade, 'comum.ano', 'comum.anos', 'ano', 'anos'))}</span></div>
@@ -125,7 +129,7 @@ function cardPrevia() {
       <p>${esc(_iniPos(c.pos))} · ${esc(_iniTr('inicio.estreiaEm', 'Estreia em {pais}', { pais: paisNome }))}</p>
       <p class="ficha-selecao">${esc(_iniTr('inicio.selecaoDefendida', 'Seleção: {pais}', { pais: selNome }))}</p>
       <p class="ficha-pele"><i class="pele-amostra pele-${normalizarPele(c.pele)}" aria-hidden="true"></i>${esc(_iniTr('inicio.tomPele', 'Tom de pele'))}: ${esc(_iniPeleNome(normalizarPele(c.pele)))}</p>
-      <p class="ficha-selecao">Estilo: <b>${esc(ESTILOS_JOGO[normalizarEstilo(c.estilo)].nome)}</b>${c.desafio ? ` · 🎯 ${esc(DESAFIOS.find(d => d.id === c.desafio)?.nome || '')}` : ''}</p>
+      <p class="ficha-selecao">${esc(_iniTr('inicio.estiloCurto', 'Estilo'))}: <b>${esc(estNome)}</b>${desNome ? ` · ${esc(desNome)}` : ''}</p>
     </div>
   </div>`;
 }
@@ -198,12 +202,12 @@ function telaCriar() {
         </section>
 
         <section class="painel">
-          <div class="painel-cab"><h2>Estilo de Jogo</h2><span class="painel-nota">Perfil em campo</span></div>
+          <div class="painel-cab"><h2>${esc(_iniTr('inicio.estiloJogoTitulo', 'Estilo de Jogo'))}</h2><span class="painel-nota">${esc(_iniTr('inicio.perfilEmCampo', 'Perfil em campo'))}</span></div>
           ${seletorEstiloJogo(c.estilo)}
         </section>
 
         <section class="painel">
-          <div class="painel-cab"><h2>Desafios de Carreira</h2><span class="painel-nota">Medalhas</span></div>
+          <div class="painel-cab"><h2>${esc(_iniTr('inicio.desafiosCarreiraTitulo', 'Desafios de Carreira'))}</h2><span class="painel-nota">${esc(_iniTr('inicio.medalhasNota', 'Medalhas'))}</span></div>
           ${seletorDesafios(c.desafio)}
         </section>
 
@@ -254,6 +258,7 @@ ACOES.pais = (v, b) => {
 
 // ---------- sorteio inicial ----------
 function telaSorteio() {
+  limparTimersGirar();
   const j = E.j;
   const paisNome = _iniPais(E.paisInicial, PAISES[E.paisInicial]?.nome);
   app.innerHTML = `
@@ -277,17 +282,32 @@ function telaSorteio() {
     </div>
   </div>`;
 }
+let _girarTimers = [];
+function limparTimersGirar() {
+  for (const [tipo, id] of _girarTimers) (tipo === 'i' ? clearInterval : clearTimeout)(id);
+  _girarTimers = [];
+}
 function girar() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  limparTimersGirar();
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const nomes = Object.values(E.clubes).filter(c => c.pais === E.paisInicial).map(c => c.nome);
+  if (!nomes.length) return;
   app.querySelectorAll('.cards-propostas li').forEach((el, i) => {
-    const h = el.querySelector('h3'), certo = h.textContent; el.classList.add('girando');
-    const t = setInterval(() => h.textContent = sorteia(nomes), 65);
-    setTimeout(() => { clearInterval(t); h.textContent = certo; el.classList.remove('girando'); }, 580 + i * 420);
+    const h = el.querySelector('h3'); if (!h) return;
+    const certo = h.textContent; el.classList.add('girando');
+    const iv = setInterval(() => {
+      if (!el.isConnected || !h.isConnected) { clearInterval(iv); return; }
+      h.textContent = sorteia(nomes);
+    }, 65);
+    const to = setTimeout(() => {
+      clearInterval(iv);
+      if (el.isConnected && h.isConnected) { h.textContent = certo; el.classList.remove('girando'); }
+    }, 580 + i * 420);
+    _girarTimers.push(['i', iv], ['t', to]);
   });
 }
 ACOES.resortear = () => { E.resorteios--; sortearClubesIniciais(); salvar(); desenhar(false); girar(); };
-ACOES.recomecar = () => { apagar(); aba = 'temporada'; catFin = 'staff'; finMsg = null; desenhar(); };
+ACOES.recomecar = () => { limparTimersGirar(); apagar(); aba = 'temporada'; catFin = 'staff'; finMsg = null; desenhar(); };
 
 function cardOferta(o, i, lista = 'propostas') {
   const c = clube(o.clube), p = o.p ?? chanceDeJogar(c), papelRaw = situacaoNoElenco(p, E.j.ovr - c.f);

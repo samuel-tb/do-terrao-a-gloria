@@ -199,7 +199,7 @@ function abrirModalResumoImagem(blob, statusMsg, copiou) {
       </div>
       <p class="resumo-modal-status ${copiou && !modoTainted ? 'ok' : ''}" id="resumo-modal-status">${esc(msgFinal)}</p>
       <div class="resumo-modal-palco">
-        ${modoTainted ? '' : `<img src="${_resumoImgUrl}" alt="Pôster com o resumo da carreira de ${esc(E.j.nome)}">`}
+        ${modoTainted ? '' : `<img src="${_resumoImgUrl}" alt="${esc(trTxt('resumo.posterAlt', 'Pôster com o resumo da carreira de {nome}', { nome: E.j.nome }))}">`}
       </div>
       <div class="resumo-modal-acoes">
         <button type="button" class="btn-compartilhar-img" data-m="compartilhar">${ICO_COMPARTILHAR_IMG}<span>${esc(lblCompartilhar)}</span></button>
@@ -211,7 +211,7 @@ function abrirModalResumoImagem(blob, statusMsg, copiou) {
 
   if (modoTainted && canvasReal) {
     canvasReal.setAttribute('role', 'img');
-    canvasReal.setAttribute('aria-label', `Pôster com o resumo da carreira de ${E.j.nome}`);
+    canvasReal.setAttribute('aria-label', trTxt('resumo.posterAlt', 'Pôster com o resumo da carreira de {nome}', { nome: E.j.nome }));
     canvasReal.style.cssText = 'display:block;max-width:100%;height:auto;border-radius:var(--r-sm);border:1px solid var(--borda-forte);';
     const palco = modal.querySelector('.resumo-modal-palco');
     if (palco) palco.appendChild(canvasReal);
@@ -238,22 +238,22 @@ function abrirModalResumoImagem(blob, statusMsg, copiou) {
       }
     } else if (acao === 'baixar' && _resumoImgBlob) {
       baixarBlobImagem(_resumoImgBlob);
-      if (st) { st.textContent = `Download iniciado: ${nomeArquivoCarreira()}`; st.classList.add('ok'); }
+      if (st) { st.textContent = trTxt('resumo.downloadIniciado', 'Download iniciado: {arquivo}', { arquivo: nomeArquivoCarreira() }); st.classList.add('ok'); }
     } else if (acao === 'copiar-img' && _resumoImgBlob) {
       const ok = await copiarBlobImagem(_resumoImgBlob);
       if (st) {
         st.textContent = ok
-          ? 'Imagem copiada para a área de transferência! Cole onde quiser (Ctrl+V).'
-          : 'Seu navegador bloqueou a cópia direta de imagem. Use "Baixar PNG" ou clique com o botão direito na imagem.';
+          ? trTxt('resumo.copiadoImgOk', 'Imagem copiada para a área de transferência! Cole onde quiser (Ctrl+V).')
+          : trTxt('resumo.copiadoImgErro', 'Seu navegador bloqueou a cópia direta de imagem. Use "Baixar PNG" ou clique com o botão direito na imagem.');
         st.classList.toggle('ok', ok);
       }
     } else if (acao === 'copiar-txt') {
       const txt = gerarTextoResumoCarreira();
       try {
         await navigator.clipboard.writeText(txt);
-        if (st) { st.textContent = 'Resumo em texto copiado para a área de transferência!'; st.classList.add('ok'); }
+        if (st) { st.textContent = trTxt('resumo.copiadoTxtOk', 'Resumo em texto copiado para a área de transferência!'); st.classList.add('ok'); }
       } catch {
-        if (st) { st.textContent = 'Não foi possível copiar o texto automaticamente neste navegador.'; st.classList.remove('ok'); }
+        if (st) { st.textContent = trTxt('resumo.copiadoTxtErro', 'Não foi possível copiar o texto automaticamente neste navegador.'); st.classList.remove('ok'); }
       }
     }
   });
